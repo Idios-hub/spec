@@ -80,9 +80,11 @@ When an Issue's Due Date passes while the Issue is not Done, Cancelled, or Rejec
 
 Cancelled and Rejected Issues are excluded from overdue processing because they are terminal outcomes. They do not transition to Overdue and do not receive approaching-Due-Date reminders. Done Issues are also excluded from overdue processing and deadline reminders.
 
+An Issue in Overdue MUST remain in that status until a user manually changes its status. Changing the Due Date alone MUST NOT automatically remove the Issue from Overdue or restore a previous status. A user MAY transition an Overdue Issue directly to Done without first changing or correcting its Due Date.
+
 The system MUST support notifications as a Due Date approaches. Reminder configuration has a global default, with the ability to override reminder settings for an individual Issue.
 
-**OPEN:** timezone/date-only semantics; the configurable reminder choices and delivery channels; behavior after a Due Date has passed; how an Issue leaves Overdue (including completion, rescheduling, or reopening); and how any additional terminal statuses are treated.
+**OPEN:** timezone/date-only semantics; the configurable reminder choices and delivery channels; whether or how reminders continue after an Issue has entered Overdue; and how any additional terminal statuses are treated.
 
 ### Terminal outcomes
 
