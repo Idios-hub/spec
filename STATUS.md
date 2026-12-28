@@ -39,3 +39,4 @@
 - Label hierarchy, namespaces, ownership, and applicability.
 - Pull Request's future semantics and lifecycle (DEFERRED).
 - Exact Sub-issue visual treatment.
+- Initial Issue relationship types and their semantics; relationship directionality, constraints, metadata, and graph details.
