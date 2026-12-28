@@ -26,7 +26,7 @@ This catalog identifies the contracts required by the accepted modular-monolith 
 | C-003 | Persistence Port Contract | Owning domain/application service | SQLite and future storage adapters | Domain-owned reads/writes, transactions, migrations, and repository behavior | Existing architectural pattern; formal constraints open |
 | C-004 | File and Document Reference | Workspace/file owner; Shelf for Shelf-owned documents | Reading, notes, attachments, agents, export, and other domains | Stable identity independent of path/URI; managed versus external source; access and revocation | Proposed; schema open |
 | C-005 | Shelf Integration | Shelf Reader domain | IDIOS Knowledge/Reading domain | Open document, read progress/metadata, annotations, quotes, deep links, and approved cross-domain events | Open; product/data authority decision required |
-| C-006 | Mimi Agent Runtime | Mimi harness in `idios`; Nodecode runtime behind adapter | IDIOS Agent Platform | Start/resume turns, stream events, cancel, health, runtime version, and capability proposals | Existing prototype/upstream RPC evaluated; target contract and sandbox gate open |
+| C-006 | Mimi Host/Runtime Contract | First-party Mimi harness (source/release ownership open); Nodecode runtime behind Mimi adapter | IDIOS host adapter | Start/resume turns, stream events, cancel, health, runtime version, context handoff, and capability proposals | Existing prototype/upstream RPC evaluated; target contract and sandbox gate open |
 | C-007 | Capability Broker | IDIOS host policy/broker | Mimi/Nodecode runtime and trusted adapters | Narrow, scoped, authorized host operations; approvals, revocation, audit | Existing partial implementation; tool schemas and security acceptance open |
 | C-008 | Provider Adapter | IDIOS integration/AI platform | Local/remote AI and external providers | Provider discovery, execution, data-flow declaration, secret references, errors, limits | Existing internal patterns; normalized cross-provider contract open |
 | C-009 | Workspace Backup/Export | IDIOS workspace host; contributing domains | User, restore/import tools, optional transfer targets | Consistent, versioned export of structured records, associated content and explicit external references | Required by product vision; current backup incomplete |
@@ -66,7 +66,7 @@ Do not pick direct database sharing or a separate Shelf service solely from repo
 
 ### C-006 and C-007 Agent Runtime and Broker
 
-Mimi owns the product harness: identity, UX, sessions, task presentation, workspace/project integration, user-owned product memory, policy integration and host adapters. Nodecode owns its agent runtime behavior. The adapter translates runtime protocol; it does not grant authority.
+Mimi owns harness concerns: agent identity/UX, sessions, task presentation, and user-owned agent memory. The IDIOS host owns IDIOS domain integration, workspace permissions, host policy, brokered capabilities, persistence adapters, and OS integration. The exact API and source/release ownership split remains open. Nodecode owns its agent runtime behavior. The adapter translates runtime protocol; it does not grant authority.
 
 Nodecode's process must not receive the raw workspace or ambient host-user privileges. It may access only the capabilities exposed through a separately enforced sandbox and narrow broker. If the required OS boundary cannot be demonstrated, model-driven Nodecode execution remains disabled.
 
