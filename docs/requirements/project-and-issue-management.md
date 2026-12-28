@@ -103,7 +103,15 @@ An Issue supports both:
 
 An Issue supports lightweight internal Checklists as well as Sub-issues. Checklists are intended for small steps that do not need the identity and independent lifecycle of a separate Issue. Sub-issues remain available for independently trackable work.
 
-**OPEN:** checklist item fields, ordering, nesting, assignment, due dates, editing/deletion behavior, completion semantics, progress calculation, and whether checklist completion contributes to Issue, Project, or Milestone progress.
+Each Checklist Item has only:
+- a title; and
+- a completion state (complete or incomplete).
+
+Checklist Items form a single flat level; nested Checklist Items are not supported. Individual Checklist Items do not have assignees.
+
+Completion of Checklist Items contributes directly to the containing Issue's progress. Changes to Checklist completion MUST cause the Issue's progress to be recalculated.
+
+**OPEN:** checklist ordering and editing/deletion behavior; the exact progress formula; how Checklist progress is combined with Sub-issue progress; and the precise propagation/aggregation behavior into Projects and Milestones.
 
 ### Watching and subscriptions
 
