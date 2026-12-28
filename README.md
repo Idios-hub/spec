@@ -40,7 +40,7 @@ It will define:
 └── tests/
 ```
 
-Each directory has an index explaining its scope. Detailed documents will be added as decisions are made.
+Each directory has an index explaining its scope. Accepted product, Issue-management, system-context, and repository-boundary baselines are recorded; detailed integration contracts and unresolved decisions remain tracked separately.
 
 ## Normative status
 
@@ -71,4 +71,4 @@ Normative specification text is written in English. Discussion may happen in oth
 
 ## Current state
 
-The repository is being initialized. The directory structure is a navigation scaffold only; it does not mean that any product, architecture, repository split, or interface decision has already been accepted.
+The repository contains an accepted IDIOS product vision and Project/Issue baseline, an initial modular-monolith architecture baseline, and a verified repository responsibility inventory. It is not a completed architecture: Shelf integration, persistence ownership, LAN security, Engine/fork responsibilities, cross-repository contracts, and quality/conformance details remain open. See [STATUS.md](STATUS.md) and the consolidated [architecture/repository review Issue #2](https://github.com/Idios-hub/spec/issues/2).
