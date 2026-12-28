@@ -19,6 +19,7 @@ All notable changes to this specification are recorded here.
 - Verified the existing Issue status values in the current implementation and recorded them separately from target statuses. Issue-management decisions and implementation gaps are consolidated in [spec Issue #1](https://github.com/Idios-hub/spec/issues/1).
 - Accepted the modular-monolith/local-host architecture baseline and repository/product responsibility boundaries through [ADR-0009](docs/decisions/ADR-0009-modular-monolith-and-local-host.md) and [ADR-0010](docs/decisions/ADR-0010-repository-responsibilities.md). Added [system context](docs/architecture/system-context.md), an initial [logical domain map](docs/architecture/domain-map.md), and a verified [repository inventory](docs/repositories/inventory.md).
 - Accepted one canonical local SQLite structured-data authority for the initial IDIOS host, domain-owned schema/write boundaries, and host-client access (including LAN clients) through [ADR-0011](docs/decisions/ADR-0011-local-persistence-ownership.md). Complete file/blob and backup/secret lifecycle details remain open.
+- Added a proposed [logical domain map](docs/architecture/domain-map.md) and [cross-component contract catalog](docs/contracts/catalog.md) to identify ownership and integration seams without inventing APIs or wire schemas.
 - Remaining system architecture, Shelf integration, Engine, Nodecode fork, LAN security, full backup/export, and cross-repository contract questions are in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
 ### Notes
