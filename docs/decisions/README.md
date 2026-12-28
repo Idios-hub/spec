@@ -11,5 +11,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0005: Checklist structure and progress](ADR-0005-checklist-structure-and-progress.md)
 - [ADR-0006: Issue Priority and assignment](ADR-0006-issue-priority-and-assignment.md)
 - [ADR-0007: Issue scheduling, overdue behavior, and reminders](ADR-0007-issue-scheduling-and-overdue.md)
+- [ADR-0008: Issue notifications and recent Activity](ADR-0008-issue-notifications-and-activity.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
