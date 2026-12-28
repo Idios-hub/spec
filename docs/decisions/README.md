@@ -1,18 +1,9 @@
 # Architecture Decisions
 
-This section records the reasoning behind substantive product and architecture choices.
+This section records the reasoning behind substantive product and architecture choices. Each decision has a stable identifier and records its context, selected option, rationale, consequences, affected requirements, and follow-up questions.
 
-Each accepted decision should have a stable identifier and record:
+## Accepted decisions
 
-- context and the problem being decided;
-- decision drivers and constraints;
-- options considered, including doing nothing;
-- the selected option and explicit rationale;
-- positive, negative, and neutral consequences;
-- affected requirements, components, repositories, and contracts;
-- migration and verification implications;
-- status and links to decisions it supersedes or that supersede it.
+- [ADR-0001: One-level Issue Sub-issues](ADR-0001-issue-sub-issues.md)
 
-Unresolved questions belong in an explicit decision backlog. They are not silently converted into requirements.
-
-No architecture decision is accepted by the creation of this index.
+Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
