@@ -7,5 +7,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0001: One-level Issue Sub-issues](ADR-0001-issue-sub-issues.md)
 - [ADR-0002: Cross-repository extensible Issue relationships](ADR-0002-cross-repository-issue-relationships.md)
 - [ADR-0003: Issue assignment, priority, scheduling, outcomes, and activity](ADR-0003-issue-fields-and-lifecycle.md)
+- [ADR-0004: Issue content and interactions](ADR-0004-issue-content-and-interactions.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
