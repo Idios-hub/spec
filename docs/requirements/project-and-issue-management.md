@@ -68,15 +68,19 @@ Every Issue supports a fixed, ordered set of Priority levels:
 3. High
 4. Urgent
 
-There is no default Priority value; the user selects the Priority.
+There is no default Priority value. Priority is optional: an Issue may be created without one, and its Priority may remain unset or be cleared later.
 
-**OPEN:** whether Priority may be left unset when creating an Issue or cleared later, and how Priority affects sorting, filtering, automation, and other workflows.
+**OPEN:** how Priority affects sorting, filtering, automation, and other workflows.
 
 ### Scheduling dates
 
-Issues support optional Start Date and Due Date fields. Either date may be absent.
+Issues support optional Start Date and Due Date fields. Either date may be absent. A Due Date MUST NOT be earlier than the Start Date. When both dates are present and Due Date is earlier, the system MUST reject the invalid date combination.
 
-**OPEN:** date validation (including whether Due Date may precede Start Date), timezone/date-only semantics, reminders, and scheduling behavior.
+When an Issue's Due Date passes while the Issue is not Done, the system MUST mark the Issue as Overdue and MUST automatically change its status. The Overdue indication and the status transition are distinct behaviors.
+
+The system MUST support notifications as a Due Date approaches, with user-configurable reminder timing.
+
+**OPEN:** the exact target status for the automatic overdue transition; which non-Done statuses are eligible (including other terminal outcomes such as Cancelled or Rejected); timezone/date-only semantics; the configurable reminder choices, delivery channels, and behavior after a Due Date has passed.
 
 ### Terminal outcomes
 
