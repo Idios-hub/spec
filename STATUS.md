@@ -27,7 +27,7 @@
 | Cross-repository contracts and communication | NOT STARTED | Contract catalog, schemas, compatibility, and conformance rules remain to be defined; see Issue #2 |
 | Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Local-first and domain ownership direction recorded; SQLite/file/blob ownership and Shelf integration remain open |
 | Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0010 record Project/Issue requirements plus modular-monolith and repository-boundary decisions |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0011 record Project/Issue requirements, modular-monolith/repository boundaries, and local persistence ownership |
 
 ## Explicitly open project-management details
 
