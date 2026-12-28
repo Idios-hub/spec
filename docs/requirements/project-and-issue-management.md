@@ -32,6 +32,18 @@ The current Issue types (Task, Bug, Feature, Research) are retained. The type sy
 
 Existing Issue statuses are to be preserved, and additional statuses may be introduced. The exact existing status values MUST be verified from the implementation before they are enumerated in the normative specification.
 
+### Issue relationships and dependencies
+
+Issues may be related to other Issues across any IDIOS Repository. Relationship scope is product-wide, not restricted to a single Repository.
+
+The relationship model MUST be extensible: the system must not be limited to a permanently fixed pair or list of relationship types. The initial built-in relationship types and their precise semantics remain **OPEN**.
+
+A blocking relationship does not hard-lock the blocked Issue's workflow status. A user may manually move an Issue that is blocked by another Issue to In Progress or Done. Blocking is relationship/coordination information; it does not, by itself, prohibit status transitions.
+
+The Issue page must show related Issues with at least their title, current status, and a navigable link. A graph view for Issue relationships is also accepted.
+
+**OPEN:** initial built-in relationship types (including whether to ship Blocks/Blocked by, Relates to, Duplicates, and Is duplicated by), directionality and inverse representation, duplicate/cycle constraints, relationship metadata, graph scope/layout/filtering, and whether relationship changes appear in Activity.
+
 ### Pull Request
 
 The current implementation has a Pull Request record used to review/accept completed work inside IDIOS. It is not a GitHub Pull Request and does not merge code.
