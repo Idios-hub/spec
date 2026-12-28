@@ -12,4 +12,10 @@ This directory contains the normative specification, organized by subject.
 | [Rules](rules/README.md) | Organization-wide and system-wide normative engineering rules |
 | [Decisions](decisions/README.md) | Architecture Decision Records and unresolved decision register |
 
-The specification is intentionally developed one topic at a time. An index entry is not an accepted decision.
+## Current accepted baseline
+
+- [Product vision](product/vision.md)
+- [Project and Issue management requirements](requirements/project-and-issue-management.md)
+- [ADR-0001: One-level Issue Sub-issues](decisions/ADR-0001-issue-sub-issues.md)
+
+The specification is intentionally developed one topic at a time. An index entry is not an accepted decision; only explicitly accepted content is normative.
