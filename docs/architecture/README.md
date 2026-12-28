@@ -9,5 +9,6 @@ Architecture documents must distinguish the accepted target from verified curren
 ## Baseline documents
 
 - [System Context and Architecture Baseline](system-context.md) — modular-monolith style, local host, clients, dependency direction, data authority direction, security, and external runtime boundaries.
+- [Initial Domain Map](domain-map.md) — proposed logical domain clusters inside the IDIOS application; not a repository split.
 
 The system-level architecture is **PARTIALLY ESTABLISHED**. Detailed domain decomposition, persistence contracts, LAN device security, Shelf integration, desktop packaging, and runtime compatibility remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
