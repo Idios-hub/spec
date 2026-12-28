@@ -13,4 +13,4 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0007: Issue scheduling, overdue behavior, and reminders](ADR-0007-issue-scheduling-and-overdue.md)
 - [ADR-0008: Issue notifications and recent Activity](ADR-0008-issue-notifications-and-activity.md)
 
-Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
+Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The consolidated owner-review queue is [spec Issue #1](https://github.com/Idios-hub/spec/issues/1).
