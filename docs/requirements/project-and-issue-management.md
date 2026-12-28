@@ -1,0 +1,158 @@
+# Project and Issue Management
+
+**Status:** ACCEPTED, with explicitly OPEN details  
+**Scope:** IDIOS project-management domain  
+**Last updated:** 2026-12-29
+
+This document defines accepted product semantics for Repositories, Projects, Issues, Labels, Milestones, and Sub-issues. It does not assert that every behavior is already implemented.
+
+Normative terms such as MUST and MUST NOT describe accepted requirements. Items marked OPEN require a later explicit decision.
+
+## Domain model
+
+### Repository
+
+A Repository is an independent workspace for a subject, domain, or long-running activity. It has its own Issues, files, Labels, Milestones, and Activity.
+
+A Repository is not necessarily a Git repository.
+
+### Project
+
+A Project is a higher-level grouping of related Issues. It may group Issues from one or more Repositories.
+
+Project progress is automatically calculated from the statuses/progress of its member Issues and updates when those Issues change.
+
+**OPEN:** exact progress formula, weighting, status-to-progress mapping, treatment of blocked/cancelled Issues, and behavior when membership changes.
+
+### Issue
+
+An Issue is a trackable unit of work, problem, or activity. It may be independent or depend on other Issues.
+
+The current Issue types (Task, Bug, Feature, Research) are retained. The type system is extensible; additional types may be introduced when justified. No additional type names are accepted by this document.
+
+Existing Issue statuses are to be preserved, and additional statuses may be introduced. The exact existing status values MUST be verified from the implementation before they are enumerated in the normative specification.
+
+### Pull Request
+
+The current implementation has a Pull Request record used to review/accept completed work inside IDIOS. It is not a GitHub Pull Request and does not merge code.
+
+The future product semantics and lifecycle of Pull Requests are **DEFERRED** pending a separate design decision. The current behavior is an implementation fact, not an accepted future workflow.
+
+## Labels
+
+Labels form one shared product-wide classification system usable across IDIOS domains, including technical projects, learning, books, and notes.
+
+Labels must not be designed as disconnected, incompatible classification systems owned independently by each module.
+
+**OPEN:** hierarchy, namespaces, ownership, color, applicability rules, and whether every domain object can be labeled.
+
+## Milestones
+
+IDIOS supports both Repository-scoped and Global Milestones.
+
+### Repository Milestones
+
+A Repository Milestone groups goals or targets within one Repository.
+
+### Global Milestones
+
+A Global Milestone is an IDIOS-level grouping for larger goals. It may directly include Issues from different Repositories and complete Projects.
+
+An Issue or Project may belong to multiple Global Milestones simultaneously.
+
+Milestone progress is calculated automatically from the status/progress of its member Issues and Projects and updates when those members change.
+
+**OPEN:** exact aggregation formula, weights, overlap and double-counting behavior, nested Project/Issue overlap, status mapping, blocked/cancelled semantics, dates, and lifecycle.
+
+## Issue Sub-issues
+
+### Relationship and cardinality
+
+An Issue may have zero or more Sub-issues.
+
+A Sub-issue:
+- MUST belong to exactly one parent Issue;
+- MUST NOT exist independently or without a parent;
+- MUST NOT itself have Sub-issues (nesting is limited to one level);
+- MUST NOT have direct membership in a Project, Milestone, or other grouping available to ordinary parent Issues.
+
+The parent Issue may belong to Projects, Milestones, and other supported groupings. The Sub-issue participates in those groupings only through its parent; it is not independently added to them.
+
+### Ordinary Issue capabilities
+
+A Sub-issue has the same ordinary fields and capabilities as a regular Issue, including description, assignee, scheduling, due date, and its own status.
+
+Its special constraints are the parent relationship, one-level nesting limit, and lack of direct Project/Milestone membership.
+
+### Reparenting
+
+A Sub-issue may be moved from one parent Issue to another.
+
+It must always have exactly one parent. Moving it changes the parent relationship; it does not create direct Project or Milestone membership.
+
+When a Sub-issue is moved, the progress of both the old and new parent Issues MUST be recalculated automatically.
+
+### Deletion
+
+Deleting a parent Issue normally deletes all of its Sub-issues as part of the same operation. No separate confirmation specifically for child Issues is required; ordinary parent-Issue deletion behavior governs the operation.
+
+Deleting a Sub-issue does not by itself undo a parent's Done status if other Sub-issues remain and all remaining Sub-issues are Done.
+
+If deleting a Sub-issue leaves its parent with no Sub-issues, the parent MUST no longer remain Done solely because of the Sub-issue completion rule. The parent returns to the status it had before being automatically set to Done. If that prior status is unavailable, the parent status becomes In Progress.
+
+**OPEN:** soft versus permanent deletion, recovery, and general confirmation behavior for deleting an Issue.
+
+### Number and ordering
+
+There is no product-level fixed limit on the number of Sub-issues a parent may have. Practical implementation limits, if any, are not a product-defined cap.
+
+Users can manually reorder Sub-issues within their parent Issue, including through drag-and-drop. Ordering is for presentation and organization; it does not affect status or progress calculations.
+
+### Status independence and automatic parent status
+
+Each Sub-issue has its own status, independent from its parent Issue's status. A parent and its Sub-issues may have different statuses simultaneously.
+
+When all Sub-issues of a parent Issue are Done, the parent Issue's status automatically changes to Done.
+
+When a parent is automatically changed to Done by this rule, its status from immediately before that automatic transition MUST be preserved. If any Sub-issue later leaves Done, the parent automatically returns to that preserved status.
+
+A parent Issue may also be manually set to Done even when one or more Sub-issues are not Done. The same prior-status preservation applies to a manual transition to Done while its Sub-issues are incomplete. If a Sub-issue's status later changes, the parent leaves Done and returns to the preserved pre-Done status.
+
+This means a parent may be Done while children remain incomplete, but a subsequent Sub-issue status change triggers restoration of the saved prior parent status.
+
+**OPEN:** exact trigger semantics for which child status changes cause restoration, how to handle repeated manual parent status changes before restoration, and how the saved status is represented/persisted.
+
+If a parent has no Sub-issues because its last Sub-issue was deleted, the zero-child rule above applies: restore the pre-automatic-Done status, or use In Progress if no prior status is available.
+
+### Progress calculation and presentation
+
+Parent Issue progress is automatically calculated from its Sub-issues and updates when Sub-issues change. The parent Issue's progress must be recalculated when a Sub-issue is added, removed, moved, or otherwise changes in a way that affects its contribution.
+
+The parent Issue's Sub-issues section must display:
+- each Sub-issue, including its status and progress;
+- aggregate completion count, such as 3/5 completed; and
+- a progress bar.
+
+**OPEN:** exact progress formula, weighting, whether non-Done statuses contribute partial progress, and the precise mapping from child completion to the parent progress value.
+
+The status rule (all children Done causes parent Done) is distinct from the numerical progress formula.
+
+### User interface and discoverability
+
+Sub-issues appear in the general Issues list, like ordinary Issues.
+
+They must be visually distinguishable as Sub-issues, for example by a marker or indicator, and the list must provide a reference/link to their parent Issue.
+
+The exact visual treatment remains **OPEN**.
+
+The parent Issue page must include a dedicated Sub-issues section with each child's status and progress, aggregate completion count, and a progress bar.
+
+Users must be able to create a Sub-issue directly from the parent Issue page without navigating to a separate page.
+
+## Cross-cutting progress behavior
+
+Project progress and Global Milestone progress update automatically when their member Issues or Projects change.
+
+Sub-issue changes update their parent Issue's progress and may trigger the parent status rules above. Since Sub-issues do not have direct Project or Milestone membership, higher-level grouping includes them through the parent Issue.
+
+**OPEN:** aggregation formulas, weights, overlap/double-counting rules, and exact propagation behavior across nested grouping relationships.
