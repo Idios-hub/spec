@@ -53,15 +53,24 @@ The future product semantics and lifecycle of Pull Requests are **DEFERRED** pen
 
 ### Assignment
 
-An Issue has one primary assignee and may have multiple additional contributors. The primary assignee is the person accountable for the Issue; contributors are additional people participating in its work.
+An Issue has one primary assignee and may have multiple additional contributors. The primary assignee is optional. The primary assignee may also be listed among the contributors.
 
-**OPEN:** whether the primary assignee is mandatory, whether contributors may include the primary assignee, and assignment permissions/notifications.
+The primary assignee is the person accountable for the Issue; contributors are additional people participating in its work.
+
+**OPEN:** assignment permissions and notification behavior for assignees and contributors.
 
 ### Priority
 
-Every Issue supports a Priority field with a fixed set of levels.
+Every Issue supports a fixed, ordered set of Priority levels:
 
-**OPEN:** exact level names, ordering, default value, and whether priority can be unset.
+1. Low
+2. Medium
+3. High
+4. Urgent
+
+There is no default Priority value; the user selects the Priority.
+
+**OPEN:** whether Priority may be left unset when creating an Issue or cleared later, and how Priority affects sorting, filtering, automation, and other workflows.
 
 ### Scheduling dates
 
