@@ -123,7 +123,11 @@ A repository boundary must never be treated as permission to open another reposi
 
 ### Agent runtime
 
-Mimi is an IDIOS product/harness capability, not a separate user-facing product at this stage. The IDIOS architecture decision records Nodecode as the intended primary agent runtime behind a replaceable runtime interface. Nodecode must run as a separate, supervised and externally isolated runtime when enabled; it must not inherit ambient host-user authority or direct access to the raw user workspace. All host capabilities remain brokered by IDIOS policy and execution adapters.
+Mimi is a first-party agent/harness project intended to be hosted by IDIOS first, while keeping a boundary that could support independent extraction/distribution later. Do not assume that Mimi is merely a private IDIOS feature or that it must immediately become a separate repository. The exact product governance, source ownership, release boundary, and division of responsibilities between Mimi and the IDIOS host remain open.
+
+The current IDIOS architecture records Nodecode as the intended primary Mimi agent runtime behind a replaceable runtime interface. Mimi owns its harness concerns (agent identity/UX, sessions, task presentation, user-owned agent memory, and runtime-facing behavior); the IDIOS host owns IDIOS domain integration, workspace permissions, host policy, brokered capabilities, persistence adapters, and OS integration. The exact API split must be finalized as a contract.
+
+Nodecode must run as a separate, supervised and externally isolated runtime when enabled; it must not inherit ambient host-user authority or direct access to the raw user workspace. All host capabilities remain brokered by the IDIOS host policy and execution adapters.
 
 Nodecode integration is a security-gated optional runtime, not a reason to split IDIOS into microservices. Until a production OS-enforced isolation boundary and required tests pass, model-driven Nodecode execution remains disabled.
 
