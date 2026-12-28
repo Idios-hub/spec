@@ -17,9 +17,10 @@ Without explicit boundaries, organizational co-location can be mistaken for prod
 3. `Idios-hub/shelf` owns the standalone Shelf reading product and its Reader-domain semantics/data lifecycle. It may integrate with IDIOS only through an explicit public contract. It must not be coupled through private database tables or UI internals.
 4. `Idios-hub/viraz` is a separate product. It is not part of the IDIOS build, runtime, or mandatory dependency graph. Any future integration requires a separate explicit contract.
 5. `Idios-hub/nodecode` is a fork of `nodecode-ai/nodecode`, not an IDIOS domain module. The baseline is to consume a reviewed pinned upstream runtime through an adapter. Use the organizational fork only when an explicit, reviewed patch requires it.
-6. `Idios-hub/engine` is currently empty and has no accepted responsibility. No IDIOS source code is moved there and no dependency is introduced until a concrete reusable boundary and release need are approved.
-7. A repository boundary is a source ownership/versioning boundary only. It does not automatically imply a separate process, service, database, deployment, or user-facing product.
-8. Do not create additional frontend/backend/notes/Mimi repositories merely to mirror internal folders. Extraction follows the criteria in [inventory.md](../repositories/inventory.md).
+6. Mimi is a first-party harness project intended for an IDIOS-first host integration and possible future independent extraction. Its precise source/product ownership and release boundary are not inferred from the current repository inventory; IDIOS integrates it through an explicit host adapter.
+7. `Idios-hub/engine` is currently empty and has no accepted responsibility. No IDIOS source code is moved there and no dependency is introduced until a concrete reusable boundary and release need are approved.
+8. A repository boundary is a source ownership/versioning boundary only. It does not automatically imply a separate process, service, database, deployment, or user-facing product.
+9. Do not create additional frontend/backend/notes repositories merely to mirror internal folders. A Mimi repository may be justified by the independently distributable harness boundary, but only after its API, ownership, tests, and release requirements are explicit. Extraction follows the criteria in [inventory.md](../repositories/inventory.md).
 
 ## Rationale
 
