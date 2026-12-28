@@ -30,7 +30,9 @@ An Issue is a trackable unit of work, problem, or activity. It may be independen
 
 The current Issue types (Task, Bug, Feature, Research) are retained. The type system is extensible; additional types may be introduced when justified. No additional type names are accepted by this document.
 
-Existing Issue statuses are to be preserved, and additional statuses may be introduced. The exact existing status values MUST be verified from the implementation before they are enumerated in the normative specification.
+The current `Idios-hub/idios` implementation defines these existing status values: `open`, `in_progress`, `done`, and `cancelled` (displayed as Open, In Progress, Done, and Cancelled). The target product baseline preserves those outcomes and adds the distinct `Overdue` status. Rejected is also an accepted terminal outcome in the target lifecycle, although it is not present in the current implementation.
+
+Overdue is a non-terminal active status. Done, Cancelled, and Rejected are terminal outcomes. The complete extensible status catalog, exact transition matrix, and reopening behavior remain **OPEN**.
 
 ### Issue relationships and dependencies
 
@@ -42,7 +44,7 @@ A blocking relationship does not hard-lock the blocked Issue's workflow status. 
 
 The Issue page must show related Issues with at least their title, current status, and a navigable link. A graph view for Issue relationships is also accepted.
 
-**OPEN:** initial built-in relationship types (including whether to ship Blocks/Blocked by, Relates to, Duplicates, and Is duplicated by), directionality and inverse representation, duplicate/cycle constraints, relationship metadata, graph scope/layout/filtering, and whether relationship changes appear in Activity.
+**OPEN:** initial built-in relationship types, directionality and inverse representation, duplicate/cycle constraints, relationship metadata, and graph scope/layout/filtering. Relationship changes appear in Activity.
 
 ### Pull Request
 
@@ -57,7 +59,7 @@ An Issue has one primary assignee and may have multiple additional contributors.
 
 The primary assignee is the person accountable for the Issue; contributors are additional people participating in its work.
 
-**OPEN:** assignment permissions and notification behavior for assignees and contributors.
+**OPEN:** assignment permissions.
 
 ### Priority
 
@@ -84,7 +86,9 @@ An Issue in Overdue MUST remain in that status until a user manually changes its
 
 The system MUST support notifications as a Due Date approaches. Reminder configuration has a global default, with the ability to override reminder settings for an individual Issue.
 
-**OPEN:** timezone/date-only semantics; the configurable reminder choices and delivery channels; whether or how reminders continue after an Issue has entered Overdue; and how any additional terminal statuses are treated.
+Approaching-Due-Date reminders MUST stop once the Due Date passes and the Issue enters Overdue. Entering Overdue produces one status/notification event; the baseline does not send recurring overdue reminders. Done, Cancelled, and Rejected Issues do not receive approaching-deadline reminders.
+
+**OPEN:** date-only and workspace-timezone semantics; the available reminder offsets/custom schedule; and whether an Issue-level notification mute also suppresses its deadline reminders.
 
 ### Terminal outcomes
 
@@ -96,7 +100,9 @@ The Issue lifecycle supports multiple terminal outcomes, not only Done. Cancelle
 
 An Issue exposes a recent-changes Activity view. The requirement is to show recent changes, not to promise a complete, permanently retained audit history.
 
-**OPEN:** retention window, pagination, which change categories are included, and whether older events are pruned or archived.
+The Activity feed is ordered newest first, supports optional filtering by event category, and retains a rolling 90-day window. It is a recent-activity feature, not a complete permanent audit history.
+
+**OPEN:** pagination details and any additional event categories beyond those defined in ADR-0008.
 
 ### Description
 
@@ -128,13 +134,19 @@ Checklist Items form a single flat level; nested Checklist Items are not support
 
 Completion of Checklist Items contributes directly to the containing Issue's progress. Changes to Checklist completion MUST cause the Issue's progress to be recalculated.
 
-**OPEN:** checklist ordering and editing/deletion behavior; the exact progress formula; how Checklist progress is combined with Sub-issue progress; and the precise propagation/aggregation behavior into Projects and Milestones.
+Users can manually reorder Checklist Items, edit their titles, mark them complete/incomplete, and delete them. Changes to the Checklist Item set or completion state MUST recalculate the containing Issue's progress. Completing every Checklist Item does not by itself force the Issue status to Done; workflow status and numeric progress are separate.
+
+**OPEN:** the exact progress formula; how Checklist progress is combined with Sub-issue progress; and the precise propagation/aggregation behavior into Projects and Milestones.
 
 ### Watching and subscriptions
 
 There is no Issue Watch/Subscribe feature in the accepted baseline. Users do not subscribe to arbitrary Issues for change notifications through a dedicated follow/watch mechanism.
 
-This decision does not define or remove notifications arising from assignment or contribution. **OPEN:** notification events, recipients, delivery channels, preferences, and controls for assignees and contributors.
+Notifications are sent to the primary assignee and contributors, with duplicate recipients deduplicated. The actor does not receive a notification for their own change. Material events include status, assignment, Priority, scheduling, relationship, attachment, Checklist, and Sub-issue changes, plus deadline/Overdue events. Ordinary description text edits do not generate notifications.
+
+In-app notifications are the canonical channel. Native desktop notifications are optional and subject to user settings and OS permission. Email notifications are not part of the baseline. Users have global notification preferences and may mute notifications for an individual Issue. Muting does not create a Watch/Subscribe relationship.
+
+The exact assignment permissions and whether per-Issue mute also suppresses deadline reminders remain **OPEN**. See [ADR-0008](../decisions/ADR-0008-issue-notifications-and-activity.md).
 
 ## Labels
 
@@ -260,3 +272,8 @@ Project progress and Global Milestone progress update automatically when their m
 Sub-issue changes update their parent Issue's progress and may trigger the parent status rules above. Since Sub-issues do not have direct Project or Milestone membership, higher-level grouping includes them through the parent Issue.
 
 **OPEN:** aggregation formulas, weights, overlap/double-counting rules, and exact propagation behavior across nested grouping relationships.
+
+
+## Remaining owner-review queue
+
+Unresolved decisions and suggested defaults are collected in [spec Issue #1](https://github.com/Idios-hub/spec/issues/1). That issue also records implementation-conformance gaps discovered while checking the current `Idios-hub/idios` source.
