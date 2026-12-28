@@ -72,23 +72,24 @@ Candidate capabilities from the accepted vision:
 
 These capabilities are part of the accepted product direction, but no detailed domain model, security classification, or feature inventory has yet been accepted. Sensitive data needs stronger authorization, export, encryption, and audit decisions than ordinary notes.
 
-### 5. Agent and Automation Platform
+### 5. Agent Integration and Automation
 
-**Responsibility:** let an assistant reason over user-authorized context and help execute bounded workflows.
+**Responsibility:** integrate assistant/harness capabilities with IDIOS domains and orchestrate bounded workflows.
 
-Candidate capabilities:
-- Mimi identity/harness and interfaces;
-- agent profiles, sessions, conversations, and user-owned memory;
-- skills and runtime adapters;
+Candidate IDIOS-side capabilities:
+- host adapter for the first-party Mimi harness;
 - context assembly and source manifests;
-- task orchestration, cancellation, and recovery;
-- capability registry, policy, approvals, and broker;
-- provider/model integration and data-flow disclosure;
-- scheduled agent work and automation.
+- task/event integration with the IDIOS application;
+- IDIOS capability registry, policy, approvals, and broker;
+- scoped persistence and workspace integration;
+- provider/model privacy controls;
+- scheduled agent work and deterministic automation.
 
-**Ownership rule:** this platform coordinates domain operations but does not become an alternative source of truth for Projects, Issues, Shelf records, Notes, or personal-life records. All mutations go through the owning domain's Application API and the accepted risk/approval policy.
+Mimi is a first-party harness project designed for an IDIOS-first integration and possible future independent extraction. It is not automatically a private IDIOS feature or a separate runtime service. Its precise source/product ownership and public host API remain OPEN.
 
-Nodecode is an external agent runtime behind a replaceable adapter, not a domain in this map.
+**Ownership rule:** the IDIOS integration coordinates domain operations but does not become an alternative source of truth for Projects, Issues, Shelf records, Notes, or personal-life records. All mutations go through the owning domain's Application API and the accepted risk/approval policy.
+
+Nodecode is the external agent runtime behind Mimi's replaceable runtime adapter, not an IDIOS domain and not the Mimi harness.
 
 ### 6. External Integration Adapters
 
