@@ -50,6 +50,37 @@ The current implementation has a Pull Request record used to review/accept compl
 
 The future product semantics and lifecycle of Pull Requests are **DEFERRED** pending a separate design decision. The current behavior is an implementation fact, not an accepted future workflow.
 
+
+### Assignment
+
+An Issue has one primary assignee and may have multiple additional contributors. The primary assignee is the person accountable for the Issue; contributors are additional people participating in its work.
+
+**OPEN:** whether the primary assignee is mandatory, whether contributors may include the primary assignee, and assignment permissions/notifications.
+
+### Priority
+
+Every Issue supports a Priority field with a fixed set of levels.
+
+**OPEN:** exact level names, ordering, default value, and whether priority can be unset.
+
+### Scheduling dates
+
+Issues support optional Start Date and Due Date fields. Either date may be absent.
+
+**OPEN:** date validation (including whether Due Date may precede Start Date), timezone/date-only semantics, reminders, and scheduling behavior.
+
+### Terminal outcomes
+
+The Issue lifecycle supports multiple terminal outcomes, not only Done. Cancelled and Rejected are examples of accepted terminal outcomes; the final list and exact names are **OPEN**.
+
+**OPEN:** full status list, terminal/non-terminal classification, reopening rules, transition permissions, and how terminal outcomes contribute to Project, Milestone, and parent progress.
+
+### Activity history
+
+An Issue exposes a recent-changes Activity view. The requirement is to show recent changes, not to promise a complete, permanently retained audit history.
+
+**OPEN:** retention window, pagination, which change categories are included, and whether older events are pruned or archived.
+
 ## Labels
 
 Labels form one shared product-wide classification system usable across IDIOS domains, including technical projects, learning, books, and notes.
