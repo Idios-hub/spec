@@ -113,9 +113,9 @@ A client must not bypass Application services to write the database. SQL belongs
 
 **Existing:** the current IDIOS application uses SQLite and private/local file storage for some imported content. The Go Engine, Application layer, and SQLite adapter are kept separate; Web and CLI are adapters over Application.
 
-**Accepted direction:** IDIOS retains one coherent local data authority for IDIOS-owned records. The module that owns a domain owns its invariants and write operations. Other modules consume the owner's public application contract, not its private tables or SQL schema.
+**Accepted direction:** IDIOS retains one canonical local structured-data authority per workspace. For the initial implementation this is the existing SQLite database. All clients use the same host-owned workspace; LAN clients connect to that host rather than maintaining peer-to-peer or multi-master database copies. Each domain owns its business invariants, write operations, and schema/migrations for its records, even when those tables reside in the shared database. Other domains and repositories use the owning domain's public application contract, not its private tables or SQL schema.
 
-**Proposed implementation default:** retain SQLite as the initial authoritative structured-data store for IDIOS-owned records, with domain-owned migrations and explicit file/blob storage for large binary content. Keep credentials outside ordinary database records, using an OS-protected or separately protected secret store. A complete decision on database ownership across Shelf integration, binary storage, backup consistency, indexes, caches, and secret storage remains OPEN in Issue #2.
+Large binary files, external documents, credentials, indexes, caches, and derived data have explicit lifecycles separate from ordinary structured records. The exact managed-file layout, external-reference semantics, complete backup/export bundle, and secret transfer/recovery policy remain OPEN in Issue #2. The workspace must not be described as fully backed up unless associated user-owned content is included or explicitly identified as external.
 
 A repository boundary must never be treated as permission to open another repository's database or couple directly to its private schema.
 
