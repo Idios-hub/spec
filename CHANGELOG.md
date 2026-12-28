@@ -14,7 +14,7 @@ All notable changes to this specification are recorded here.
 - Accepted Markdown descriptions, no separate Comment system, direct attachments and IDIOS file links, internal Checklists alongside Sub-issues, and no Issue Watch/Subscribe feature; see [ADR-0004](docs/decisions/ADR-0004-issue-content-and-interactions.md).
 - Accepted Checklist Items with title/completion state only, single-level structure, no per-item assignee, and direct contribution to Issue progress; see [ADR-0005](docs/decisions/ADR-0005-checklist-structure-and-progress.md).
 - Accepted ordered Issue Priority levels (Low, Medium, High, Urgent) with no default value and fully optional/unsettable Priority, optional primary assignee, and permission for the primary assignee to also be a contributor; see [ADR-0006](docs/decisions/ADR-0006-issue-priority-and-assignment.md).
-- Accepted Due Date validation (Due Date cannot precede Start Date), overdue marking plus an automatic status transition for non-Done Issues, and configurable approaching-Due-Date reminders; the transition target and detailed reminder behavior remain OPEN. See [ADR-0007](docs/decisions/ADR-0007-issue-scheduling-and-overdue.md).
+- Accepted Due Date validation (Due Date cannot precede Start Date), automatic transition to a distinct Overdue status for eligible Issues, exclusion of Done/Cancelled/Rejected Issues from overdue handling and approaching-Due-Date reminders, and reminder settings with a global default plus per-Issue overrides. Timezone, reminder delivery details, and post-overdue behavior remain OPEN. See [ADR-0007](docs/decisions/ADR-0007-issue-scheduling-and-overdue.md).
 
 ### Notes
 
