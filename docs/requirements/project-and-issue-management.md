@@ -81,6 +81,36 @@ An Issue exposes a recent-changes Activity view. The requirement is to show rece
 
 **OPEN:** retention window, pagination, which change categories are included, and whether older events are pruned or archived.
 
+### Description
+
+The Issue description is authored and edited as Markdown. A dedicated Rich Text editor is not required by this decision.
+
+### Comments and discussion
+
+The Issue model does not include a separate Comment or threaded discussion system. The Issue description is the editable content field for its explanatory text.
+
+**OPEN:** whether other domain-specific communication or collaboration mechanisms are needed outside the Issue Comment model rejected here.
+
+### Attachments and file references
+
+An Issue supports both:
+- direct file attachments associated with the Issue; and
+- links/references to files already stored elsewhere in IDIOS.
+
+**OPEN:** attachment storage location, size/type limits, preview behavior, versioning, permissions, and behavior when a referenced file is moved or deleted.
+
+### Checklists
+
+An Issue supports lightweight internal Checklists as well as Sub-issues. Checklists are intended for small steps that do not need the identity and independent lifecycle of a separate Issue. Sub-issues remain available for independently trackable work.
+
+**OPEN:** checklist item fields, ordering, nesting, assignment, due dates, editing/deletion behavior, completion semantics, progress calculation, and whether checklist completion contributes to Issue, Project, or Milestone progress.
+
+### Watching and subscriptions
+
+There is no Issue Watch/Subscribe feature in the accepted baseline. Users do not subscribe to arbitrary Issues for change notifications through a dedicated follow/watch mechanism.
+
+This decision does not define or remove notifications arising from assignment or contribution. **OPEN:** notification events, recipients, delivery channels, preferences, and controls for assignees and contributors.
+
 ## Labels
 
 Labels form one shared product-wide classification system usable across IDIOS domains, including technical projects, learning, books, and notes.
