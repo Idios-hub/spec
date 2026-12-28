@@ -33,7 +33,7 @@
 
 - Priority effects on sorting, filtering, automation, and other workflows.
 - Timezone/date-only semantics and the exact timing options/delivery behavior for configurable Due Date reminders.
-- Behavior after a Due Date has passed, including how an Issue leaves Overdue when completed, rescheduled, or reopened.
+- Whether reminder notifications continue or change after an Issue has entered Overdue.
 - Treatment of any additional terminal statuses beyond Done, Cancelled, and Rejected in overdue/reminder processing.
 - Complete terminal status list, transition/reopening rules, and progress contribution.
 - Recent Activity retention window and included change categories.
