@@ -11,6 +11,7 @@ All notable changes to this specification are recorded here.
 - Accepted one-level Sub-issue model and [ADR-0001](docs/decisions/ADR-0001-issue-sub-issues.md), including parent relationship constraints, reparenting, cascading deletion, status behavior, progress presentation, ordering, UI discoverability, and bulk attachment of existing Issues.
 - Accepted cross-Repository, extensible Issue relationships and non-blocking status semantics, with related-Issue details and a graph view; see [ADR-0002](docs/decisions/ADR-0002-cross-repository-issue-relationships.md).
 - Accepted Issue assignment (one primary assignee plus multiple contributors), fixed-level Priority, optional Start/Due Dates, multiple terminal outcomes, and recent-change Activity; see [ADR-0003](docs/decisions/ADR-0003-issue-fields-and-lifecycle.md).
+- Accepted Markdown descriptions, no separate Comment system, direct attachments and IDIOS file links, internal Checklists alongside Sub-issues, and no Issue Watch/Subscribe feature; see [ADR-0004](docs/decisions/ADR-0004-issue-content-and-interactions.md).
 
 ### Notes
 
