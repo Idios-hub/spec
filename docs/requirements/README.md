@@ -1,9 +1,9 @@
 # Requirements
 
-Contains the normative requirements for IDIOS.
+Contains the normative requirements for IDIOS. Requirements are developed incrementally and remain traceable to product capabilities, decisions, contracts, and conformance tests.
 
-Requirements will be atomic, uniquely identified, testable where possible, and traceable to product capabilities, architecture decisions, contracts, and conformance tests.
+## Accepted documents
 
-Expected areas include functional requirements, quality attributes, constraints, acceptance criteria, and requirement-to-test traceability.
+- [Project and Issue Management](project-and-issue-management.md) — Repository, Project, Issue, Label, Milestone, and Sub-issue semantics.
 
-This section is **NOT STARTED**.
+Requirements are **PARTIALLY ESTABLISHED**. The accepted documents are normative; formulas, edge cases, and areas explicitly marked OPEN are not settled.
