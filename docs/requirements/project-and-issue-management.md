@@ -84,6 +84,14 @@ A Sub-issue has the same ordinary fields and capabilities as a regular Issue, in
 
 Its special constraints are the parent relationship, one-level nesting limit, and lack of direct Project/Milestone membership.
 
+### Creation and bulk attachment
+
+Users MUST be able to create a new Sub-issue directly from the parent Issue page.
+
+Users MUST also be able to select multiple existing Issues and attach them to one parent Issue as Sub-issues in a single bulk operation. The selected Issues become Sub-issues of that parent and are subject to all Sub-issue constraints in this document.
+
+**OPEN:** validation rules and failure handling for bulk operations, including how to handle a selection containing an Issue that already has a parent or has children of its own.
+
 ### Reparenting
 
 A Sub-issue may be moved from one parent Issue to another.
@@ -146,8 +154,6 @@ They must be visually distinguishable as Sub-issues, for example by a marker or 
 The exact visual treatment remains **OPEN**.
 
 The parent Issue page must include a dedicated Sub-issues section with each child's status and progress, aggregate completion count, and a progress bar.
-
-Users must be able to create a Sub-issue directly from the parent Issue page without navigating to a separate page.
 
 ## Cross-cutting progress behavior
 
