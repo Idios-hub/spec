@@ -14,5 +14,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0008: Issue notifications and recent Activity](ADR-0008-issue-notifications-and-activity.md)
 - [ADR-0009: Modular monolith and local application host](ADR-0009-modular-monolith-and-local-host.md)
 - [ADR-0010: Repository responsibilities and product boundaries](ADR-0010-repository-responsibilities.md)
+- [ADR-0011: Local persistence ownership and domain writes](ADR-0011-local-persistence-ownership.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
