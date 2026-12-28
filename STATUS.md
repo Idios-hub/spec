@@ -2,7 +2,7 @@
 
 **State:** INITIAL BASELINE IN PROGRESS  
 **Normative baseline:** Partially established  
-**Accepted system architecture:** Not established
+**Accepted system architecture:** System-level baseline established; detailed component and contract architecture remains open
 
 ## Status meanings
 
@@ -22,12 +22,12 @@
 | Product definition and scope | PARTIALLY ESTABLISHED | Accepted product vision recorded; detailed workflows remain open |
 | Product requirements and feature inventory | PARTIALLY ESTABLISHED | Project and Issue management semantics recorded |
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
-| Logical architecture and domain boundaries | NOT STARTED | No system architecture accepted |
-| Repository responsibilities and ownership | NOT STARTED | No repository split or ownership map accepted |
-| Cross-repository contracts and communication | NOT STARTED | No cross-repository contracts accepted |
-| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Product-level ownership and local-first principles accepted; technical boundaries open |
+| Logical architecture and domain boundaries | PARTIALLY ESTABLISHED | ADR-0009 and system-context.md establish modular-monolith/local-host baseline; detailed module and persistence boundaries remain open |
+| Repository responsibilities and ownership | PARTIALLY ESTABLISHED | ADR-0010 and inventory.md define current repository/product boundaries; Shelf/IDIOS data authority and Engine/fork policies remain open |
+| Cross-repository contracts and communication | NOT STARTED | Contract catalog, schemas, compatibility, and conformance rules remain to be defined; see Issue #2 |
+| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Local-first and domain ownership direction recorded; SQLite/file/blob ownership and Shelf integration remain open |
 | Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0008 record accepted Sub-issue, Issue relationship, lifecycle, content, Checklist, Priority, assignment, scheduling, notification, and Activity decisions |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0010 record Project/Issue requirements plus modular-monolith and repository-boundary decisions |
 
 ## Explicitly open project-management details
 
@@ -49,3 +49,8 @@
 ## Owner review
 
 All remaining project-management decisions, suggested defaults, and implementation-conformance gaps are consolidated in [Issue #1](https://github.com/Idios-hub/spec/issues/1), intentionally left open for owner review.
+
+
+## System architecture and repository review
+
+The accepted baseline and current repository inventory are documented in [system-context.md](docs/architecture/system-context.md) and [inventory.md](docs/repositories/inventory.md). Remaining owner-review decisions are consolidated in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Project/Issue-specific details remain in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
