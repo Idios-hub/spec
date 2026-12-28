@@ -76,11 +76,13 @@ There is no default Priority value. Priority is optional: an Issue may be create
 
 Issues support optional Start Date and Due Date fields. Either date may be absent. A Due Date MUST NOT be earlier than the Start Date. When both dates are present and Due Date is earlier, the system MUST reject the invalid date combination.
 
-When an Issue's Due Date passes while the Issue is not Done, the system MUST mark the Issue as Overdue and MUST automatically change its status. The Overdue indication and the status transition are distinct behaviors.
+When an Issue's Due Date passes while the Issue is not Done, Cancelled, or Rejected, the system MUST automatically change its status to the distinct Issue status **Overdue**. Overdue is a workflow status, not merely a visual flag.
 
-The system MUST support notifications as a Due Date approaches, with user-configurable reminder timing.
+Cancelled and Rejected Issues are excluded from overdue processing because they are terminal outcomes. They do not transition to Overdue and do not receive approaching-Due-Date reminders. Done Issues are also excluded from overdue processing and deadline reminders.
 
-**OPEN:** the exact target status for the automatic overdue transition; which non-Done statuses are eligible (including other terminal outcomes such as Cancelled or Rejected); timezone/date-only semantics; the configurable reminder choices, delivery channels, and behavior after a Due Date has passed.
+The system MUST support notifications as a Due Date approaches. Reminder configuration has a global default, with the ability to override reminder settings for an individual Issue.
+
+**OPEN:** timezone/date-only semantics; the configurable reminder choices and delivery channels; behavior after a Due Date has passed; how an Issue leaves Overdue (including completion, rescheduling, or reopening); and how any additional terminal statuses are treated.
 
 ### Terminal outcomes
 
