@@ -5,5 +5,6 @@ This section records the reasoning behind substantive product and architecture c
 ## Accepted decisions
 
 - [ADR-0001: One-level Issue Sub-issues](ADR-0001-issue-sub-issues.md)
+- [ADR-0002: Cross-repository extensible Issue relationships](ADR-0002-cross-repository-issue-relationships.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
