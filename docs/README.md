@@ -19,6 +19,7 @@ This directory contains the normative specification, organized by subject.
 - [System context and architecture baseline](architecture/system-context.md)
 - [Initial logical domain map](architecture/domain-map.md)
 - [Repository inventory and responsibility boundaries](repositories/inventory.md)
+- [Cross-component contract catalog](contracts/catalog.md)
 - [ADR-0009: Modular monolith and local application host](decisions/ADR-0009-modular-monolith-and-local-host.md)
 - [ADR-0010: Repository responsibilities and product boundaries](decisions/ADR-0010-repository-responsibilities.md)
 
