@@ -1,7 +1,9 @@
 # Product Definition
 
-Defines the IDIOS product itself, independently of its implementation or repository layout.
+Defines the IDIOS product independently of its implementation or repository layout.
 
-Topics to decide include product purpose, target users, primary workflows, product boundaries, supported environments, product principles, terminology, and explicit non-goals.
+## Accepted documents
 
-This section is **NOT STARTED**. No product scope or feature is accepted merely by listing it here.
+- [IDIOS Product Vision](vision.md) — product identity, domains, autonomy, primary user, local-first operation, ownership, privacy, platforms, and access.
+
+Product definition is **PARTIALLY ESTABLISHED**. The vision above is accepted; detailed workflows, feature semantics, visual design, and architecture remain under specification.
