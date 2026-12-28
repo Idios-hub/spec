@@ -18,7 +18,7 @@ Issues support optional Start Date and Due Date values. The specification needs 
 
 ## Rationale
 
-Optional dates avoid forcing scheduling metadata onto every Issue. Rejecting an impossible date range preserves a coherent schedule. Separating the Overdue indication from the status transition makes lateness visible without conflating a time-derived condition with the Issue's workflow status. Configurable reminders allow different work rhythms without imposing one universal notification schedule.
+Optional dates avoid forcing scheduling metadata onto every Issue. Rejecting an impossible date range preserves a coherent schedule. Representing Overdue as a distinct workflow status makes lapsed deadlines explicit in the Issue lifecycle. Excluding completed, cancelled, and rejected work avoids continuing deadline handling for Issues that no longer require execution. A global reminder default with per-Issue overrides provides consistent behavior while allowing exceptions for individual Issues.
 
 ## OPEN follow-ups
 
