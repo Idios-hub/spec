@@ -12,5 +12,7 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0006: Issue Priority and assignment](ADR-0006-issue-priority-and-assignment.md)
 - [ADR-0007: Issue scheduling, overdue behavior, and reminders](ADR-0007-issue-scheduling-and-overdue.md)
 - [ADR-0008: Issue notifications and recent Activity](ADR-0008-issue-notifications-and-activity.md)
+- [ADR-0009: Modular monolith and local application host](ADR-0009-modular-monolith-and-local-host.md)
+- [ADR-0010: Repository responsibilities and product boundaries](ADR-0010-repository-responsibilities.md)
 
-Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The consolidated owner-review queue is [spec Issue #1](https://github.com/Idios-hub/spec/issues/1).
+Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
