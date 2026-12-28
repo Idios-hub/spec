@@ -9,5 +9,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0003: Issue assignment, priority, scheduling, outcomes, and activity](ADR-0003-issue-fields-and-lifecycle.md)
 - [ADR-0004: Issue content and interactions](ADR-0004-issue-content-and-interactions.md)
 - [ADR-0005: Checklist structure and progress](ADR-0005-checklist-structure-and-progress.md)
+- [ADR-0006: Issue Priority and assignment](ADR-0006-issue-priority-and-assignment.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements.
