@@ -1,8 +1,8 @@
 # Specification Status
 
-**State:** INITIAL SCAFFOLD  
-**Normative baseline:** Not established  
-**Accepted system architecture:** Not established by this repository yet
+**State:** INITIAL BASELINE IN PROGRESS  
+**Normative baseline:** Partially established  
+**Accepted system architecture:** Not established
 
 ## Status meanings
 
@@ -13,20 +13,28 @@
 | PROPOSED | Awaiting owner approval; non-binding |
 | DEFERRED | Intentionally postponed |
 | REJECTED | Considered and not selected |
-| SUPERSEDED | Replaced by a later decision |
+| SUPERSEDED | Replaced by a later accepted decision |
 
-## Initial work areas
+## Work areas
 
-All areas below are **NOT STARTED**. Their presence in the directory structure does not imply an architectural decision.
+| Area | Status | Notes |
+|---|---|---|
+| Product definition and scope | PARTIALLY ESTABLISHED | Accepted product vision recorded; detailed workflows remain open |
+| Product requirements and feature inventory | PARTIALLY ESTABLISHED | Project and Issue management semantics recorded |
+| System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
+| Logical architecture and domain boundaries | NOT STARTED | No system architecture accepted |
+| Repository responsibilities and ownership | NOT STARTED | No repository split or ownership map accepted |
+| Cross-repository contracts and communication | NOT STARTED | No cross-repository contracts accepted |
+| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Product-level ownership and local-first principles accepted; technical boundaries open |
+| Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 records the accepted one-level Sub-issue model |
 
-| Area | Status |
-|---|---|
-| Product definition and scope | NOT STARTED |
-| Product requirements and feature inventory | NOT STARTED |
-| System principles and global rules | NOT STARTED |
-| Logical architecture and domain boundaries | NOT STARTED |
-| Repository responsibilities and ownership | NOT STARTED |
-| Cross-repository contracts and communication | NOT STARTED |
-| Data ownership and persistence boundaries | NOT STARTED |
-| Quality attributes and conformance | NOT STARTED |
-| Architecture decision records | NOT STARTED |
+## Explicitly open project-management details
+
+- Project, Milestone, and parent Issue progress formulas and weighting.
+- Exact existing Issue status values (must be verified against implementation).
+- Detailed status lifecycle and edge cases for automatic parent Done/restoration.
+- Deletion permanence, recovery, and general confirmation behavior.
+- Label hierarchy, namespaces, ownership, and applicability.
+- Pull Request's future semantics and lifecycle (DEFERRED).
+- Exact Sub-issue visual treatment and bulk conversion/attachment behavior.
