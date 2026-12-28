@@ -16,6 +16,11 @@ This directory contains the normative specification, organized by subject.
 
 - [Product vision](product/vision.md)
 - [Project and Issue management requirements](requirements/project-and-issue-management.md)
-- [ADR-0001: One-level Issue Sub-issues](decisions/ADR-0001-issue-sub-issues.md)
+- [System context and architecture baseline](architecture/system-context.md)
+- [Repository inventory and responsibility boundaries](repositories/inventory.md)
+- [ADR-0009: Modular monolith and local application host](decisions/ADR-0009-modular-monolith-and-local-host.md)
+- [ADR-0010: Repository responsibilities and product boundaries](decisions/ADR-0010-repository-responsibilities.md)
 
-The specification is intentionally developed one topic at a time. An index entry is not an accepted decision; only explicitly accepted content is normative.
+Open review queues: [Project/Issue details — Issue #1](https://github.com/Idios-hub/spec/issues/1) · [System architecture and repository boundaries — Issue #2](https://github.com/Idios-hub/spec/issues/2)
+
+The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, proposed defaults, and unresolved details separately.
