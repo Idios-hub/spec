@@ -27,12 +27,12 @@
 | Cross-repository contracts and communication | NOT STARTED | No cross-repository contracts accepted |
 | Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Product-level ownership and local-first principles accepted; technical boundaries open |
 | Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 records the accepted one-level Sub-issue model; ADR-0002 records cross-Repository Issue relationships; ADR-0003 records core Issue fields and lifecycle choices; ADR-0004 records Issue content and interaction choices; ADR-0005 records Checklist structure and progress behavior |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0006 record accepted Sub-issue, Issue relationship, lifecycle, content, Checklist, Priority, and assignment decisions |
 
 ## Explicitly open project-management details
 
-- Primary-assignee requiredness and contributor overlap.
-- Priority level names, ordering, and default/unset behavior.
+- Priority unset/requiredness semantics at Issue creation and after creation.
+- Priority effects on sorting, filtering, automation, and other workflows.
 - Start/Due Date validation and timezone semantics.
 - Complete terminal status list, transition/reopening rules, and progress contribution.
 - Recent Activity retention window and included change categories.
