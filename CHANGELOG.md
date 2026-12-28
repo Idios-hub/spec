@@ -10,6 +10,7 @@ All notable changes to this specification are recorded here.
 - Accepted project-management semantics for Repositories, Projects, Issues, shared Labels, Repository and Global Milestones, and automatic progress aggregation.
 - Accepted one-level Sub-issue model and [ADR-0001](docs/decisions/ADR-0001-issue-sub-issues.md), including parent relationship constraints, reparenting, cascading deletion, status behavior, progress presentation, ordering, UI discoverability, and bulk attachment of existing Issues.
 - Accepted cross-Repository, extensible Issue relationships and non-blocking status semantics, with related-Issue details and a graph view; see [ADR-0002](docs/decisions/ADR-0002-cross-repository-issue-relationships.md).
+- Accepted Issue assignment (one primary assignee plus multiple contributors), fixed-level Priority, optional Start/Due Dates, multiple terminal outcomes, and recent-change Activity; see [ADR-0003](docs/decisions/ADR-0003-issue-fields-and-lifecycle.md).
 
 ### Notes
 
