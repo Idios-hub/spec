@@ -21,6 +21,8 @@ The following six repositories were returned by the organization repository list
 
 This inventory is not a statement that all repositories must be integrated into IDIOS. Viraz and Nodecode are separate product/runtime boundaries. Shelf's integration is an explicit unresolved decision.
 
+No separate `frontend`, `backend`, `notes`, or `mimi` repository is currently present in the visible organization inventory. This is an inventory fact, not a decision that Mimi must remain a private `idios` package: the Mimi harness is designed for an IDIOS-first host integration and possible independent extraction, with source/product ownership to be decided explicitly.
+
 ## Accepted ownership boundaries
 
 ### `Idios-hub/spec`
@@ -44,7 +46,7 @@ Owns the IDIOS product and its initial composition:
 - integrated Web experience and desktop distribution composition;
 - first-party integration adapters and policy enforcement.
 
-The current implementation is a modular application inside one repository. Keep its Web, CLI, Go application and storage together until a real extraction decision is accepted. Do not create `frontend`, `backend`, `notes`, or `mimi` repositories merely to mirror internal folders.
+The current implementation is a modular application inside one repository. Keep its Web, CLI, Go application and storage together until a real extraction decision is accepted. Do not create `frontend`, `backend`, or `notes` repositories merely to mirror internal folders.
 
 ### `Idios-hub/shelf`
 
