@@ -12,8 +12,9 @@ Issues support optional Start Date and Due Date values. The specification needs 
 
 1. **Both dates are optional.** An Issue may have a Start Date, a Due Date, both, or neither.
 2. **Date ordering is validated.** A Due Date MUST NOT be earlier than the Start Date. If both are present and Due Date is earlier, the system MUST reject that date combination.
-3. **Overdue marking and status transition both occur.** When an Issue's Due Date passes while the Issue is not Done, the system MUST mark it as Overdue and MUST automatically change its status. The Overdue indication and the status transition are distinct behaviors.
-4. **Configurable reminders are supported.** The system MUST support notifications as a Due Date approaches, with user-configurable reminder timing.
+3. **Overdue is a distinct Issue status.** When an Issue's Due Date passes while it is not Done, Cancelled, or Rejected, the system MUST automatically change its status to **Overdue**. Overdue is a workflow status, not merely a visual indicator.
+4. **Terminal outcomes are excluded.** Cancelled and Rejected Issues do not enter Overdue and do not receive approaching-Due-Date reminders. Done Issues are likewise excluded from overdue processing and deadline reminders.
+5. **Reminder configuration has two scopes.** The system MUST support a global default for approaching-Due-Date reminders and allow an individual Issue to override that default.
 
 ## Rationale
 
@@ -21,19 +22,20 @@ Optional dates avoid forcing scheduling metadata onto every Issue. Rejecting an 
 
 ## OPEN follow-ups
 
-- The target status for the automatic overdue transition.
-- Which non-Done statuses are eligible for automatic overdue transition, including how other terminal outcomes such as Cancelled or Rejected are treated.
 - Timezone and date-only semantics.
-- Available reminder timing choices, delivery channels, and behavior after the Due Date has passed.
-- Whether reminder preferences are configured globally, per Repository, per Issue, or through a combination of scopes.
+- Available reminder timing choices and delivery channels.
+- Behavior after the Due Date has passed, including how an Issue leaves Overdue when completed, rescheduled, or reopened.
+- How any additional terminal statuses beyond Done, Cancelled, and Rejected are treated.
+- Whether reminder notifications should continue or change after an Issue has entered Overdue.
 
 ## Consequences
 
 - Implementations MUST validate Start Date and Due Date ordering.
 - Implementations MUST expose an Overdue indication when the accepted overdue condition is met.
-- Implementations MUST perform an automatic status transition for eligible non-Done Issues once the target status and eligibility rules are resolved.
-- Implementations MUST provide configurable Due Date-approach notifications; detailed configuration and delivery contracts remain OPEN.
-- The system architecture must be able to represent overdue state separately from the canonical Issue status, unless a later explicit decision supersedes this ADR.
+- Implementations MUST automatically transition eligible Issues to the distinct Overdue status when their Due Date passes.
+- Cancelled, Rejected, and Done Issues MUST be excluded from overdue processing and approaching-Due-Date reminders.
+- Implementations MUST provide a global default for Due Date reminders and allow per-Issue overrides; detailed timing choices and delivery contracts remain OPEN.
+- The canonical Issue status model MUST include Overdue as a distinct status.
 
 ## Affected requirements
 
