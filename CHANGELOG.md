@@ -12,6 +12,7 @@ All notable changes to this specification are recorded here.
 - Accepted cross-Repository, extensible Issue relationships and non-blocking status semantics, with related-Issue details and a graph view; see [ADR-0002](docs/decisions/ADR-0002-cross-repository-issue-relationships.md).
 - Accepted Issue assignment (one primary assignee plus multiple contributors), fixed-level Priority, optional Start/Due Dates, multiple terminal outcomes, and recent-change Activity; see [ADR-0003](docs/decisions/ADR-0003-issue-fields-and-lifecycle.md).
 - Accepted Markdown descriptions, no separate Comment system, direct attachments and IDIOS file links, internal Checklists alongside Sub-issues, and no Issue Watch/Subscribe feature; see [ADR-0004](docs/decisions/ADR-0004-issue-content-and-interactions.md).
+- Accepted Checklist Items with title/completion state only, single-level structure, no per-item assignee, and direct contribution to Issue progress; see [ADR-0005](docs/decisions/ADR-0005-checklist-structure-and-progress.md).
 
 ### Notes
 
