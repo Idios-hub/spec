@@ -34,7 +34,8 @@
 - Project, Milestone, and parent Issue progress formulas and weighting.
 - Exact existing Issue status values (must be verified against implementation).
 - Detailed status lifecycle and edge cases for automatic parent Done/restoration.
+- Validation and failure handling for bulk attachment of existing Issues.
 - Deletion permanence, recovery, and general confirmation behavior.
 - Label hierarchy, namespaces, ownership, and applicability.
 - Pull Request's future semantics and lifecycle (DEFERRED).
-- Exact Sub-issue visual treatment and bulk conversion/attachment behavior.
+- Exact Sub-issue visual treatment.
