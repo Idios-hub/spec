@@ -22,12 +22,12 @@
 | Product definition and scope | PARTIALLY ESTABLISHED | Accepted product vision recorded; detailed workflows remain open |
 | Product requirements and feature inventory | PARTIALLY ESTABLISHED | Project and Issue management semantics recorded |
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
-| Logical architecture and domain boundaries | PARTIALLY ESTABLISHED | ADR-0009 and system-context.md establish modular-monolith/local-host baseline; detailed module and persistence boundaries remain open |
-| Repository responsibilities and ownership | PARTIALLY ESTABLISHED | ADR-0010 and inventory.md define current repository/product boundaries; Shelf/IDIOS data authority and Engine/fork policies remain open |
+| Logical architecture and domain boundaries | PARTIALLY ESTABLISHED | Modular-monolith baseline and three-product composition (IDIOS, Viraz, Shelf) accepted; exact runtime composition and detailed domain APIs remain open |
+| Repository responsibilities and ownership | PARTIALLY ESTABLISHED | ADR-0010/0012 and inventory.md define IDIOS, Viraz, and Shelf product ownership; Engine and Nodecode fork policies remain open |
 | Cross-repository contracts and communication | PARTIALLY MAPPED | Required contract categories and owners inventoried in contracts/catalog.md; schemas, compatibility, security and conformance remain open |
-| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | Local-first and domain ownership direction recorded; SQLite/file/blob ownership and Shelf integration remain open |
+| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | IDIOS owns workspace records; Shelf owns Reader records; Viraz owns assistant data. File/blob, hosted-mode storage, and full backup/export details remain open |
 | Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0011 record Project/Issue requirements, modular-monolith/repository boundaries, and local persistence ownership |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0012 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, and three-product composition |
 
 ## Explicitly open project-management details
 
