@@ -18,5 +18,10 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0012: Three first-party products with integrated IDIOS composition](ADR-0012-three-product-composition.md)
 - [ADR-0013: Versioned cross-product contracts and compatible releases](ADR-0013-cross-product-contract-versioning.md)
 - [ADR-0014: Explicit same-owner LAN device access](ADR-0014-explicit-lan-device-access.md)
+- [ADR-0015: Supervised local runtimes for integrated products](ADR-0015-separate-product-runtimes.md)
+- [ADR-0016: One Shelf-owned library shared by Shelf and IDIOS](ADR-0016-shelf-library-ownership-and-sharing.md)
+- [ADR-0017: Coordinated product-owned workspace backups](ADR-0017-coordinated-workspace-backups.md)
+- [ADR-0018: Initial resource and responsiveness budgets](ADR-0018-initial-resource-budgets.md)
+- [ADR-0019: Retire the unused Engine repository](ADR-0019-retire-engine-repository.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
