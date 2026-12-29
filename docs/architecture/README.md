@@ -20,5 +20,9 @@ Architecture documents must distinguish the accepted target from verified curren
 - [ADR-0017: Coordinated workspace backups](../decisions/ADR-0017-coordinated-workspace-backups.md) — versioned full-workspace archive and staged restore.
 - [ADR-0018: Initial resource budgets](../decisions/ADR-0018-initial-resource-budgets.md) — reference hardware, initial RAM/startup/CPU targets, and benchmark evidence.
 - [ADR-0019: Retire the unused Engine repository](../decisions/ADR-0019-retire-engine-repository.md) — no shared Engine product; repository archival required.
+- [Product Integration Contract](../contracts/product-integration.md) — local IPC protocol, discovery, lifecycle, Shelf/Viraz APIs, and event semantics.
+- [Data Classification and Retention](../contracts/data-classification.md) — privacy categories, encryption, AI access rules, retention, and deletion.
+- [Nodecode Upstream and Fork Policy](nodecode-supply-chain.md) — pinned upstream version and organizational fork policy.
+- [Release and Update Policy](release-and-update.md) — integrated packaging, compatibility, migration, update and rollback.
 
-The system-level architecture baseline is **ESTABLISHED**. Exact contract schemas, process/IPC implementations, certificate bootstrap UX, backup/restore code, measured benchmark results, and remaining compatibility/security evidence are tracked in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
+The system-level architecture baseline is **ESTABLISHED**. The architecture and v1 contract baselines are specified. Product-specific implementation and platform conformance remain tracked in IDIOS #170, Shelf #76, Viraz #37, and Viraz #21/#22.
