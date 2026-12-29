@@ -57,7 +57,7 @@ Candidate capabilities:
 - reading progress and review workflows;
 - knowledge links to Projects, Issues, and plans.
 
-The exact split between IDIOS-owned notes/concepts and Shelf-owned document/annotation records is unresolved. The goal is to link these records without maintaining duplicate authoritative copies.
+Shelf owns Reader-domain documents, annotations, quotes, bookmarks, and reading progress. IDIOS owns its Notes, Concepts, Graph, and cross-domain links; these may reference Shelf identifiers without copying or owning Shelf records.
 
 ### 4. Personal Life Management
 
