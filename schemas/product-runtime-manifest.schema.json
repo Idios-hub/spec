@@ -7,7 +7,8 @@
   "required": [
     "manifest_version",
     "host",
-    "products"
+    "products",
+    "nodecode"
   ],
   "properties": {
     "manifest_version": {
@@ -127,7 +128,9 @@
             "default": false
           }
         }
-      }
+      },
+      "maxItems": 2,
+      "uniqueItems": true
     },
     "nodecode": {
       "type": "object",
@@ -163,5 +166,35 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "contains": {
+        "properties": {
+          "product_id": {
+            "const": "shelf"
+          }
+        },
+        "required": [
+          "product_id"
+        ]
+      },
+      "minContains": 1,
+      "maxContains": 1
+    },
+    {
+      "contains": {
+        "properties": {
+          "product_id": {
+            "const": "viraz"
+          }
+        },
+        "required": [
+          "product_id"
+        ]
+      },
+      "minContains": 1,
+      "maxContains": 1
+    }
+  ]
 }
