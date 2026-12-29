@@ -106,7 +106,27 @@ IDIOS checks the descriptor before enabling a product integration. An unknown re
 - Event streams use Server-Sent Events. Each event has a stable monotonically increasing per-profile cursor, event ID, event type, schema version, timestamp, and resource ID. Consumers resume from Last-Event-ID. Retention is 7 days; an expired cursor returns 410 event_cursor_expired and the consumer performs a fresh snapshot query.
 - Side-effecting operations MUST return a durable operation ID and final state. A timeout does not imply failure; the consumer queries the operation before retrying.
 
-## 6. Shelf v1 integration API
+## 6. Product-owned export/import API
+
+Every product exposes the same export/import lifecycle so the IDIOS coordinator can create standalone exports and an integrated workspace archive without opening private databases.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /v1/exports/snapshots | Prepare an immutable, transactionally consistent product snapshot for a backup ID; returns snapshot ID, token, export-format version, counts and frozen content inventory |
+| GET | /v1/exports/snapshots/{snapshot_id} | Read snapshot preparation/export state |
+| GET | /v1/exports/snapshots/{snapshot_id}/artifact | Stream the product-owned export archive |
+| DELETE | /v1/exports/snapshots/{snapshot_id} | Abort or release a prepared snapshot and its temporary artifacts |
+| POST | /v1/imports/validate | Validate a product-owned export archive and return compatibility/data preflight without writing |
+| POST | /v1/imports/restore | Restore the export into a new staging profile; returns a durable restore task ID |
+| GET | /v1/imports/{restore_id} | Read restore validation/progress/final state |
+| POST | /v1/imports/{restore_id}/activate | Activate a successfully restored staging profile |
+| DELETE | /v1/imports/{restore_id} | Discard an unactivated staging restore after explicit confirmation |
+
+The coordinator requests snapshot preparation from IDIOS, Shelf, and Viraz within a 30-second barrier. All required products must return a ready immutable snapshot before a backup can be complete. Each product releases normal writes once its snapshot is immutable. The coordinator streams artifacts, verifies SHA-256 and size, writes the top-level manifest, and releases snapshot tokens. If any required product fails, the archive is partial unless the user explicitly chooses a partial backup.
+
+Restore is staged into new product profiles. The owner product validates and imports its own artifact. IDIOS activates the integrated workspace only after all required product restores and cross-product reference checks pass. The APIs never expose private database files.
+
+## 7. Shelf v1 integration API
 
 Shelf is the provider. IDIOS is a consumer and same-owner host.
 
@@ -133,7 +153,7 @@ Shelf events include document.created, document.updated, document.deleted, annot
 
 An imported source is managed by Shelf. An external source remains external and may become unavailable. Deleting a Shelf record does not delete an external file. IDIOS stores only a cross-product reference and an optional non-authoritative display snapshot.
 
-## 7. Viraz v1 integration API
+## 8. Viraz v1 integration API
 
 Viraz is the provider. IDIOS is the integrated host and a capability provider for IDIOS-owned workspace data.
 
@@ -159,7 +179,22 @@ IDIOS performs its own authorization at execution time. Viraz's assistant policy
 
 Viraz never receives direct IDIOS database access or a raw workspace directory. IDIOS never reads Viraz's private session/memory database.
 
-## 8. Identity and profile mapping
+
+
+### Integrated UI asset delivery
+
+The standalone products own their own UI source and build output. In an integrated IDIOS desktop session:
+
+- Shelf's integrated Reader assets are served under the IDIOS same-origin prefix /integrations/shelf/.
+- Viraz's integrated assistant UI/assets are served under /integrations/viraz/ when a Viraz UI surface is requested.
+- IDIOS is responsible for global navigation, workspace context selection, host-session hand-off and same-origin routing; the product provider owns feature routes, state and interaction behavior.
+- IDIOS's proxy preserves streaming, cancellation, cache validators and content types. It strips hop-by-hop headers and never forwards IPC addresses or OS handles to the browser.
+- Product UIs receive an explicit, short-lived integration session descriptor through a server-mediated hand-off, not through URL credentials or local storage.
+- Static assets are pinned to the exact product build in the IDIOS lock manifest. A product version mismatch does not load an unpinned UI bundle.
+
+This avoids private UI package imports while retaining one coherent browser origin and shared desktop navigation.
+
+## 9. Identity and profile mapping
 
 There is no shared multi-user account system.
 
@@ -170,7 +205,7 @@ There is no shared multi-user account system.
 - The first release uses one default profile per OS user unless the user explicitly creates another profile.
 - Cross-product references identify the owning product and its profile. They never imply access.
 
-## 9. Lifecycle, leases, and failure behavior
+## 10. Lifecycle, leases, and failure behavior
 
 - Runtime manager holds one per-profile lock/lease and exposes readiness only after migrations and integrity checks succeed.
 - Clients acquire a lease and heartbeat every 10 seconds; a lease expires after 30 seconds without renewal.
@@ -180,7 +215,7 @@ There is no shared multi-user account system.
 - Viraz failure never bypasses IDIOS authorization; Shelf failure never causes IDIOS to create substitute authoritative Reader writes.
 - On restart, query durable task/operation state before retrying. Never repeat a non-idempotent side effect on the assumption that a timeout means it did not happen.
 
-## 10. Versioning and support
+## 11. Versioning and support
 
 All contracts use SemVer:
 
@@ -194,7 +229,7 @@ A provider supports the current major and the immediately previous major for 12 
 
 IDIOS pins exact Shelf and Viraz product versions, build IDs, and contract versions in its product lock manifest. A user-initiated product update is allowed only if the installed host contract range remains satisfied. Otherwise the previous compatible runtime remains active or the affected integration is disabled with an explanation.
 
-## 11. Conformance gates
+## 12. Conformance gates
 
 A product is not called integration-ready until automated tests prove:
 
