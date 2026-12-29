@@ -6,10 +6,15 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 
 ## Canonical contracts
 
+- [IDIOS Application Client API](idios-client-api.md) — Web, CLI, desktop launcher and same-owner LAN browser adapter boundary.
+- [Internal Domain and Persistence Boundaries](internal-boundaries.md) — typed module APIs, ownership of tables/migrations, SQLite transaction rules, files and domain events.
+- [File and Document Reference Contract](file-reference.md) — managed/external/remote identities, safe locators, content integrity, export and deletion semantics.
+- [Provider Adapter Contract](provider-adapter.md) — provider discovery, execution, streaming, cancellation, limits, disclosures and secret handling.
 - [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, error behavior, and conformance.
 - [Data Classification and Retention](data-classification.md) — PUBLIC/PRIVATE/SENSITIVE/SECRET policy, AI disclosure, encryption, permissions, retention, and cross-product deletion.
 - [Integrated Backup Format v1](backup-format.md) — ZIP64 .idiosbackup, manifest, two-phase snapshot barrier, age encryption, and staged restore.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
+- [File reference schema](../../schemas/file-reference.schema.json) — product-owned file/document object and source-kind metadata.
 - [Machine-readable schemas](../../schemas/README.md) — Draft 2020-12 schemas for product discovery, compatibility manifests, cross-product references, host capability requests, and backups.
 
 ## Normative relationship
