@@ -61,7 +61,7 @@ IDIOS Local Application Host
   │     ├── Reading integration
   │     ├── Planning and activities
   │     ├── Notifications and scheduled work
-  │     └── Agent/harness integration
+  │     └── Viraz integration adapter
   ├── Domain-owned persistence ports/adapters
   ├── External integration adapters
   └── Local Web asset server
