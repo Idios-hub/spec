@@ -11,5 +11,7 @@ Architecture documents must distinguish the accepted target from verified curren
 - [System Context and Architecture Baseline](system-context.md) — modular-monolith style, local host, clients, dependency direction, data authority direction, security, and external runtime boundaries.
 - [Initial Domain Map](domain-map.md) — proposed logical domain clusters inside the IDIOS application; not a repository split.
 - [ADR-0012: Three first-party products](../decisions/ADR-0012-three-product-composition.md) — accepted ownership and integration model for IDIOS, Viraz, and Shelf.
+- [Product Data Ownership and Lifecycle](data-lifecycle.md) — canonical data ownership, references, storage categories, backup/export, and deletion.
+- [System Quality Attributes](quality-attributes.md) — offline, privacy, reliability, resource, usability, and compatibility gates.
 
 The system-level architecture is **PARTIALLY ESTABLISHED**. Detailed domain decomposition, persistence contracts, LAN device security, product runtime composition, desktop packaging, and runtime compatibility remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
