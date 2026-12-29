@@ -14,6 +14,11 @@ See:
 - [ADR-0017: Coordinated product-owned workspace backups](../decisions/ADR-0017-coordinated-workspace-backups.md)
 - [ADR-0018: Initial resource and responsiveness budgets](../decisions/ADR-0018-initial-resource-budgets.md)
 - [ADR-0019: Retire the unused Engine repository](../decisions/ADR-0019-retire-engine-repository.md)
+- [ADR-0020: Product integration contract](../decisions/ADR-0020-product-integration-contract.md)
+- [ADR-0021: Data classification, retention, and deletion](../decisions/ADR-0021-data-classification-and-retention.md)
+- [ADR-0022: Nodecode upstream and fork policy](../decisions/ADR-0022-nodecode-upstream-and-fork-policy.md)
+- [ADR-0023: Product release and rollback](../decisions/ADR-0023-product-release-and-rollback.md)
+- [ADR-0024: Per-platform Nodecode isolation architecture](../decisions/ADR-0024-nodecode-platform-isolation.md)
 - [Repository inventory and responsibility boundaries](../repositories/inventory.md)
 - [Architecture and repository review queue — spec Issue #2](https://github.com/Idios-hub/spec/issues/2)
 
