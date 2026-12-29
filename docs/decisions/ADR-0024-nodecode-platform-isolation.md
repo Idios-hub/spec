@@ -19,7 +19,7 @@ Use the following platform-specific isolation architecture for Nodecode and all 
 - Launch Nodecode with a unique, low-privilege AppContainer identity and no broad network/device capabilities.
 - Grant read-only access to the pinned Nodecode distribution and read/write access only to a private per-profile Nodecode home.
 - Do not grant the IDIOS workspace, home directory, credential stores, provider tokens, or arbitrary user folders.
-- Place Nodecode and all descendants in a Job Object from process creation, with kill-on-close and explicit process-count, memory, CPU/time and child-process limits.
+- Assign Nodecode to the Job Object before it can create children. Keep breakaway flags disabled, use kill-on-close, and set explicit process-count, memory, CPU/time and child-process limits. Job Objects manage a process group and its resource/lifetime limits; AppContainer provides the separate resource-access boundary.
 - Pass only the required broker/IPC handles through an explicit inherited-handle allowlist. No ambient handle inheritance.
 - Deny network access inside the AppContainer. Remote-provider access, if permitted for a task, is mediated by the Viraz host/provider proxy and explicit user data-flow approval.
 - Verify the runtime token/AppContainer SID, granted ACLs, Job Object membership, inherited handles, and denial behavior in the actual installed package.
@@ -27,11 +27,11 @@ Use the following platform-specific isolation architecture for Nodecode and all 
 ### Linux — Landlock + seccomp + isolated namespaces
 
 - Require Landlock support and the minimum ABI needed for all required filesystem rules. Use Landlock rulesets to grant read-only access to the pinned Nodecode distribution and read/write access only to the private Nodecode home and explicit temporary scratch.
-- Apply seccomp-BPF with no-new-privileges before executing Nodecode. Deny privilege escalation, mount/namespace manipulation, ptrace, kernel interfaces, unapproved socket families, and other syscalls not required by the runtime.
-- Run in dedicated user, mount, PID and network namespaces where supported. The network namespace has no external route; all outbound provider access is brokered by the Viraz host.
+- Apply seccomp-BPF with no-new-privileges before executing Nodecode. Deny privilege escalation, mount/namespace manipulation, ptrace, kernel interfaces, unapproved socket families, and other syscalls not required by the runtime. Seccomp is syscall-surface reduction, not a complete sandbox by itself; Landlock and namespaces provide the complementary resource boundaries.
+- Run in dedicated user, mount, PID and network namespaces. The network namespace has no external route; all outbound provider access is brokered by the Viraz host. If the required namespace isolation is unavailable, the host automation runtime is disabled.
 - Keep the broker channel on explicitly passed file descriptors or a private Unix-domain socket placed inside the restricted filesystem view. Do not mount the raw workspace or host home.
 - Apply cgroup v2 limits where available and mandatory per-process rlimits for memory, CPU/time, file descriptors, file size and core dumps.
-- Fail closed if Landlock cannot apply the complete policy, the required namespace isolation is disabled, or seccomp cannot be installed. Do not silently fall back to ordinary user permissions.
+- Fail closed if Landlock cannot apply the complete required policy, a required network-denial control is missing (Landlock ABI v4 for TCP and v10 for UDP, or an equivalent deny-all network namespace), required namespaces are disabled, or seccomp cannot be installed. Do not silently fall back to ordinary user permissions or silently omit an unsupported rule.
 
 Landlock is designed for unprivileged processes and supports filesystem rules; network rules are available from ABI v4 for TCP and ABI v10 for UDP. The implementation must detect the actual ABI and never claim a rule is enforced when the running kernel does not support it.
 
@@ -96,6 +96,8 @@ Tests must run on real supported Windows, Linux, and macOS installations, not on
 - [Microsoft: AppContainer for legacy apps](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-for-legacy-applications-)
 - [Linux Kernel: Landlock LSM](https://www.kernel.org/doc/html/latest/security/landlock.html)
 - [Linux Kernel: Landlock userspace API](https://www.kernel.org/doc/html/latest/userspace-api/landlock.html)
+- [Linux Kernel: Seccomp BPF](https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html) — syscall filtering is a complementary control, not a standalone sandbox.
+- [Microsoft: Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) — child-process grouping, resource limits and process-tree termination.
 - [Apple: App Sandbox](https://developer.apple.com/documentation/security/app-sandbox)
 - [Apple: Embedding a helper tool in a sandboxed app](https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app)
 - [Viraz Security specification](https://github.com/Idios-hub/viraz/blob/main/spec/SECURITY.md)
