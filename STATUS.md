@@ -1,8 +1,8 @@
 # Specification Status
 
-**State:** INITIAL BASELINE IN PROGRESS  
-**Normative baseline:** Partially established  
-**Accepted system architecture:** Product boundaries, runtime topology, Shelf data ownership, backup model, LAN defaults, and initial resource budgets established; implementation/conformance remains in progress
+**State:** SYSTEM ARCHITECTURE BASELINE COMPLETE — PRODUCT IMPLEMENTATION IN PROGRESS  
+**Normative baseline:** Product and architecture decisions established; implementation conformance pending  
+**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; cross-product protocol; data ownership; backup/restore; LAN security; privacy/retention; Nodecode supply chain; release/rollback; and provisional resource budgets are all specified. No owner architecture choice remains open.
 
 ## Status meanings
 
@@ -22,12 +22,12 @@
 | Product definition and scope | PARTIALLY ESTABLISHED | Accepted product vision recorded; detailed workflows remain open |
 | Product requirements and feature inventory | PARTIALLY ESTABLISHED | Project and Issue management semantics recorded |
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
-| Logical architecture and domain boundaries | ESTABLISHED BASELINE | Modular-monolith IDIOS plus supervised local Viraz/Shelf runtimes over OS IPC; detailed operation schemas and platform adapters remain open |
-| Repository responsibilities and ownership | ESTABLISHED BASELINE | IDIOS, Viraz, Shelf, spec, and Nodecode ownership are defined; Engine is retired and requires GitHub archival; Nodecode fork policy remains open |
-| Cross-repository contracts and communication | PARTIALLY MAPPED | Contract catalog and ADR-0013 establish versioning/compatibility defaults; operation schemas, auth, conformance suites, and release manifest implementation remain open |
-| Data ownership and persistence boundaries | ESTABLISHED BASELINE | Product-owned stores, shared Shelf profile, stable cross-product IDs, staged ZIP64 workspace backup, and secret exclusion are decided; implementation remains open |
-| Quality attributes and conformance | PARTIALLY MAPPED | ADR-0018 sets provisional reference hardware and numeric resource/startup targets; benchmark evidence and conformance suites remain open |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0019 record Project/Issue requirements and the selected three-product runtime, Shelf library, backup, LAN, resource, and repository-retirement architecture |
+| Logical architecture and domain boundaries | ESTABLISHED | IDIOS modular monolith plus supervised local Viraz/Shelf runtimes over OS IPC; Product Integration Contract v1 and logical domain map accepted. Platform implementation/tests pending |
+| Repository responsibilities and ownership | ESTABLISHED | IDIOS, Viraz, Shelf, spec, and Nodecode ownership defined; Engine retired (GitHub archive toggle still administrative); Nodecode upstream/fork policy accepted |
+| Cross-repository contracts and communication | ESTABLISHED CONTRACT BASELINE | Product Integration Contract v1, backup/export v1, product descriptor, runtime manifest, cross-product reference and capability-request schemas published; runtime implementations/conformance pending |
+| Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
+| Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
+| Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0023 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
 
 ## Explicitly open project-management details
 
@@ -53,9 +53,14 @@ All remaining project-management decisions, suggested defaults, and implementati
 
 ## System architecture and repository review
 
-The accepted baseline and current repository inventory are documented in [system-context.md](docs/architecture/system-context.md) and [inventory.md](docs/repositories/inventory.md). Remaining owner-review decisions are consolidated in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Project/Issue-specific details remain in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
+The architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Canonical decisions are ADR-0009 through ADR-0023; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
 
 
-## Current system-architecture implementation queue
+## Product implementation and validation queue
 
-The delegated choices for the six architecture questions are recorded in ADR-0014 through ADR-0019. Implementation work is tracked in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2), [IDIOS Issue #170](https://github.com/Idios-hub/idios/issues/170), [Shelf Issue #76](https://github.com/Idios-hub/shelf/issues/76), and [Viraz Issue #37](https://github.com/Idios-hub/viraz/issues/37).
+The architecture is specified; product implementation remains in [IDIOS Issue #170](https://github.com/Idios-hub/idios/issues/170), [Shelf Issue #76](https://github.com/Idios-hub/shelf/issues/76), [Viraz Issue #37](https://github.com/Idios-hub/viraz/issues/37), [Viraz Nodecode RPC Issue #21](https://github.com/Idios-hub/viraz/issues/21), and [Viraz isolation Issue #22](https://github.com/Idios-hub/viraz/issues/22). These are implementation/security/validation work, not undecided product architecture.
+
+
+## Architecture closure
+
+All delegated system-architecture questions are closed by ADR-0014 through ADR-0023. Open work is limited to building, migrating, testing, measuring, and releasing the accepted design. The empty Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
