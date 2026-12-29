@@ -281,7 +281,7 @@ Then start Phase 2 product runtimes. Do not begin Reader/Mimi destructive migrat
 
 | Work package | Owner | Canonical tracking |
 |---|---|---|
-| Cross-repository sequencing and release gates | Spec | [spec #3](https://github.com/Idios-hub/spec/issues/3) |
+| Cross-repository sequencing and release gates | Spec | [spec #4](https://github.com/Idios-hub/spec/issues/4) |
 | IDIOS supervisor, proxy, migration, integration, backup | IDIOS | [idios #170](https://github.com/Idios-hub/idios/issues/170) |
 | IDIOS project intelligence / source context | IDIOS | [idios #130](https://github.com/Idios-hub/idios/issues/130) |
 | IDIOS host-side authorization | IDIOS | [idios #107](https://github.com/Idios-hub/idios/issues/107) |
