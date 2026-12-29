@@ -1,6 +1,6 @@
 # Product Data Ownership and Lifecycle
 
-**Status:** PROPOSED architecture baseline; product ownership rules are accepted where explicitly marked  
+**Status:** ACCEPTED product ownership rules; export/restore implementation remains in progress  
 **Last updated:** 2026-12-29
 
 This document defines how IDIOS, Viraz, and Shelf own, reference, export, and delete user data while remaining independently usable products.
@@ -41,7 +41,7 @@ Owns assistant identity, conversations/sessions, task lifecycle, durable assista
 
 **Accepted direction:** IDIOS uses its existing local SQLite database as the initial authoritative store for IDIOS-owned structured records. That does not make the IDIOS database the universal database for all three products.
 
-**Recommended default:** Shelf and Viraz retain product-owned persistence boundaries and migrations. An integrated IDIOS installation may supervise or embed their local runtimes, but it must not merge their private schemas into IDIOS tables merely for convenience.
+**Accepted by ADR-0015:** Shelf and Viraz run as separately supervised local product runtimes. They retain product-owned persistence boundaries and migrations. IDIOS must not load their private packages into its process or merge their schemas into IDIOS tables.
 
 Large files should be stored in product-managed content areas with stable opaque IDs, content checksums, atomic writes, and explicit lifecycle metadata. File paths are locators, not durable identity. External files remain external unless the user explicitly imports/copies them.
 
@@ -63,9 +63,11 @@ Deleting a target in its owner product must not silently delete unrelated record
 
 ## 6. Backup, export, and restore
 
-A complete integrated-workspace backup is a coordinated collection of product-owned exports, not a copy of the IDIOS database alone.
+A complete integrated-workspace backup is a coordinated collection of product-owned exports, not a copy of the IDIOS database alone. The format and restore sequence are accepted in [ADR-0017](../decisions/ADR-0017-coordinated-workspace-backups.md).
 
-**Recommended bundle shape:**
+**Accepted v1 bundle shape:** a ZIP64 archive with the .idiosbackup extension and a versioned manifest.json. The manifest contains product versions, export-format versions, file inventory, SHA-256 checksums, snapshot metadata, external-reference status, and partial-failure details.
+
+The bundle contains one independently verifiable export artifact from each participating product:
 - versioned top-level manifest;
 - product identity and compatible export-format versions;
 - one independently verifiable export artifact per included product;
@@ -77,7 +79,7 @@ A complete integrated-workspace backup is a coordinated collection of product-ow
 
 The coordinator must report whether each product export succeeded. If Shelf or Viraz is unavailable or fails to export, the bundle must be labelled partial; it must never be reported as a complete backup.
 
-Restore should validate the manifest and checksums before importing, preserve product ownership, and relink cross-product references by stable IDs. Missing external files must be reported rather than silently replaced. Secrets remain excluded unless the user explicitly chooses a protected credential-transfer flow.
+Restore is staged into a new profile. Validate the manifest, archive paths, sizes, checksums, export schemas, and product compatibility before activating it. Each product restores its own payload; cross-product references are checked by stable IDs. Missing external files are reported. Credentials, device grants, and OS keys are excluded from v1; providers must be re-authenticated and devices paired again. Optional whole-archive encryption must use a reviewed standard, never custom cryptography.
 
 Each product must also support standalone export/import. Integrated backup is an additional convenience, not a dependency that makes the products non-portable.
 
@@ -90,7 +92,7 @@ Each product must also support standalone export/import. Integrated backup is an
 - Audit records may have a separate retention requirement, but must not preserve deleted user content or secrets accidentally.
 - Deletion must explain whether it removes a record, managed file, external reference, or credential.
 
-Exact retention periods, secure-erasure guarantees, export encryption format, and backup scheduling remain OPEN.
+Exact retention periods, secure-erasure guarantees, the concrete standard encryption implementation, and backup scheduling remain OPEN.
 
 ## 8. Required contracts
 
@@ -103,3 +105,13 @@ This lifecycle requires:
 - restore validation and partial-backup reporting.
 
 See [Contract Catalog](../contracts/catalog.md) and [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+
+
+## 9. Selected storage and library rules
+
+- IDIOS owns one canonical SQLite workspace for IDIOS-owned structured records.
+- Shelf owns a single canonical Shelf profile per local library, including its database, migrations, managed PDF/document store, and Reader records. Standalone Shelf and IDIOS attach to the same Shelf runtime/profile; IDIOS never opens Shelf files directly. See [ADR-0016](../decisions/ADR-0016-shelf-library-ownership-and-sharing.md).
+- Viraz owns its assistant database, session/task state, memory, and audit lifecycle.
+- Managed Shelf imports are copied once into Shelf-owned storage by default. External-link mode remains explicitly external and is not included in complete backups unless the user opts in.
+- IDIOS stores only stable opaque Shelf references (for example document, annotation, and quote IDs), never path-based identity or a second editable Reader record.
+- A browser-only IndexedDB Shelf profile is not automatically synchronized with the desktop Shelf profile. Explicit connection or import/export is required.
