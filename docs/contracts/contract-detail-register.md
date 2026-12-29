@@ -164,3 +164,140 @@ Proposed import behavior:
 - Retrying the same import intent reuses its idempotency key and upload identity; it must not create duplicate canonical documents.
 
 The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL remain open for Shelf to propose and the owner to approve.
+
+
+## CPD-001 / CPD-002 — Detailed local trust and runtime ownership proposal
+
+**Status:** PROPOSED FOR OWNER REVIEW — not an accepted ADR.  
+**Scope:** Local product-to-product IPC and one writable runtime per product profile.  
+**Non-goal:** This section does not claim that a same-user process can be cryptographically identified as an approved product binary.
+
+### A. Threat model and trust boundary (CPD-001)
+
+#### A.1 Protected assets
+
+- Each product's private database, content store, encryption keys and profile configuration.
+- IDIOS host-capability operations and the owner grants that authorize access to IDIOS-owned workspace resources.
+- Shelf document bytes and Reader annotations/progress.
+- Viraz assistant conversations, provider credentials, policy state and approval records.
+- Runtime control endpoints, profile locks, event streams and update/restore operations.
+
+#### A.2 Adversaries and guarantees
+
+| Actor | In scope? | Required guarantee |
+|---|---|---|
+| Remote network client, including LAN peer | Yes | Cannot reach product IPC. Only the IDIOS LAN-facing host may accept explicitly enabled device access. |
+| Different local OS user | Yes | Cannot connect to, inspect, replace or lock another user's product runtime/profile. |
+| Accidental duplicate launcher, stale client, crashed runtime | Yes | Cannot create a second writer or bypass generation fencing. |
+| Malformed or compromised Nodecode/Cells worker | Yes | Cannot access product IPC, product stores, credentials, owner profile or unrestricted host resources; remains behind the separate Viraz OS-isolation gate. |
+| Arbitrary malicious process already running as the same interactive OS user | **Not guaranteed by UID/SID ACL alone** | Under the proposed baseline, same-user arbitrary code is within the owner's OS trust domain. The product IPC layer does not claim to defend the owner against malware that already has the owner's OS privileges. |
+| Modified/unsigned product binary launched by the owner | Partially | Managed launch and update paths verify pinned product artifacts; a same-user process able to bypass those paths is not cryptographically excluded by the baseline IPC transport alone. |
+
+This boundary must be stated in security documentation and user-facing deployment assumptions. Do not describe a UID, SID, PID, socket pathname, pipe name, or descriptor JSON as proof of product-binary identity.
+
+#### A.3 Proposed decision
+
+**Recommendation A — OS-user trust boundary for first release.**
+
+1. Treat the interactive OS user as the local owner/trust principal for IDIOS, Shelf and Viraz host processes.
+2. Enforce per-user profile directories and IPC endpoint ACLs. Linux/macOS socket directories and profile directories are private to the user; Windows pipe DACLs are restricted to the intended user SID and required system principals.
+3. Authenticate the connecting OS principal on every accepted IPC connection and compare it with the profile owner. Reject a different user, unavailable/ambiguous peer identity, or a connection whose endpoint does not belong to the expected local profile.
+4. Do not claim that same-user peer processes are distinguished as IDIOS/Shelf/Viraz binaries by this check.
+5. Keep product identity and compatibility as a separate launch/discovery check: the supervisor launches a known installed artifact, retains the OS process handle/child relationship, validates the product descriptor and build identity, and enables integration only after compatibility checks. A descriptor supplied by an arbitrary peer is not self-authenticating.
+6. Keep Nodecode/Cells outside this trust boundary: the worker's sandbox must explicitly deny access to product IPC endpoints, product profile paths, credentials and host-control handles. This requirement remains subject to per-OS isolation proof; no real interactive Nodecode session is allowed before that proof.
+7. Do not introduce a reusable bearer token as a substitute for OS peer authentication. Any future bootstrap secret must be one-time, short-lived, bound to a specific launch/connection and unavailable to Nodecode/Cells; its threat model must be separately reviewed.
+
+**Alternative B — product-process identity boundary.** Require the IPC server to verify the connecting executable/build, not merely its OS user. This is stronger against same-user process impersonation but requires platform-specific, race-resistant process inspection and a robust answer for independently launched standalone clients, upgrades, code signing, helper processes and PID reuse. PID alone is insufficient. Keep this as a future hardening option unless the owner explicitly makes same-user malware a first-release threat.
+
+**Alternative C — distinct OS service identities.** Run each product under a dedicated restricted OS identity/service account. This offers a clearer OS-enforced separation but materially increases installation, profile ownership, file ACL, upgrade, backup and support complexity. It is not selected by this proposal.
+
+#### A.4 Platform enforcement notes
+
+- **Linux:** Unix-domain socket in a per-user private runtime directory; verify peer credentials using SO_PEERCRED on the accepted socket. Do not infer executable identity from PID/UID/GID. Avoid placing the socket in a shared temporary directory.
+- **macOS:** Unix-domain socket in a per-user private runtime directory; verify peer effective UID/GID with getpeereid where available. Do not infer executable identity from UID/GID alone. XPC is a possible future alternative requiring a separate transport decision, not an implicit change to the selected UDS contract.
+- **Windows:** named pipe with a restrictive DACL for the profile owner and required system principals; obtain and validate the client token/SID, and use client PID only for correlation/diagnostics or a separately specified executable-verification design. Do not treat the pipe name or PID as binary identity.
+- All platforms: no TCP fallback; no IPC endpoint on LAN; reject remote/network filesystem profile roots unless a future contract explicitly supports their locking and security semantics.
+
+#### A.5 Consequences and limitations
+
+This baseline protects against other OS users, remote peers and accidental cross-profile access. It does **not** claim to isolate IDIOS/Shelf/Viraz from malicious code already running with the same user's full OS privileges. The Nodecode/Cells isolation boundary is stricter and independent: those workers must not inherit the owner's general access merely because the product host runs as that user.
+
+### B. Single-writer authority and fencing (CPD-002)
+
+#### B.1 Separate ownership from liveness
+
+The existing values have distinct meanings and must not be conflated:
+
+- **OS-held profile lock:** the sole authority that permits a process to open a product profile for writable service, run a migration, or activate a restore.
+- **Runtime generation:** a monotonically increasing fencing value identifying one successful ownership epoch for that profile.
+- **Client lease:** a renewable attachment/liveness record for one client connection. Existing baseline: heartbeat every 10 seconds, expires after 30 seconds.
+- **Idle timer:** starts only when no clients and no protected in-flight work remain. Existing baseline: five minutes before optional graceful exit.
+
+A missing heartbeat never grants another process ownership. Lease expiry is not a lock-stealing mechanism.
+
+#### B.2 Proposed acquisition protocol
+
+1. Resolve the canonical local profile directory and reject symlinks/reparse-point substitutions or paths outside the approved profile root.
+2. Open/create a stable lock file inside the profile's private runtime metadata directory using restrictive permissions. Never delete or replace this file as a way to release ownership.
+3. Acquire a non-blocking exclusive OS lock on a fixed byte range/lock object. If unavailable, do not open the database for writes; report the existing runtime as starting, ready, degraded or unresponsive based on authenticated discovery/health.
+4. After acquiring the lock, open the product store and perform required integrity/recovery checks.
+5. In a durable transaction, increment the profile generation and persist the new owner epoch before accepting write traffic. Generation overflow is a fatal integrity condition, not a wraparound.
+6. Bind all runtime client sessions, grants, operation admissions and write transactions to that generation.
+7. Publish the ready descriptor only after lock acquisition, generation commit, migration checks and IPC endpoint ownership are complete.
+8. Keep the OS lock handle open for the entire writable runtime lifetime. Release it only after stopping admission, draining/settling operations, closing the store and removing the owned endpoint.
+
+A PID file, heartbeat timestamp or lock-file contents are diagnostic metadata only. They are never ownership authority.
+
+#### B.3 Fencing rules
+
+- Every authenticated client session is bound to product_id, profile_id and runtime_generation.
+- Every mutation admitted through the runtime checks that its session generation equals the active generation.
+- Every asynchronous task/operation stores its admission generation. A task may continue only inside the same owning runtime epoch or through a product-defined durable recovery procedure; a replacement runtime must reconcile it before claiming completion.
+- A grant/session from an earlier generation is invalid after runtime replacement. The client must establish a new session and re-obtain owner grants; grants are not silently carried across a restart.
+- A stale process that loses or no longer holds the OS lock must stop accepting requests and must not write. The system must never rely on a heartbeat timeout to revoke a still-held OS lock.
+- The generation is a logical fence inside the product store. The OS lock prevents cooperative duplicate owners; the generation prevents stale sessions/requests from being accepted after a legitimate ownership transition. Neither mechanism alone replaces the other.
+
+#### B.4 Crash, pause and recovery behavior
+
+| Scenario | Required behavior |
+|---|---|
+| Launcher starts while lock is held | Attach to the authenticated existing runtime or report unavailable; never start a second writer. |
+| Runtime crashes | OS releases its lock when the owning handle/process is gone. The next process acquires the lock, checks store integrity, increments generation, reconciles nonterminal operations and only then becomes ready. |
+| Runtime is paused/suspended but still holds lock | Report degraded/unresponsive. Do not start a replacement writer, even after the 30-second client lease expires. |
+| Heartbeat expires but runtime lock remains held | Expire that client attachment/grant as specified; do not infer runtime death or release ownership. |
+| Host sleeps and resumes | Use monotonic time for in-process lease deadlines. On resume, clients revalidate health/generation and reconnect as needed. Do not compare persisted wall-clock timestamps to decide whether an OS lock is stale. |
+| Process exits but lock metadata remains | Metadata is stale and ignored. The OS lock state determines whether ownership can be acquired. |
+| Migration or restore is running | It holds the same exclusive profile lock; no second runtime or concurrent migration may proceed. |
+| Lock cannot be acquired or lock semantics are unsupported | Fail closed for writable startup; explain the conflict. Do not silently downgrade to a PID file or heartbeat-only lock. |
+
+#### B.5 Platform lock candidates
+
+The contract should require an OS-enforced exclusive lock held by an open kernel-managed handle, not prescribe a single cross-platform syscall abstraction that hides semantic differences.
+
+- **Linux:** local-filesystem flock(LOCK_EX | LOCK_NB) is a candidate. It is advisory, so every product component that can open the profile for writes must cooperate. Do not rely on it for NFS/network filesystems; those are outside the proposed supported profile-store topology.
+- **macOS:** use a tested BSD-style advisory file lock on a local profile filesystem, with explicit handling of descriptor inheritance/duplication and close semantics. The exact primitive and supported filesystem matrix must be confirmed by Shelf/IDIOS owners before freeze.
+- **Windows:** LockFileEx exclusive byte-range locking on a stable lock file is a candidate. Keep the handle alive for the runtime lifetime and explicitly unlock/close it during graceful shutdown; treat process-termination lock release as OS recovery, not an instantaneous timing guarantee.
+- The platform adapter must expose only acquire, held, release and contention outcomes; it must not expose PID-file takeover or lease-based lock stealing.
+
+#### B.6 Lock-file and storage constraints
+
+- The lock file is stable and is not deleted during normal release; deleting/recreating it can allow different processes to lock different file objects under the same pathname.
+- The profile runtime directory is private to the profile owner. Validate file identity after opening and avoid following symlinks/reparse points.
+- The profile database and lock file must reside on a supported local filesystem with tested locking and durability semantics. Cloud-sync folders, network shares, removable media and filesystems with unverified locking semantics are not supported for writable multi-process runtime in the first release.
+- The lock metadata may contain product/profile IDs, generation, process ID, process start identity, build ID and diagnostic timestamps, but none of these fields grants ownership.
+- If the lock holder becomes unresponsive, recovery is an explicit user-visible stop/restart or OS process termination path. Never forcibly delete a lock file or start a second writer based on a timeout.
+
+#### B.7 Open owner choices before freezing
+
+1. Confirm Recommendation A: same-OS-user arbitrary process is outside the product IPC threat model, while other users/remote clients are in scope.
+2. Confirm that the first release supports writable product profiles only on tested local filesystems, not network/cloud-sync locations.
+3. Confirm the platform lock primitives and exact macOS implementation after product-owner review.
+4. Confirm whether runtime generation is stored in each product database or in a product-owned durable metadata store that participates in the same exclusive lock.
+
+### C. References
+
+- Linux flock(2): https://man7.org/linux/man-pages/man2/flock.2.html — exclusive locks are advisory; lock lifetime is tied to open file descriptions/descriptor closure. This is why every profile writer must cooperate and the lock handle must remain open.
+- Windows LockFileEx: https://learn.microsoft.com/en-us/windows/win32/api/FileAPI/nf-fileapi-lockfileex — supports exclusive byte-range locks; the OS releases locks on process termination/handle closure, but release timing after process termination can depend on system resources.
+- Linux SO_PEERCRED: https://man7.org/linux/man-pages/man7/unix.7.html — peer credentials identify the connected process credentials, not a signed product build.
+- Windows GetNamedPipeClientProcessId: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid — returns a client PID, which is not a durable executable identity.
+- macOS getpeereid(3): https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/getpeereid.3.html — returns effective UID/GID for a local peer, not product-binary identity.
