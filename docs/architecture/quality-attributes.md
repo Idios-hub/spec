@@ -1,6 +1,6 @@
 # System Quality Attributes and Architecture Gates
 
-**Status:** PROPOSED quality baseline; quantitative targets remain OPEN  
+**Status:** ACCEPTED quality gates; initial numeric budgets are provisional targets pending benchmarks  
 **Last updated:** 2026-12-29
 
 This document turns the accepted IDIOS product principles into system-wide quality attributes. It applies to the integrated IDIOS experience and, where relevant, the independently distributable Viraz and Shelf products.
@@ -58,7 +58,7 @@ This document turns the accepted IDIOS product principles into system-wide quali
 
 **Acceptance evidence:** cold-start, idle-memory, peak-memory, CPU, document-open, search, and multi-device latency benchmarks on declared reference hardware.
 
-Exact numeric budgets are OPEN until reference hardware and representative workloads are agreed.
+Initial numeric budgets and reference hardware are accepted as provisional targets in [ADR-0018](../decisions/ADR-0018-initial-resource-budgets.md). Actual measured conformance remains open until release-candidate benchmarks are published.
 
 ## 6. Usability and accessibility
 
@@ -95,3 +95,18 @@ The following should be measured and then assigned explicit budgets:
 - supported database/export compatibility window.
 
 Do not invent numeric targets without representative hardware and workloads. Track their selection and benchmark plan in [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+
+
+## 10. Initial measurable budgets
+
+Use the ADR-0018 reference profile: 8 GB RAM, four-core x86-64/ARM64, SSD; test Windows, macOS, and Linux. Measure idle after five minutes with no document, indexing, model, or user workload.
+
+| Component | Idle RSS target | Cold start p95 |
+|---|---:|---:|
+| IDIOS local host | ≤ 150 MB | ≤ 2.0 s |
+| Shelf local runtime | ≤ 200 MB | ≤ 3.0 s |
+| Viraz control-plane host | ≤ 180 MB | ≤ 3.0 s |
+| IDIOS WebView/renderer | ≤ 250 MB | ≤ 2.0 s after host ready |
+| Three local service processes combined | ≤ 530 MB | Lazy-started |
+
+Additional targets: IDIOS first useful interaction ≤ 4 s; Shelf first useful Reader interaction ≤ 4 s and first visible page of the representative PDF ≤ 2 s; Viraz control UI ready ≤ 4 s. Combined idle CPU ≤ 2% of one logical CPU over five minutes. Shared background indexing/extraction/thumbnail generation is capped at one logical CPU and must yield to foreground work. See ADR-0018 for exclusions, fixtures, and benchmark evidence requirements.
