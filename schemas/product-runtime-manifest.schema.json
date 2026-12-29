@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-runtime-manifest.schema.json",
+  "title": "IDIOS integrated product runtime lock manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "host",
+    "products"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": "1.0.0"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id",
+        "version",
+        "build_id",
+        "platform"
+      ],
+      "properties": {
+        "product_id": {
+          "const": "idios"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+        },
+        "build_id": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 128
+        },
+        "platform": {
+          "enum": [
+            "windows-x86_64",
+            "windows-aarch64",
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-x86_64",
+            "macos-aarch64"
+          ]
+        }
+      }
+    },
+    "products": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "version",
+          "build_id",
+          "contract_id",
+          "contract_version",
+          "artifact"
+        ],
+        "properties": {
+          "product_id": {
+            "enum": [
+              "shelf",
+              "viraz"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          },
+          "build_id": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 128
+          },
+          "contract_id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "contract_version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "signature": {
+                "type": "string"
+              },
+              "signer": {
+                "type": "string"
+              }
+            }
+          },
+          "min_idios_version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          },
+          "max_idios_version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          },
+          "optional": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "nodecode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_repository",
+        "tag",
+        "commit",
+        "license"
+      ],
+      "properties": {
+        "upstream_repository": {
+          "const": "nodecode-ai/nodecode"
+        },
+        "tag": {
+          "const": "v0.1.23"
+        },
+        "commit": {
+          "const": "4512b74b29585f9d1260edfc60c444ddaa99037e"
+        },
+        "license": {
+          "const": "MIT"
+        },
+        "asset_name": {
+          "type": "string"
+        },
+        "asset_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cells_compatibility": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
