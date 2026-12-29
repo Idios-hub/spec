@@ -22,7 +22,7 @@ This is not a new architecture decision and does not authorize implementation. E
 
 | ID | Priority | Area | Current gap | Owner(s) | Required resolution |
 |---|---|---|---|---|---|
-| CPD-001 | P0 | Local IPC peer identity | Unix UID/socket permissions and Windows user-SID ACLs prove OS-user identity, not necessarily that the connecting process is the intended product binary. The threat model does not yet say whether an arbitrary process running as the same OS user is in scope. | IDIOS, Shelf, Viraz, spec | Explicitly define the local attacker model and whether same-user processes must be distinguished. If they must, select and prove a process/bootstrap identity mechanism per OS; do not pretend UID/SID alone authenticates a product binary. |
+| CPD-001 | P0 | Local IPC peer identity | **RESOLVED — ADR-0025 accepted.** The interactive OS user is the local owner/trust principal; malicious same-user processes with full account privileges are outside the IPC guarantee. Other OS users, network peers and Nodecode/Cells remain in scope for independent controls. | IDIOS, Shelf, Viraz, spec | Enforce per-user endpoint/profile ACLs and authenticate the OS principal on every connection; document that this does not authenticate a signed product binary. Keep Nodecode/Cells behind their separate OS isolation boundary. |
 | CPD-002 | P0 | Runtime single-writer / lease fencing | Heartbeat=10s, expiry=30s, idle shutdown=5m are specified, but the authority between the heartbeat lease and the OS process lock is not. Stale process, pause/resume, PID reuse, crash recovery, concurrent migration, and split-brain behavior need exact semantics. | IDIOS runtime supervisor, Shelf, Viraz | Define OS lock ownership, fencing/generation semantics, when a lease is valid, how stale owners are rejected, and how recovery works after process/host crash. |
 | CPD-003 | P0 | Viraz workspace grant lifecycle | The host-capability API direction is clarified as IDIOS-host-owned, but the scope-creation request/response, grant revocation propagation, expiry, generation changes, and session teardown semantics do not yet have a dedicated schema. | IDIOS, Viraz, spec | Define grant schema and lifecycle; bind grants to authenticated peer, product/profile, Viraz session, exact resource/operation set, data-classification ceiling, expiry and policy generation. A grant is an access ceiling, not blanket approval for every operation. Define how owner selection is evidenced and how Viraz's independent policy/approval result is bound to the exact operation, canonical arguments and expiry (or explicitly define the trusted-peer assertion model). |
 | CPD-004 | P0 | Host operation registry | A single generic host-capability envelope exists, but no canonical operation catalogue or per-operation request/result schemas are defined. The current envelope contains caller-supplied risk/classification/summary hints that must never be treated as authoritative. | IDIOS domains, Viraz, spec | Define operation ID namespace, schema version, resource selector, typed args/results, allowed caller, grant scope, classification, risk and approval policy, idempotency, cancellation, audit category, and deprecation lifecycle. IDIOS must compute effective risk/classification itself. |
@@ -66,20 +66,20 @@ The current working mode is specification and architecture only.
 
 ## Technical references for CPD-001
 
-These sources establish what the platform primitives expose; they do not select a final authentication design:
+These sources establish what the platform primitives expose and inform the accepted OS-user trust boundary:
 
 - Linux [unix(7)](https://www.man7.org/linux/man-pages/man7/unix.7.html): SO_PEERCRED returns the connected peer process credentials in a ucred structure, including process/user/group identity at connection time.
 - Windows [GetNamedPipeClientProcessId](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid): retrieves the client PID for a named-pipe instance. Microsoft's [Named Pipes overview](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes) explains that any process may act as a named-pipe client/server subject to the pipe's security checks; PID alone is not proof of executable identity.
 - macOS [getpeereid(3)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/getpeereid.3.html): returns effective UID/GID of a Unix-domain peer. Apple's [XPC peer PID API](https://developer.apple.com/documentation/xpc/xpc_connection_get_pid%28_%3A%29) exposes a PID for XPC connections and explicitly warns that PIDs can become stale/recycled; XPC is an alternative to evaluate, not a change to the currently selected Unix-domain-socket transport.
 
-The open design question is therefore not whether the OS can authenticate a same-user peer; it is what level of identity the system needs: OS user, process instance, installed/signed product build, or an isolated service identity. Do not equate any single PID with a stable product identity.
+**Decision recorded in ADR-0025:** the required first-release IPC principal is the interactive OS user, not an independently verified product process or signed binary. Do not equate any single PID with a stable product identity. Stronger same-user process/build isolation remains a possible future hardening decision, not a v1 guarantee.
 
 
-## Initial design analysis (non-binding)
+## Contract design analysis
 
 The following notes narrow the decision space. They are recommendations for owner review, not accepted architecture decisions.
 
-### CPD-001 — What does “authenticated local product peer” mean?
+### CPD-001 — Accepted local IPC trust boundary
 
 The selected socket/pipe ACLs establish a local OS-user boundary. The platform primitives differ:
 
@@ -89,13 +89,13 @@ The selected socket/pipe ACLs establish a local OS-user boundary. The platform p
 | Windows | Named pipe | Pipe ACL and client-token impersonation support OS access checks; GetNamedPipeClientProcessId returns the client PID | A user-SID ACL allows processes running as that user. PID alone does not establish the executable's trusted identity. |
 | macOS | Unix domain socket | getpeereid returns the peer's effective UID and GID | This primitive does not provide a product-binary identity. XPC has richer peer information/entitlement APIs, but replacing the selected UDS transport would be a separate decision. |
 
-Possible threat-model choices:
+Alternatives considered:
 
 - **A — OS-user trust boundary:** Processes running as the same interactive OS user are part of the owner's trust domain. The product IPC boundary protects against other OS users and accidental remote access, not malicious code already running as the owner. Under this model, UID/SID ACLs are the primary peer boundary; the system must state this limitation plainly.
 - **B — product-process identity boundary:** Same-user processes that are not an approved IDIOS/Shelf/Viraz build must be rejected. This requires platform-specific process/build verification and race-resistant binding to the live IPC connection. PID checks alone are insufficient.
 - **C — separate service identities:** Each product runtime or privileged broker runs under a distinct restricted OS identity/AppContainer/service entitlement. This creates a stronger OS boundary but increases installation, profile permissions, file ownership, update and support complexity.
 
-**Proposed recommendation:** First define whether same-user arbitrary processes are in scope. Do not promise protection from same-user malware merely by checking UID/SID or PID. Regardless of the selected choice, Nodecode/Cells must run with a restricted OS identity/token/profile that cannot access the product IPC endpoints or owner data; their isolation gate is separate from authentication among trusted first-party product hosts.
+**Accepted choice (ADR-0025):** select option A, the OS-user trust boundary. Processes running with the same interactive OS user's full privileges are within the owner's trust domain and are not distinguished as product binaries by the IPC layer. Other OS users and remote peers are rejected. Nodecode/Cells remain outside this trust boundary and must be denied product IPC, profile paths, credentials and host-control handles by their independent OS sandbox; the per-OS isolation gate remains mandatory.
 
 ### CPD-002 — Runtime lease and single-writer authority
 
@@ -168,11 +168,11 @@ The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL
 
 ## CPD-001 / CPD-002 — Detailed local trust and runtime ownership proposal
 
-**Status:** PROPOSED FOR OWNER REVIEW — not an accepted ADR.  
+**Status:** CPD-001 ACCEPTED by ADR-0025; CPD-002 remains PROPOSED FOR OWNER REVIEW.  
 **Scope:** Local product-to-product IPC and one writable runtime per product profile.  
-**Non-goal:** This section does not claim that a same-user process can be cryptographically identified as an approved product binary.
+**Non-goal:** The accepted IPC model does not claim that a same-user process can be cryptographically identified as an approved product binary.
 
-### A. Threat model and trust boundary (CPD-001)
+### A. Accepted threat model and trust boundary (CPD-001)
 
 #### A.1 Protected assets
 
@@ -190,14 +190,14 @@ The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL
 | Different local OS user | Yes | Cannot connect to, inspect, replace or lock another user's product runtime/profile. |
 | Accidental duplicate launcher, stale client, crashed runtime | Yes | Cannot create a second writer or bypass generation fencing. |
 | Malformed or compromised Nodecode/Cells worker | Yes | Cannot access product IPC, product stores, credentials, owner profile or unrestricted host resources; remains behind the separate Viraz OS-isolation gate. |
-| Arbitrary malicious process already running as the same interactive OS user | **Not guaranteed by UID/SID ACL alone** | Under the proposed baseline, same-user arbitrary code is within the owner's OS trust domain. The product IPC layer does not claim to defend the owner against malware that already has the owner's OS privileges. |
+| Arbitrary malicious process already running as the same interactive OS user | **Out of scope for the IPC guarantee** | Same-user arbitrary code is within the owner's OS trust domain. The product IPC layer does not claim to defend the owner against malware that already has the owner's OS privileges. |
 | Modified/unsigned product binary launched by the owner | Partially | Managed launch and update paths verify pinned product artifacts; a same-user process able to bypass those paths is not cryptographically excluded by the baseline IPC transport alone. |
 
 This boundary must be stated in security documentation and user-facing deployment assumptions. Do not describe a UID, SID, PID, socket pathname, pipe name, or descriptor JSON as proof of product-binary identity.
 
-#### A.3 Proposed decision
+#### A.3 Accepted decision
 
-**Recommendation A — OS-user trust boundary for first release.**
+**Accepted decision — OS-user trust boundary for first release (ADR-0025).**
 
 1. Treat the interactive OS user as the local owner/trust principal for IDIOS, Shelf and Viraz host processes.
 2. Enforce per-user profile directories and IPC endpoint ACLs. Linux/macOS socket directories and profile directories are private to the user; Windows pipe DACLs are restricted to the intended user SID and required system principals.
@@ -207,7 +207,7 @@ This boundary must be stated in security documentation and user-facing deploymen
 6. Keep Nodecode/Cells outside this trust boundary: the worker's sandbox must explicitly deny access to product IPC endpoints, product profile paths, credentials and host-control handles. This requirement remains subject to per-OS isolation proof; no real interactive Nodecode session is allowed before that proof.
 7. Do not introduce a reusable bearer token as a substitute for OS peer authentication. Any future bootstrap secret must be one-time, short-lived, bound to a specific launch/connection and unavailable to Nodecode/Cells; its threat model must be separately reviewed.
 
-**Alternative B — product-process identity boundary.** Require the IPC server to verify the connecting executable/build, not merely its OS user. This is stronger against same-user process impersonation but requires platform-specific, race-resistant process inspection and a robust answer for independently launched standalone clients, upgrades, code signing, helper processes and PID reuse. PID alone is insufficient. Keep this as a future hardening option unless the owner explicitly makes same-user malware a first-release threat.
+**Alternative B — product-process identity boundary.** Require the IPC server to verify the connecting executable/build, not merely its OS user. This is stronger against same-user process impersonation but requires platform-specific, race-resistant process inspection and a robust answer for independently launched standalone clients, upgrades, code signing, helper processes and PID reuse. PID alone is insufficient. Keep this as a possible future hardening option; it is not part of the v1 security guarantee.
 
 **Alternative C — distinct OS service identities.** Run each product under a dedicated restricted OS identity/service account. This offers a clearer OS-enforced separation but materially increases installation, profile ownership, file ACL, upgrade, backup and support complexity. It is not selected by this proposal.
 
@@ -220,9 +220,9 @@ This boundary must be stated in security documentation and user-facing deploymen
 
 #### A.5 Consequences and limitations
 
-This baseline protects against other OS users, remote peers and accidental cross-profile access. It does **not** claim to isolate IDIOS/Shelf/Viraz from malicious code already running with the same user's full OS privileges. The Nodecode/Cells isolation boundary is stricter and independent: those workers must not inherit the owner's general access merely because the product host runs as that user.
+This accepted baseline protects against other OS users, remote peers and accidental cross-profile access. It does **not** claim to isolate IDIOS/Shelf/Viraz from malicious code already running with the same user's full OS privileges. The Nodecode/Cells isolation boundary is stricter and independent: those workers must not inherit the owner's general access merely because the product host runs as that user.
 
-### B. Single-writer authority and fencing (CPD-002)
+### B. Proposed single-writer authority and fencing (CPD-002)
 
 #### B.1 Separate ownership from liveness
 
