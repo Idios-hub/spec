@@ -124,11 +124,11 @@ The grant must never be treated as blanket approval for all operations in its sc
 
 Potential ways to represent the Viraz-side decision at the IDIOS boundary:
 
-- **Trusted-process assertion:** IDIOS accepts that only the trusted Viraz host process can call the API and treats a received request as proof that Viraz policy passed. This is low-friction but depends on CPD-001's process identity/trust model and may be insufficient if the authenticated peer is only identified as the current OS user.
+- **Trusted-peer assertion:** IDIOS treats an authenticated local peer as the Viraz host and accepts the fact that it called the API as evidence that Viraz policy passed. Under accepted CPD-001, IPC authenticates only the OS user, not the Viraz executable; therefore this is an explicit same-user trust assumption, not a machine-verifiable proof of Viraz policy. It must not be presented as cryptographic authorization or as protection from same-user compromise.
 - **Signed per-operation decision assertion:** Viraz attaches a short-lived signed statement bound to the exact operation ID, canonical-arguments digest, target resource/version, session, task, grant, policy version and expiry. IDIOS verifies the assertion against a pinned Viraz trust key and still performs its own authorization. The key must be held by the trusted Viraz host, never by Nodecode/Cells; key provisioning, rotation, revocation and release pinning become additional requirements.
 - **Two-phase preview/commit:** IDIOS canonicalizes the operation and returns an immutable preview/hash. Viraz evaluates/approves that exact preview; IDIOS then obtains any required owner confirmation and commits only if the hash, grant and resource version remain unchanged. This improves binding and user transparency but adds round trips and a durable preview lifecycle.
 
-**Proposed recommendation:** Prefer a typed, short-lived decision assertion or a two-phase preview for operations with side effects. Keep low-risk read-only operations eligible for a simpler trusted-host path only if CPD-001 explicitly accepts that trust model. The exact model is open and requires owner approval.
+**Proposed recommendation:** Use a typed, short-lived decision assertion bound to the exact operation, canonical-arguments digest, target resource/version, session, task, grant, policy version and expiry; IDIOS independently authorizes and applies its own confirmation requirements. A two-phase preview/commit is an alternative where owner-visible confirmation of a canonicalized effect is required. Do not treat OS-user IPC authentication alone as proof that Viraz policy passed. The exact model remains open and requires owner approval.
 
 ### CPD-006 — Race-free event resynchronization
 
@@ -166,7 +166,7 @@ Proposed import behavior:
 The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL remain open for Shelf to propose and the owner to approve.
 
 
-## CPD-001 / CPD-002 — Detailed local trust and runtime ownership proposal
+## CPD-001 decision and CPD-002 detailed runtime ownership proposal
 
 **Status:** CPD-001 ACCEPTED by ADR-0025; CPD-002 remains PROPOSED FOR OWNER REVIEW.  
 **Scope:** Local product-to-product IPC and one writable runtime per product profile.  
@@ -274,9 +274,9 @@ A PID file, heartbeat timestamp or lock-file contents are diagnostic metadata on
 
 The contract should require an OS-enforced exclusive lock held by an open kernel-managed handle, not prescribe a single cross-platform syscall abstraction that hides semantic differences.
 
-- **Linux:** local-filesystem flock(LOCK_EX | LOCK_NB) is a candidate. It is advisory, so every product component that can open the profile for writes must cooperate. Do not rely on it for NFS/network filesystems; those are outside the proposed supported profile-store topology.
-- **macOS:** use a tested BSD-style advisory file lock on a local profile filesystem, with explicit handling of descriptor inheritance/duplication and close semantics. The exact primitive and supported filesystem matrix must be confirmed by Shelf/IDIOS owners before freeze.
-- **Windows:** LockFileEx exclusive byte-range locking on a stable lock file is a candidate. Keep the handle alive for the runtime lifetime and explicitly unlock/close it during graceful shutdown; treat process-termination lock release as OS recovery, not an instantaneous timing guarantee.
+- **Linux:** use local-filesystem `flock(LOCK_EX | LOCK_NB)` on a stable lock file. It is advisory, so every product component that can open the profile for writes must cooperate. Do not rely on it for NFS/network filesystems; those are outside the proposed supported profile-store topology.
+- **macOS:** use `flock(LOCK_EX | LOCK_NB)` on a stable lock file on a supported local profile filesystem. Apple documents `flock` as an advisory lock on an open file; keep the descriptor alive for the runtime lifetime, mark it close-on-exec, and do not rely on PID/heartbeat metadata. Confirm the supported filesystem matrix in platform conformance work.
+- **Windows:** use `LockFileEx(LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY)` on a fixed one-byte range of a stable lock file. Keep the handle alive for the runtime lifetime and explicitly unlock/close it during graceful shutdown; treat process-termination lock release as OS recovery, not an instantaneous timing guarantee.
 - The platform adapter must expose only acquire, held, release and contention outcomes; it must not expose PID-file takeover or lease-based lock stealing.
 
 #### B.6 Lock-file and storage constraints
@@ -284,15 +284,15 @@ The contract should require an OS-enforced exclusive lock held by an open kernel
 - The lock file is stable and is not deleted during normal release; deleting/recreating it can allow different processes to lock different file objects under the same pathname.
 - The profile runtime directory is private to the profile owner. Validate file identity after opening and avoid following symlinks/reparse points.
 - The profile database and lock file must reside on a supported local filesystem with tested locking and durability semantics. Cloud-sync folders, network shares, removable media and filesystems with unverified locking semantics are not supported for writable multi-process runtime in the first release.
-- The lock metadata may contain product/profile IDs, generation, process ID, process start identity, build ID and diagnostic timestamps, but none of these fields grants ownership.
+- The lock file is only the kernel lock target; do not rely on mutable lock-file contents for generation authority. Store the monotonic 64-bit runtime generation in a separate product-owned local runtime-control metadata record, protected by the same OS lock. Atomically and durably increment it before readiness; never wrap or silently reset it. Keep this control record outside product backup/restore payloads so restoring user data cannot roll the fencing value backward. PID, process start identity, build ID and timestamps remain diagnostic only.
 - If the lock holder becomes unresponsive, recovery is an explicit user-visible stop/restart or OS process termination path. Never forcibly delete a lock file or start a second writer based on a timeout.
 
 #### B.7 Open owner choices before freezing
 
-1. Confirm Recommendation A: same-OS-user arbitrary process is outside the product IPC threat model, while other users/remote clients are in scope.
-2. Confirm that the first release supports writable product profiles only on tested local filesystems, not network/cloud-sync locations.
-3. Confirm the platform lock primitives and exact macOS implementation after product-owner review.
-4. Confirm whether runtime generation is stored in each product database or in a product-owned durable metadata store that participates in the same exclusive lock.
+1. Confirm that writable product profiles are supported only on tested local filesystems, not network/cloud-sync/removable locations.
+2. Confirm the platform primitives: `flock(LOCK_EX | LOCK_NB)` on Linux and macOS; `LockFileEx` exclusive non-blocking byte-range lock on Windows.
+3. Confirm the runtime generation is a monotonic 64-bit value in product-owned local runtime-control metadata outside backup/restore payloads, atomically and durably incremented under the same OS lock.
+4. Confirm fail-closed behavior on unsupported filesystems, corrupt generation metadata, lock contention, and unresponsive lock holders.
 
 ### C. References
 
@@ -301,3 +301,5 @@ The contract should require an OS-enforced exclusive lock held by an open kernel
 - Linux SO_PEERCRED: https://man7.org/linux/man-pages/man7/unix.7.html — peer credentials identify the connected process credentials, not a signed product build.
 - Windows GetNamedPipeClientProcessId: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid — returns a client PID, which is not a durable executable identity.
 - macOS getpeereid(3): https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/getpeereid.3.html — returns effective UID/GID for a local peer, not product-binary identity.
+- macOS flock(2): https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/flock.2.html — documents advisory locks associated with an open file.
+- Windows LockFileEx: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex — exclusive byte-range lock and immediate-failure option.
