@@ -14,41 +14,49 @@
     "runtime_generation",
     "operation",
     "resource_id",
-    "canonical_arguments_sha256",
+    "canonical_request_sha256",
     "decision",
     "decision_basis",
     "policy_version",
     "issued_at",
-    "expires_at"
+    "expires_at",
+    "resource_version"
   ],
   "properties": {
     "challenge_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "decision_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "grant_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "session_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "task_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "request_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "runtime_generation": {
-      "type": "integer",
-      "minimum": 1
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Unsigned 64-bit decimal string; application validates the upper bound. String encoding avoids JSON integer precision loss."
     },
     "operation": {
       "type": "string",
@@ -56,11 +64,8 @@
     },
     "resource_id": {
       "type": "string",
-      "format": "uuid"
-    },
-    "canonical_arguments_sha256": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "decision": {
       "enum": [
@@ -88,6 +93,15 @@
     "expires_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "canonical_request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the canonical complete operation request, including operation ID, resource identity/version, and canonical arguments."
+    },
+    "resource_version": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "allOf": [
