@@ -24,6 +24,8 @@ This directory contains the normative specification, organized by subject.
 - [ADR-0010: Repository responsibilities and product boundaries](decisions/ADR-0010-repository-responsibilities.md)
 - [ADR-0012: Three first-party products — IDIOS, Viraz, and Shelf](decisions/ADR-0012-three-product-composition.md)
 - [Product Integration Contract](contracts/product-integration.md)
+- [Operation and Event Semantics — proposed detail baseline](contracts/operation-semantics.md)
+- [Cross-Product Contract Detail Register — open questions](contracts/contract-detail-register.md)
 - [Data Classification and Retention](contracts/data-classification.md)
 - [IDIOS Application Client API](contracts/idios-client-api.md)
 - [Internal Domain and Persistence Boundaries](contracts/internal-boundaries.md)
