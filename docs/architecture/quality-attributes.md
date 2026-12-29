@@ -58,7 +58,7 @@ This document turns the accepted IDIOS product principles into system-wide quali
 
 **Acceptance evidence:** cold-start, idle-memory, peak-memory, CPU, document-open, search, and multi-device latency benchmarks on declared reference hardware.
 
-Initial numeric budgets and reference hardware are accepted as provisional targets in [ADR-0018](../decisions/ADR-0018-initial-resource-budgets.md). Actual measured conformance remains open until release-candidate benchmarks are published.
+Initial numeric budgets and reference hardware are accepted as provisional targets in [ADR-0018](../decisions/ADR-0018-initial-resource-budgets.md). Actual measured conformance is pending release-candidate benchmarks; this is validation work, not an unresolved architecture choice.
 
 ## 6. Usability and accessibility
 
@@ -83,7 +83,7 @@ Initial numeric budgets and reference hardware are accepted as provisional targe
 - Shelf owns Reader correctness, PDF/document handling, annotations, and Reader portability tests.
 - Each provider owns contract conformance tests; IDIOS runs consumer-side compatibility tests before shipping a bundled combination.
 
-## 9. Open quantitative targets
+## 9. Benchmark reporting and conformance evidence
 
 The following should be measured and then assigned explicit budgets:
 - cold start and first useful interaction;
