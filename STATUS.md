@@ -53,7 +53,7 @@ All remaining project-management decisions, suggested defaults, and implementati
 
 ## System architecture and repository review
 
-The architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Canonical decisions are ADR-0009 through ADR-0023; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
+The architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Canonical decisions are ADR-0009 through ADR-0024; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
 
 
 ## Product implementation and validation queue
@@ -63,4 +63,4 @@ The architecture is specified; product implementation remains in [IDIOS Issue #1
 
 ## Architecture closure
 
-All delegated system-architecture questions are closed by ADR-0014 through ADR-0023. Open work is limited to building, migrating, testing, measuring, and releasing the accepted design. The empty Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
+All delegated system-architecture questions are closed by ADR-0014 through ADR-0024, including platform-specific Nodecode isolation targets. Open work is limited to building, migrating, testing, measuring, and releasing the accepted design. The empty Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
