@@ -63,3 +63,13 @@ For each item:
 7. Record conformance evidence as future implementation work; do not claim it exists while only specified.
 
 The current working mode is specification and architecture only.
+
+## Technical references for CPD-001
+
+These sources establish what the platform primitives expose; they do not select a final authentication design:
+
+- Linux [unix(7)](https://www.man7.org/linux/man-pages/man7/unix.7.html): SO_PEERCRED returns the connected peer process credentials in a ucred structure, including process/user/group identity at connection time.
+- Windows [GetNamedPipeClientProcessId](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid): retrieves the client PID for a named-pipe instance. Microsoft's [Named Pipes overview](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes) explains that any process may act as a named-pipe client/server subject to the pipe's security checks; PID alone is not proof of executable identity.
+- macOS [getpeereid(3)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/getpeereid.3.html): returns effective UID/GID of a Unix-domain peer. Apple's [XPC peer PID API](https://developer.apple.com/documentation/xpc/xpc_connection_get_pid%28_%3A%29) exposes a PID for XPC connections and explicitly warns that PIDs can become stale/recycled; XPC is an alternative to evaluate, not a change to the currently selected Unix-domain-socket transport.
+
+The open design question is therefore not whether the OS can authenticate a same-user peer; it is what level of identity the system needs: OS user, process instance, installed/signed product build, or an isolated service identity. Do not equate any single PID with a stable product identity.
