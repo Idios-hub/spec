@@ -22,7 +22,13 @@ This directory contains the normative specification, organized by subject.
 - [Cross-component contract catalog](contracts/catalog.md)
 - [ADR-0009: Modular monolith and local application host](decisions/ADR-0009-modular-monolith-and-local-host.md)
 - [ADR-0010: Repository responsibilities and product boundaries](decisions/ADR-0010-repository-responsibilities.md)
+- [ADR-0012: Three first-party products — IDIOS, Viraz, and Shelf](decisions/ADR-0012-three-product-composition.md)
+- [ADR-0015: Supervised local product runtimes](decisions/ADR-0015-separate-product-runtimes.md)
+- [ADR-0016: Shared Shelf library ownership](decisions/ADR-0016-shelf-library-ownership-and-sharing.md)
+- [ADR-0017: Coordinated workspace backup](decisions/ADR-0017-coordinated-workspace-backups.md)
+- [ADR-0018: Initial resource budgets](decisions/ADR-0018-initial-resource-budgets.md)
+- [ADR-0019: Retire Engine repository](decisions/ADR-0019-retire-engine-repository.md)
 
 Open review queues: [Project/Issue details — Issue #1](https://github.com/Idios-hub/spec/issues/1) · [System architecture and repository boundaries — Issue #2](https://github.com/Idios-hub/spec/issues/2)
 
-The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, proposed defaults, and unresolved details separately.
+The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, provisional quantitative targets, and remaining implementation details separately.
