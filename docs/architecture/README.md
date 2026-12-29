@@ -24,5 +24,6 @@ Architecture documents must distinguish the accepted target from verified curren
 - [Data Classification and Retention](../contracts/data-classification.md) — privacy categories, encryption, AI access rules, retention, and deletion.
 - [Nodecode Upstream and Fork Policy](nodecode-supply-chain.md) — pinned upstream version and organizational fork policy.
 - [Release and Update Policy](release-and-update.md) — integrated packaging, compatibility, migration, update and rollback.
+- [ADR-0024: Per-platform Nodecode isolation](../decisions/ADR-0024-nodecode-platform-isolation.md) — selected Windows, Linux, and macOS isolation architectures and release-blocking evidence.
 
 The system-level architecture baseline is **ESTABLISHED**. The architecture and v1 contract baselines are specified. Product-specific implementation and platform conformance remain tracked in IDIOS #170, Shelf #76, Viraz #37, and Viraz #21/#22.
