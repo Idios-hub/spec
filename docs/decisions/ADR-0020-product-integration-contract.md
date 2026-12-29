@@ -20,6 +20,18 @@ IDIOS, Shelf, and Viraz are three independent products. They must work together 
 9. Public operation and event schemas are defined in the canonical [Product Integration Contract](../contracts/product-integration.md). Machine-readable descriptor, capability-request, and cross-product-reference schemas live under schemas/.
 10. Runtime leases use 10-second heartbeats and a 30-second expiry. A runtime may shut down five minutes after the last lease is released, unless an active task/stream/write exists. One writable runtime is allowed per product profile.
 
+## Clarification — ownership of the workspace-capability API
+
+The assistant API and workspace-capability API are two different provider/consumer directions:
+
+- Viraz serves its assistant profile, session, turn, task, and assistant-event API to IDIOS.
+- IDIOS serves the workspace-capability API to Viraz. These routes are hosted by the IDIOS application host over private product IPC; they are not endpoints implemented by the Viraz runtime.
+- IDIOS creates and revokes explicit session-bound grants for selected IDIOS resources and operation IDs. Viraz cannot issue its own IDIOS grant.
+- Viraz policy/approval and IDIOS resource authorization are independent mandatory checks. IDIOS executes IDIOS-owned operations through its owning Application services.
+- Browser JavaScript never receives the private IPC channel or the grant handle.
+
+The route ownership, grant hand-off, and operation request direction are detailed in the Product Integration Contract. Shared idempotency, cancellation, operation/event semantics and remaining protocol questions are tracked in the contract documents; this clarification does not claim those lower-level wire details are fully frozen.
+ 
 ## Consequences
 
 - API schema and conformance tests can be shared across Go, Rust, and TypeScript implementations.
