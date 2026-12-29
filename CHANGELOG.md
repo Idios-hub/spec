@@ -44,6 +44,11 @@ All notable changes to this specification are recorded here.
 
 - Accepted [ADR-0024](docs/decisions/ADR-0024-nodecode-platform-isolation.md): selected Windows AppContainer + Job Object, Linux Landlock + seccomp + namespaces, and macOS App Sandbox helper isolation targets for Nodecode and Cells. Host automation remains disabled on each OS until its actual packaged runtime passes hostile-process denial tests.
 
+- Added the cross-repository [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md) and master execution Epic [spec #4](https://github.com/Idios-hub/spec/issues/4), sequencing Phase 1 runtime/security proofs, Phase 2 local runtimes/IPC, Phase 3 data migrations/authorization, Phase 4 integrated workflows, Phase 5 backup/recovery/release, and platform beta/1.0 gates.
+- Reconciled the old IDIOS Mimi issues: #151 and #152 were closed as superseded by Viraz; #130 is now IDIOS-owned Project Intelligence/context services; #107 is IDIOS host-side resource authorization; #108 is product-owned .idiosbackup v1 implementation; #86 now targets the launcher/resident local-host lifecycle rather than a native WebView/second agent host.
+- Updated Shelf #30/#31 from architecture research to implementation of the selected local runtime, OS IPC, profile and package adapters. Updated IDIOS #170, Shelf #76 and Viraz #37 as product execution packages under spec #4.
+- Tightened Viraz execution gates: Nodecode RPC feasibility may run only in a disposable restricted test environment; no interactive model-driven Nodecode session runs on an OS until that OS passes its isolation proof. Updated Viraz roadmap, implementation plan, Issues #21/#22/#29/#30 and master roadmap accordingly.
+
 ### Notes
 
 - The system-architecture decision baseline is complete. Product implementation, migration, platform security proof, benchmarks and release conformance remain in progress.
