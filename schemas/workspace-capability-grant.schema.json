@@ -10,6 +10,7 @@
     "viraz_profile_id",
     "viraz_session_id",
     "runtime_generation",
+    "peer_instance_id",
     "policy_generation",
     "resource_ids",
     "operation_ids",
@@ -26,20 +27,23 @@
     },
     "workspace_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "viraz_profile_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "viraz_session_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "runtime_generation": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 18446744073709552000
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Unsigned 64-bit decimal string. The application must reject values greater than 18446744073709551615. String encoding avoids JSON/JavaScript integer precision loss."
     },
     "policy_generation": {
       "type": "integer",
@@ -84,6 +88,11 @@
       "maxLength": 128,
       "pattern": "^[A-Za-z0-9_-]+$",
       "description": "Opaque random grant handle with at least 256 bits of entropy. IPC-only secret; never log, persist in browser state, URL, or model context."
+    },
+    "peer_instance_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "IDIOS-managed identity for the currently authenticated Viraz runtime launch instance; bound to the live IPC connection."
     }
   },
   "$comment": "The 30-minute maximum lifetime, peer-connection binding, profile binding, and revocation rules are normative in ADR-0027 and cannot be fully expressed by JSON Schema."
