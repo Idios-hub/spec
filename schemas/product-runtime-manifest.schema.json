@@ -7,12 +7,18 @@
   "required": [
     "manifest_version",
     "host",
-    "products",
-    "nodecode"
+    "installation_profile",
+    "products"
   ],
   "properties": {
     "manifest_version": {
       "const": "1.0.0"
+    },
+    "installation_profile": {
+      "enum": [
+        "integrated",
+        "minimal"
+      ]
     },
     "host": {
       "type": "object",
@@ -29,7 +35,7 @@
         },
         "version": {
           "type": "string",
-          "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
         },
         "build_id": {
           "type": "string",
@@ -50,7 +56,9 @@
     },
     "products": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 0,
+      "maxItems": 2,
+      "uniqueItems": true,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -71,7 +79,7 @@
           },
           "version": {
             "type": "string",
-            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
           },
           "build_id": {
             "type": "string",
@@ -84,7 +92,7 @@
           },
           "contract_version": {
             "type": "string",
-            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
           },
           "artifact": {
             "type": "object",
@@ -117,20 +125,18 @@
           },
           "min_idios_version": {
             "type": "string",
-            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
           },
           "max_idios_version": {
             "type": "string",
-            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+            "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
           },
           "optional": {
             "type": "boolean",
             "default": false
           }
         }
-      },
-      "maxItems": 2,
-      "uniqueItems": true
+      }
     },
     "nodecode": {
       "type": "object",
@@ -147,14 +153,15 @@
         },
         "tag": {
           "type": "string",
-          "pattern": "^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+          "pattern": "^v[0-9]+[.][0-9]+[.][0-9]+([+-][0-9A-Za-z.-]+)?$"
         },
         "commit": {
           "type": "string",
           "pattern": "^[a-f0-9]{40}$"
         },
         "license": {
-          "const": "MIT"
+          "type": "string",
+          "minLength": 1
         },
         "asset_name": {
           "type": "string"
@@ -171,32 +178,127 @@
   },
   "allOf": [
     {
-      "contains": {
-        "properties": {
-          "product_id": {
-            "const": "shelf"
-          }
-        },
-        "required": [
-          "product_id"
-        ]
-      },
-      "minContains": 1,
-      "maxContains": 1
+      "properties": {
+        "products": {
+          "contains": {
+            "properties": {
+              "product_id": {
+                "const": "shelf"
+              }
+            },
+            "required": [
+              "product_id"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
     },
     {
-      "contains": {
+      "properties": {
+        "products": {
+          "contains": {
+            "properties": {
+              "product_id": {
+                "const": "viraz"
+              }
+            },
+            "required": [
+              "product_id"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {
         "properties": {
-          "product_id": {
-            "const": "viraz"
+          "installation_profile": {
+            "const": "integrated"
           }
         },
         "required": [
-          "product_id"
+          "installation_profile"
         ]
       },
-      "minContains": 1,
-      "maxContains": 1
+      "then": {
+        "required": [
+          "nodecode"
+        ],
+        "properties": {
+          "products": {
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "allOf": [
+          {
+            "properties": {
+              "products": {
+                "contains": {
+                  "properties": {
+                    "product_id": {
+                      "const": "shelf"
+                    }
+                  },
+                  "required": [
+                    "product_id"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "products": {
+                "contains": {
+                  "properties": {
+                    "product_id": {
+                      "const": "viraz"
+                    }
+                  },
+                  "required": [
+                    "product_id"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "products": {
+            "contains": {
+              "properties": {
+                "product_id": {
+                  "const": "viraz"
+                }
+              },
+              "required": [
+                "product_id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "products"
+        ]
+      },
+      "then": {
+        "required": [
+          "nodecode"
+        ]
+      }
     }
   ]
 }
