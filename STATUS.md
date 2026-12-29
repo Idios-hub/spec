@@ -1,8 +1,8 @@
 # Specification Status
 
-**State:** SYSTEM ARCHITECTURE BASELINE COMPLETE — PRODUCT IMPLEMENTATION IN PROGRESS  
-**Normative baseline:** Product and architecture decisions established; implementation conformance pending  
-**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; cross-product protocol; data ownership; backup/restore; LAN security; privacy/retention; Nodecode supply chain; release/rollback; and provisional resource budgets are all specified. No owner architecture or contract-boundary choice remains open.
+**State:** SYSTEM ARCHITECTURE BASELINE ACCEPTED — CONTRACT DETAIL AUDIT IN PROGRESS  
+**Normative baseline:** Product and repository boundaries, ownership, local runtime topology, and transport direction are accepted. Fine-grained wire semantics and several security/lifecycle details remain open or proposed; implementation conformance is pending.  
+**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; data ownership; backup/restore direction; LAN security direction; privacy/retention; Nodecode supply chain; release/rollback direction; and provisional resource budgets are specified. The top-level composition is settled; not every API payload, peer-authentication detail, lease edge case, or event-recovery behavior is frozen.
 
 ## Status meanings
 
@@ -24,7 +24,7 @@
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
 | Logical architecture and domain boundaries | ESTABLISHED | IDIOS modular monolith plus supervised local Viraz/Shelf runtimes over OS IPC; Product Integration Contract v1 and logical domain map accepted. Platform implementation/tests pending |
 | Repository responsibilities and ownership | ESTABLISHED | IDIOS, Viraz, Shelf, spec, and Nodecode ownership defined; Engine retired (GitHub archive toggle still administrative); Nodecode upstream/fork policy accepted |
-| Cross-repository contracts and communication | ESTABLISHED | All 11 catalog contracts have normative ownership/boundary documents; v1 Shelf/Viraz API, backup, file reference, runtime, device access and provider adapter schemas/policies are published; implementation conformance pending |
+| Cross-repository contracts and communication | BASELINE ACCEPTED; DETAIL AUDIT OPEN | Ownership and transport direction are established. The host-capability API direction has been clarified; idempotency, task/operation lifecycle, cancellation and event semantics have a proposed common document. P0/P1 gaps are tracked in contract-detail-register.md; wire freeze and implementation conformance remain pending |
 | Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
 | Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
 | Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0024 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
@@ -56,9 +56,11 @@ All remaining project-management decisions, suggested defaults, and implementati
 The architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). The execution sequence is the [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md), tracked by [Issue #4](https://github.com/Idios-hub/spec/issues/4). Canonical decisions are ADR-0009 through ADR-0024; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
 
 
-## Current execution stage
+## Current authorized work stage
 
-**Phase 1 — critical runtime and security proofs, plus executable foundations.** This is the first active implementation wave in the [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md) and [spec Issue #4](https://github.com/Idios-hub/spec/issues/4). It runs in parallel across Viraz Nodecode RPC/isolation, Shelf 0.1 release/runtime and the IDIOS supervisor. Real Nodecode model turns are blocked on the relevant OS isolation proof.
+**Specification and architecture only — detailed cross-product contract audit.** Current work is limited to clarifying ownership, API direction, IPC trust, grants, operation semantics, event recovery, data lifecycle, and repository guidance in this specification repository. Do not start product implementation, runtime development, implementation tests, or coding PRs until the owner explicitly changes this authorization.
+
+The [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md) and [spec Issue #4](https://github.com/Idios-hub/spec/issues/4) remain the future delivery sequence and dependency map. Their Phase 1 implementation wave is planned work, not the currently authorized work mode. The Nodecode isolation gate remains mandatory before real model-driven sessions or host automation.
 
 ## Product implementation and validation queue
 
@@ -67,4 +69,4 @@ The architecture is specified; product implementation remains in [IDIOS Issue #1
 
 ## Architecture closure
 
-All delegated system-architecture questions are closed by ADR-0014 through ADR-0024, including platform-specific Nodecode isolation targets. Open work is limited to building, migrating, testing, measuring, and releasing the accepted design. The cross-repository execution queue is organized by spec Issue #4. The empty Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
+The top-level delegated system-architecture choices are recorded in ADR-0014 through ADR-0024, including product composition, local runtime direction, and platform-specific Nodecode isolation targets. This does not mean every protocol detail is closed: the [Contract Detail Register](docs/contracts/contract-detail-register.md) records remaining P0/P1 questions that must be resolved before affected wire contracts are frozen. Future implementation sequencing remains in spec Issue #4. The Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
