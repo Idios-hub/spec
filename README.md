@@ -63,7 +63,7 @@ Unresolved questions remain visible. They must not be silently answered by imple
 
 ## Scope boundary
 
-This repository specifies the IDIOS system and the shared rules/contracts needed across its repositories. It does not prescribe unrelated products merely because they live in the same GitHub organization. Independent products such as Mimi or Viraz receive their own product and architecture decisions; any integration with IDIOS must be described through an explicit contract.
+This repository specifies the IDIOS system and the shared rules/contracts needed across its repositories. It does not prescribe unrelated products merely because they live in the same GitHub organization. Independent products such as Viraz and Shelf receive their own product and architecture decisions; any integration with IDIOS must be described through an explicit contract. Mimi is superseded by Viraz.
 
 ## Language
 
@@ -71,4 +71,4 @@ Normative specification text is written in English. Discussion may happen in oth
 
 ## Current state
 
-The repository contains an accepted IDIOS product vision and Project/Issue baseline, an initial modular-monolith architecture baseline, and a verified repository responsibility inventory. It is not a completed architecture: Shelf integration, persistence ownership, LAN security, Engine/fork responsibilities, cross-repository contracts, and quality/conformance details remain open. See [STATUS.md](STATUS.md) and the consolidated [architecture/repository review Issue #2](https://github.com/Idios-hub/spec/issues/2).
+The repository contains an accepted IDIOS product vision and Project/Issue baseline, an initial modular-monolith architecture baseline, and a verified repository responsibility inventory. The architecture now records the three-product composition, supervised Viraz/Shelf runtimes, Shelf-owned library, coordinated backup format, LAN security defaults, and provisional resource budgets. Implementation and conformance work remains tracked in Issue #2. See [STATUS.md](STATUS.md) and the consolidated [architecture/repository review Issue #2](https://github.com/Idios-hub/spec/issues/2).
