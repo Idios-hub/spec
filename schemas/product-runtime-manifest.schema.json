@@ -146,10 +146,12 @@
           "const": "nodecode-ai/nodecode"
         },
         "tag": {
-          "const": "v0.1.23"
+          "type": "string",
+          "pattern": "^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
         },
         "commit": {
-          "const": "4512b74b29585f9d1260edfc60c444ddaa99037e"
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
         },
         "license": {
           "const": "MIT"
