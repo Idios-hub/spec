@@ -110,3 +110,57 @@ The current 10-second heartbeat and 30-second lease expiry describe liveness, no
 6. On process crash, the OS releases its held lock; the next runtime verifies the store, acquires the lock, increments generation, and only then advertises readiness.
 
 The remaining decision is the exact platform mechanism and failure recovery UX. A lock file containing a PID is discovery metadata only; it is not the lock itself and must not be trusted as proof that a process is alive or dead.
+
+
+### CPD-003 — Scope grant versus per-operation approval
+
+Keep three concepts separate:
+
+1. **Context/access grant:** created by IDIOS after owner selection. It limits which resources, data classifications and operation IDs Viraz may request in one session and until what expiry.
+2. **Viraz policy decision:** Viraz evaluates the proposal against its own policy and its own user-approval requirements before it calls IDIOS.
+3. **IDIOS authorization/approval:** IDIOS revalidates the scope and current workspace policy, recomputes risk/classification, and applies its own confirmation requirements before committing an IDIOS-owned effect.
+
+The grant must never be treated as blanket approval for all operations in its scope.
+
+Potential ways to represent the Viraz-side decision at the IDIOS boundary:
+
+- **Trusted-process assertion:** IDIOS accepts that only the trusted Viraz host process can call the API and treats a received request as proof that Viraz policy passed. This is low-friction but depends on CPD-001's process identity/trust model and may be insufficient if the authenticated peer is only identified as the current OS user.
+- **Signed per-operation decision assertion:** Viraz attaches a short-lived signed statement bound to the exact operation ID, canonical-arguments digest, target resource/version, session, task, grant, policy version and expiry. IDIOS verifies the assertion against a pinned Viraz trust key and still performs its own authorization. The key must be held by the trusted Viraz host, never by Nodecode/Cells; key provisioning, rotation, revocation and release pinning become additional requirements.
+- **Two-phase preview/commit:** IDIOS canonicalizes the operation and returns an immutable preview/hash. Viraz evaluates/approves that exact preview; IDIOS then obtains any required owner confirmation and commits only if the hash, grant and resource version remain unchanged. This improves binding and user transparency but adds round trips and a durable preview lifecycle.
+
+**Proposed recommendation:** Prefer a typed, short-lived decision assertion or a two-phase preview for operations with side effects. Keep low-risk read-only operations eligible for a simpler trusted-host path only if CPD-001 explicitly accepts that trust model. The exact model is open and requires owner approval.
+
+### CPD-006 — Race-free event resynchronization
+
+A practical proposal is a product-owned snapshot with a durable event watermark:
+
+1. The consumer requests a snapshot for a declared set of resource collections/filters.
+2. The owner creates a consistent snapshot and returns snapshot_id, profile_id, snapshot schema/version, generated_at, and event_cursor_watermark.
+3. The consumer pages through that immutable snapshot using an opaque snapshot cursor. Pages do not drift as live writes occur.
+4. After the snapshot is complete, the consumer opens the event stream with Last-Event-ID set to the returned watermark. The owner replays all retained durable events after that watermark.
+5. The consumer refreshes each affected canonical resource through owner query APIs and deduplicates events by cursor.
+6. If the watermark has expired before replay completes, the owner returns event_cursor_expired and the consumer restarts from a new snapshot.
+
+Durable state-change events and transient stream deltas remain separate. Transient deltas are not in the snapshot or replay log and cannot determine final task/operation state.
+
+This proposal avoids a race between “read all records” and “start listening for events.” The exact snapshot endpoint shape and collection inventory remain product-specific.
+
+### CPD-007 — PDF content transfer
+
+Proposed content-read behavior:
+- Document metadata exposes strong ETag, content length, media type and a stable content version.
+- Content reads support HTTP Range requests for byte ranges, including 206 Partial Content and 416 Range Not Satisfiable.
+- Responses include Content-Range, Accept-Ranges, ETag and Content-Length as appropriate.
+- A range read is authorized against the current Shelf document/profile grant; it never exposes a storage path.
+- Interrupted reads can be resumed from the last verified byte range while the ETag/version remains unchanged. If the document version changes, the client restarts against the new version rather than combining bytes from different versions.
+- The server applies bounded concurrent range streams and cancellation/backpressure rules.
+
+Proposed import behavior:
+- Import is streamed, not placed as a multi-megabyte base64 field in JSON.
+- The owner creates an import/upload session with a durable ID, declared size/media type and optional expected checksum.
+- The client streams bytes or bounded chunks; the server computes the authoritative checksum and rejects size/type/integrity mismatch.
+- An import becomes a canonical Shelf document only after all bytes are verified and the content plus metadata commit succeeds.
+- An interrupted/uncommitted upload is not visible as a complete document and is cleaned up by an explicit abort or bounded expiry policy.
+- Retrying the same import intent reuses its idempotency key and upload identity; it must not create duplicate canonical documents.
+
+The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL remain open for Shelf to propose and the owner to approve.
