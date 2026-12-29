@@ -14,8 +14,8 @@ The following six repositories were returned by the organization repository list
 |---|---|---|
 | [`spec`](https://github.com/Idios-hub/spec) | Specification and governance documents; no runtime application code | Normative source of truth for IDIOS product, architecture, repository, and contract decisions |
 | [`idios`](https://github.com/Idios-hub/idios) | Go application; SQLite storage; CLI; local HTTP server; embedded Web client; single `idios` executable release shape | IDIOS product composition root and initial implementation home |
-| [`shelf`](https://github.com/Idios-hub/shelf) | Independent local-first PDF-reading product; product/architecture specifications and foundation work | Standalone Reader product; potential first-party integrated reading capability in IDIOS |
-| [`viraz`](https://github.com/Idios-hub/viraz) | Separate Rust personal assistant; specification-first; upstream Nodecode RPC direction; security/platform validation pending | Independent product; not part of IDIOS build or required runtime |
+| [`shelf`](https://github.com/Idios-hub/shelf) | Independent local-first PDF-reading product; product/architecture specifications and foundation work | Standalone Reader product and canonical owner of the Reader domain; integrated as IDIOS's reading experience through a public contract |
+| [`viraz`](https://github.com/Idios-hub/viraz) | Separate Rust personal assistant; specification-first; upstream Nodecode RPC direction; security/platform validation pending | Independent assistant product, also integrated into IDIOS through a public contract |
 | [`nodecode`](https://github.com/Idios-hub/nodecode) | GitHub fork of [`nodecode-ai/nodecode`](https://github.com/nodecode-ai/nodecode) | Upstream runtime fork/maintenance surface; not an IDIOS-owned domain module |
 | [`engine`](https://github.com/Idios-hub/engine) | Empty repository; no README or source files | Unassigned placeholder; no accepted responsibility or dependency |
 
@@ -52,7 +52,7 @@ The current implementation is a modular application inside one repository. Keep 
 
 Owns the standalone Shelf reading product and its Reader-domain semantics, including document identity, reading state, bookmarks, annotations, quotes, and its own portability lifecycle as specified in Shelf's repository.
 
-Shelf remains independently distributable. Its integration into IDIOS must use a documented boundary. Neither IDIOS nor Shelf may reach into the other's private database/schema.
+Shelf remains independently distributable and is the canonical owner of Reader-domain records in both standalone and IDIOS-integrated use. Its integration into IDIOS must use a documented boundary. Neither IDIOS nor Shelf may reach into the other's private database/schema.
 
 **Accepted:** Shelf owns all Reader-domain records and is the canonical authority for documents, annotations, quotes, bookmarks, and reading progress. IDIOS integrates Shelf as its reading experience and may link Shelf records to IDIOS-owned records. Both products must access the same library without duplicating source documents or authoritative Reader records.
 
