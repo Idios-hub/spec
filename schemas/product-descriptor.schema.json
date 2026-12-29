@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-descriptor.schema.json",
+  "title": "Local product runtime descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "product_version",
+    "build_id",
+    "protocol_family",
+    "protocol_version",
+    "profile_id",
+    "supported_contracts",
+    "capabilities",
+    "readiness"
+  ],
+  "properties": {
+    "product_id": {
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
+    },
+    "product_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 7
+    },
+    "protocol_family": {
+      "const": "idios.product-integration"
+    },
+    "protocol_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "supported_contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract_id",
+          "version"
+        ],
+        "properties": {
+          "contract_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)\\\\.(0|[1-9]\\\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\\\+[0-9A-Za-z.-]+)?$"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "readiness": {
+      "enum": [
+        "starting",
+        "ready",
+        "degraded",
+        "unavailable"
+      ]
+    }
+  }
+}
