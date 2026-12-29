@@ -10,7 +10,7 @@
 
 The system-level product boundaries and transport direction are accepted. This register records details that are not yet sufficiently specified to freeze every wire contract or claim integration readiness.
 
-This is not a new architecture decision and does not authorize implementation. Each row remains open until its scope, owner, decision, and verification criteria are explicit. Recommendations are proposals, not accepted requirements.
+This register does not authorize implementation. Rows may be resolved by an accepted ADR or explicit owner-approved contract; unresolved recommendations remain proposals, not accepted requirements.
 
 ## Priority meaning
 
