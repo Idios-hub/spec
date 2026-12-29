@@ -19,9 +19,9 @@ The following six repositories were returned by the organization repository list
 | [`nodecode`](https://github.com/Idios-hub/nodecode) | GitHub fork of [`nodecode-ai/nodecode`](https://github.com/nodecode-ai/nodecode) | Upstream runtime fork/maintenance surface; not an IDIOS-owned domain module |
 | [`engine`](https://github.com/Idios-hub/engine) | Empty repository; no README or source files | Unassigned placeholder; no accepted responsibility or dependency |
 
-This inventory is not a statement that all repositories must be integrated into IDIOS. Viraz and Nodecode are separate product/runtime boundaries. Shelf's integration is an explicit unresolved decision.
+IDIOS, Viraz, and Shelf are three distinct products. Viraz and Shelf are independently distributable and are also integrated into the IDIOS product. Product integration does not erase repository ownership or require private source/database coupling.
 
-No separate `frontend`, `backend`, `notes`, or `mimi` repository is currently present in the visible organization inventory. This is an inventory fact, not a decision that Mimi must remain a private `idios` package: the Mimi harness is designed for an IDIOS-first host integration and possible independent extraction, with source/product ownership to be decided explicitly.
+No separate `frontend`, `backend`, or `notes` repository is currently present in the visible organization inventory. Mimi is superseded by Viraz and must not be treated as a current product or target architecture.
 
 ## Accepted ownership boundaries
 
@@ -54,21 +54,23 @@ Owns the standalone Shelf reading product and its Reader-domain semantics, inclu
 
 Shelf remains independently distributable. Its integration into IDIOS must use a documented boundary. Neither IDIOS nor Shelf may reach into the other's private database/schema.
 
-**OPEN:** whether IDIOS embeds Shelf-owned modules in-process or connects to a separately running local Shelf application; canonical storage/data authority when the same document is accessible from both products; cross-product IDs, events, and deep links. See [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+**Accepted:** Shelf owns all Reader-domain records and is the canonical authority for documents, annotations, quotes, bookmarks, and reading progress. IDIOS integrates Shelf as its reading experience and may link Shelf records to IDIOS-owned records. Both products must access the same library without duplicating source documents or authoritative Reader records.
+
+**OPEN:** in-process module versus bundled local runtime/IPC, hosted-mode storage adapter, identity mapping, cross-product events, and deep-link details. See [Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
 ### `Idios-hub/viraz`
 
 Owns the Viraz assistant product: Rust host, interfaces, policy, approvals, audit, data lifecycle, and its explicit Nodecode/provider integration.
 
-Viraz is not an IDIOS subsystem, dependency, or required executable. Shared organizational ownership does not create cross-product coupling. Any future IDIOS/Viraz integration requires an explicit contract and separate approval.
+Viraz is not an IDIOS-private subsystem. It is a standalone assistant product and is also integrated into IDIOS. IDIOS and Viraz communicate only through an explicit public integration contract. Viraz owns assistant identity, sessions, task orchestration, memory, Nodecode runtime, policy/approval/audit, and its product data. IDIOS owns its workspace data and domain APIs, and authorizes every request to access or mutate IDIOS-owned resources. The exact runtime composition remains OPEN.
 
 ### `Idios-hub/nodecode`
 
 Is verified as a GitHub fork of `nodecode-ai/nodecode`. It is not a domain module owned by IDIOS.
 
-The baseline runtime reference for IDIOS Mimi and Viraz is the upstream Nodecode project and a reviewed, pinned release/commit, not an unpinned moving branch of the organizational fork. The organizational fork may be used for experiments or narrowly scoped reviewed patches, but must not silently become the runtime source of truth.
+Viraz uses the upstream Nodecode project behind its own runtime adapter and a reviewed, pinned release/commit, not an unpinned moving branch of the organizational fork. The organizational fork may be used for experiments or narrowly scoped reviewed patches, but must not silently become the runtime source of truth.
 
-Any consumed build must identify upstream origin, exact revision, patch set, license/notice obligations, artifact integrity, and compatibility tests. Mimi must retain a replaceable runtime adapter; Viraz must continue to follow its own upstream integration contract rather than depend on Mimi or IDIOS internals.
+Any consumed build must identify upstream origin, exact revision, patch set, license/notice obligations, artifact integrity, and compatibility tests. Viraz must retain a replaceable runtime adapter and must not depend on IDIOS or Mimi internals.
 
 **OPEN:** intended maintenance policy for the fork and conditions under which a fork revision is consumed. See [Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
@@ -85,8 +87,8 @@ It remains unassigned. Do not move IDIOS's existing Go domain/application/storag
 3. IDIOS modules depend on public Application/domain contracts, not on another module's private files or SQL.
 4. Cross-repository integration uses documented, versioned public APIs, packages, events, or file formats.
 5. Cross-repository consumers MUST NOT directly access another repository's private database, schema, UI internals, or build output paths.
-6. Viraz is independent of IDIOS and Shelf; IDIOS is independent of Viraz.
-7. Shelf may integrate with IDIOS, but the exact direction and data authority remain OPEN.
+6. Viraz is an independent product integrated into IDIOS through a public contract; neither product imports the other's private internals. Viraz and Shelf remain independent of each other.
+7. Shelf is integrated into IDIOS but owns its Reader domain and canonical Reader records; composition mechanics remain OPEN.
 8. Nodecode is consumed as an external runtime through an adapter and a pinned/verified version; it is not linked as an uncontrolled source-level dependency.
 9. `engine` has no dependency role until its purpose is approved.
 10. A repository split does not imply a process or service split. A module extraction must be justified by ownership, contract stability, independent verification, and release benefit.
