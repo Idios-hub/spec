@@ -1,7 +1,13 @@
-# Schemas
+# Machine-readable Schemas
 
-Contains machine-readable schemas for specification artifacts and contracts when their formats have been decided.
+These schemas are normative machine-readable companions to the contracts and decisions in docs/.
 
-Possible future contents include requirement metadata, contract definitions, component/repository manifests, compatibility declarations, and decision metadata.
+| Schema | Purpose | Contract |
+|---|---|---|
+| [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities and readiness | idios.product-integration 1.0.0 |
+| [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts and compatibility lock | ADR-0013 / ADR-0023 |
+| [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
+| [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request for an exact IDIOS operation/resource | C-006 / C-007 |
+| [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
 
-Do not introduce a schema before its purpose and normative semantics are agreed. This directory is initially empty by design.
+All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas in CI and publish representative valid/invalid fixtures. JSON Schema validation does not replace authorization, file safety, signature, checksum, or semantic validation.
