@@ -2,7 +2,7 @@
 
 **State:** SYSTEM ARCHITECTURE BASELINE COMPLETE — PRODUCT IMPLEMENTATION IN PROGRESS  
 **Normative baseline:** Product and architecture decisions established; implementation conformance pending  
-**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; cross-product protocol; data ownership; backup/restore; LAN security; privacy/retention; Nodecode supply chain; release/rollback; and provisional resource budgets are all specified. No owner architecture choice remains open.
+**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; cross-product protocol; data ownership; backup/restore; LAN security; privacy/retention; Nodecode supply chain; release/rollback; and provisional resource budgets are all specified. No owner architecture or contract-boundary choice remains open.
 
 ## Status meanings
 
@@ -24,7 +24,7 @@
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
 | Logical architecture and domain boundaries | ESTABLISHED | IDIOS modular monolith plus supervised local Viraz/Shelf runtimes over OS IPC; Product Integration Contract v1 and logical domain map accepted. Platform implementation/tests pending |
 | Repository responsibilities and ownership | ESTABLISHED | IDIOS, Viraz, Shelf, spec, and Nodecode ownership defined; Engine retired (GitHub archive toggle still administrative); Nodecode upstream/fork policy accepted |
-| Cross-repository contracts and communication | ESTABLISHED CONTRACT BASELINE | Product Integration Contract v1, backup/export v1, product descriptor, runtime manifest, cross-product reference and capability-request schemas published; runtime implementations/conformance pending |
+| Cross-repository contracts and communication | ESTABLISHED | All 11 catalog contracts have normative ownership/boundary documents; v1 Shelf/Viraz API, backup, file reference, runtime, device access and provider adapter schemas/policies are published; implementation conformance pending |
 | Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
 | Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
 | Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0024 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
