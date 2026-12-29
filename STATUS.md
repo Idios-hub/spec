@@ -24,10 +24,10 @@
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
 | Logical architecture and domain boundaries | PARTIALLY ESTABLISHED | Modular-monolith baseline and three-product composition (IDIOS, Viraz, Shelf) accepted; exact runtime composition and detailed domain APIs remain open |
 | Repository responsibilities and ownership | PARTIALLY ESTABLISHED | ADR-0010/0012 and inventory.md define IDIOS, Viraz, and Shelf product ownership; Engine and Nodecode fork policies remain open |
-| Cross-repository contracts and communication | PARTIALLY MAPPED | Required contract categories and owners inventoried in contracts/catalog.md; schemas, compatibility, security and conformance remain open |
+| Cross-repository contracts and communication | PARTIALLY MAPPED | Contract catalog and ADR-0013 establish versioning/compatibility defaults; operation schemas, auth, conformance suites, and release manifest implementation remain open |
 | Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | IDIOS owns workspace records; Shelf owns Reader records; Viraz owns assistant data. data-lifecycle.md defines categories and backup direction; exact storage adapters and export formats remain open |
 | Quality attributes and conformance | PARTIALLY MAPPED | quality-attributes.md defines target quality gates; numeric budgets, reference hardware, and conformance suites remain open |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0012 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, and three-product composition |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0013 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, three-product composition, and contract versioning |
 
 ## Explicitly open project-management details
 
