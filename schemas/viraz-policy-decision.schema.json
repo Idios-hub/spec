@@ -6,6 +6,8 @@
   "additionalProperties": false,
   "required": [
     "challenge_id",
+    "challenge_nonce",
+    "peer_instance_id",
     "decision_id",
     "grant_id",
     "session_id",
@@ -102,6 +104,18 @@
     "resource_version": {
       "type": "integer",
       "minimum": 1
+    },
+    "challenge_nonce": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 43,
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Echo of the one-time 256-bit challenge nonce, base64url encoded."
+    },
+    "peer_instance_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
   },
   "allOf": [
