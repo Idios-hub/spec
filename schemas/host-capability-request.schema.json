@@ -6,7 +6,6 @@
   "additionalProperties": false,
   "required": [
     "request_id",
-    "idempotency_key",
     "session_id",
     "task_id",
     "scope_handle",
@@ -22,12 +21,8 @@
     "request_id": {
       "type": "string",
       "format": "uuid",
-      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-    },
-    "idempotency_key": {
-      "type": "string",
-      "minLength": 16,
-      "maxLength": 128
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Caller-generated UUIDv7 for request correlation. This value is not an authorization credential or idempotency key."
     },
     "session_id": {
       "type": "string",
@@ -42,7 +37,8 @@
     "scope_handle": {
       "type": "string",
       "minLength": 32,
-      "maxLength": 512
+      "maxLength": 512,
+      "description": "Opaque, short-lived, session-bound grant handle issued by the IDIOS host and delivered only over authenticated private product IPC. Never expose it to browser JavaScript, URLs, logs, or model context."
     },
     "operation": {
       "type": "string",
@@ -78,7 +74,8 @@
         "public",
         "private",
         "sensitive"
-      ]
+      ],
+      "description": "Caller-declared hint only. IDIOS independently derives the effective classification from the operation registry, target resource, and arguments."
     },
     "risk": {
       "enum": [
@@ -86,16 +83,19 @@
         "medium",
         "high",
         "critical"
-      ]
+      ],
+      "description": "Caller-declared hint only. IDIOS independently derives effective risk and approval requirements."
     },
     "summary": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 500
+      "maxLength": 500,
+      "description": "Untrusted caller summary. IDIOS generates the canonical confirmation summary before presenting a consequential action to the owner."
     },
     "expires_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Requested operation expiry/deadline. IDIOS enforces its own maximum duration and does not trust a caller to extend a grant."
     }
   }
 }
