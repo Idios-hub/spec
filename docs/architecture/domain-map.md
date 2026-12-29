@@ -1,6 +1,6 @@
 # Initial IDIOS Domain Map
 
-**Status:** PROPOSED — structural recommendation, not yet a final package/repository split  
+**Status:** ACCEPTED initial logical domain map — internal package layout remains an implementation detail  
 **Scope:** Logical product domains inside the IDIOS modular monolith  
 **Last updated:** 2026-12-29
 
@@ -114,4 +114,4 @@ An adapter maps an external system into a bounded IDIOS capability. It does not 
 
 Within `idios`, use domain-oriented application packages and narrow contracts. Do not organize the whole codebase only by technical layer or only by UI route. A feature's UI may live under its current feature folder while its rules and writes remain in the owning Go domain/application service.
 
-The exact package names, module boundaries, and migration sequence are **OPEN**. See [architecture/repository review Issue #2](https://github.com/Idios-hub/spec/issues/2).
+These clusters are the accepted logical map for IDIOS. They are not separate repositories or processes. Package names and file layout are implementation details inside the IDIOS modular monolith; any extraction requires the criteria in ADR-0010. Cross-product runtime contracts are specified in product-integration.md.
