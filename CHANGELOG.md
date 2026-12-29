@@ -6,6 +6,7 @@ All notable changes to this specification are recorded here.
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
 - Accepted [ADR-0026](docs/decisions/ADR-0026-single-writer-runtime-lock-and-generation-fencing.md): an OS-held exclusive profile lock is the sole writable ownership authority; Linux/macOS use `flock`, Windows uses `LockFileEx`, and a monotonic 64-bit generation fences stale sessions and operations. Client leases are liveness metadata only; unsupported storage and ambiguous recovery fail closed.
+- Accepted [ADR-0027](docs/decisions/ADR-0027-session-bound-workspace-grants-and-operation-decisions.md): IDIOS-issued exact-scope grants, one-time challenge-bound Viraz policy decisions, independent IDIOS authorization/owner confirmation, 30-minute maximum grants, and replay/revocation/generation fencing. Added JSON Schemas for grants and Viraz decision assertions.
 - Clarified in the Product Integration Contract that OS peer credentials authenticate a local principal, not a signed product binary, and that heartbeat expiry cannot authorize a second writer while the OS lock remains held.
 
 ### Contract audit
