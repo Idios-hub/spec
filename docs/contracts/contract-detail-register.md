@@ -1,0 +1,64 @@
+# Cross-Product Contract Detail Register
+
+**Status:** OPEN — specification work  
+**Scope:** Fine-grained contract details for IDIOS, Shelf, and Viraz  
+**Owner:** IDIOS system specification; each product owns its own implementation contract  
+**Last reviewed:** 2026-12-29
+
+## Purpose
+
+The system-level product boundaries and transport direction are accepted. This register records details that are not yet sufficiently specified to freeze every wire contract or claim integration readiness.
+
+This is not a new architecture decision and does not authorize implementation. Each row remains open until its scope, owner, decision, and verification criteria are explicit. Recommendations are proposals, not accepted requirements.
+
+## Priority meaning
+
+- **P0 — contract blocker:** must be resolved before the affected protocol is frozen or the relevant integration is enabled.
+- **P1 — release blocker:** may be designed after the first contract slice, but must be resolved before a production release relies on it.
+- **P2 — follow-up:** can remain outside the first integration baseline if a safe limitation is documented.
+
+## Open details
+
+| ID | Priority | Area | Current gap | Owner(s) | Required resolution |
+|---|---|---|---|---|---|
+| CPD-001 | P0 | Local IPC peer identity | Unix UID/socket permissions and Windows user-SID ACLs prove OS-user identity, not necessarily that the connecting process is the intended product binary. The threat model does not yet say whether an arbitrary process running as the same OS user is in scope. | IDIOS, Shelf, Viraz, spec | Explicitly define the local attacker model and whether same-user processes must be distinguished. If they must, select and prove a process/bootstrap identity mechanism per OS; do not pretend UID/SID alone authenticates a product binary. |
+| CPD-002 | P0 | Runtime single-writer / lease fencing | Heartbeat=10s, expiry=30s, idle shutdown=5m are specified, but the authority between the heartbeat lease and the OS process lock is not. Stale process, pause/resume, PID reuse, crash recovery, concurrent migration, and split-brain behavior need exact semantics. | IDIOS runtime supervisor, Shelf, Viraz | Define OS lock ownership, fencing/generation semantics, when a lease is valid, how stale owners are rejected, and how recovery works after process/host crash. |
+| CPD-003 | P0 | Viraz workspace grant lifecycle | The host-capability API direction is clarified as IDIOS-host-owned, but the scope-creation request/response, grant revocation propagation, expiry, generation changes, and session teardown semantics do not yet have a dedicated schema. | IDIOS, Viraz, spec | Define grant schema and lifecycle; bind grants to authenticated peer, product/profile, Viraz session, exact resource/operation set, data-classification ceiling, expiry and policy generation. Define how owner selection and approval are evidenced. |
+| CPD-004 | P0 | Host operation registry | A single generic host-capability envelope exists, but no canonical operation catalogue or per-operation request/result schemas are defined. The current envelope contains caller-supplied risk/classification/summary hints that must never be treated as authoritative. | IDIOS domains, Viraz, spec | Define operation ID namespace, schema version, resource selector, typed args/results, allowed caller, grant scope, classification, risk and approval policy, idempotency, cancellation, audit category, and deprecation lifecycle. IDIOS must compute effective risk/classification itself. |
+| CPD-005 | P0 | Operation/task outcome model | Common API says queued/running/succeeded/failed/cancelled, but uncertain external effects and the distinction between an operation and a longer-running task are not fully represented. | All product API owners | Accept or revise the proposed model in operation-semantics.md, including cancel_requested and outcome_unknown, terminal semantics, partial effects, and reconciliation. |
+| CPD-006 | P0 | Event replay and resynchronization | SSE retention is seven days and expired cursors return 410, but there is no snapshot-consistent resync API or resume boundary. Product event streams also need a clear distinction between durable events and transient output deltas. | IDIOS, Shelf, Viraz | Define event sequence/cursor generation, at-least-once duplicate handling, durable versus ephemeral event classes, snapshot watermark, resync endpoint, and race-free recovery from an expired cursor. |
+| CPD-007 | P0 | Shelf document transfer | The contract says content is streamed but does not define HTTP Range behavior, PDF.js partial reads, resumable import/upload, content integrity on interrupted transfers, or import idempotency. | Shelf, IDIOS | Define range responses (206/416), ETag/content length/content range behavior, import streaming protocol, chunk/whole-object checksums, cancellation, resume/retry, and cleanup of incomplete imports. |
+| CPD-008 | P1 | Deep-link resolution | shelf:// deep-link forms are named, but OS URI registration, IDIOS integrated URL fallback, unknown/deleted IDs, profile targeting, and browser behavior are not defined. | Shelf, IDIOS | Define one canonical object reference and deterministic resolution rules for standalone, integrated browser, installed desktop, and unsupported external browsers. |
+| CPD-009 | P1 | Integrated UI asset contract | The IDIOS same-origin asset prefixes and version pinning are described, but product UI manifest shape, content hash/integrity, cache invalidation, route ownership, CSP, and asset rollback semantics are incomplete. | IDIOS, Shelf, Viraz | Define signed/hashed UI asset manifest and compatibility fields, immutable asset URL strategy, cache policy, CSP/origin rules, deep-link route handoff, and rollback behavior. |
+| CPD-010 | P1 | Cross-product backup consistency | Product-owned immutable snapshots and a short barrier are specified, but snapshots are taken by independent owners. The contract does not state whether the backup represents one global instant or a bounded set of per-product instants, nor how references changing during the barrier are reported. | IDIOS, Shelf, Viraz | Define the consistency guarantee honestly (likely coordinated per-product point-in-time snapshots, not a distributed atomic transaction), record per-product snapshot times/IDs, and specify reference/tombstone reconciliation and partial status. |
+| CPD-011 | P1 | Product profile lifecycle | Initial single default profile per OS user is specified, but profile creation, selection, deletion, rename, migration, multiple profiles, and how IDIOS maps them to standalone launches remain incomplete. | IDIOS, Shelf, Viraz | Define the supported profile cardinality for the first release and stable mapping/creation/deletion rules. Do not silently use one product's profile ID as another product's ID. |
+| CPD-012 | P1 | Common HTTP/error and retry map | The baseline lists Problem Details, idempotency, and ETags, but endpoint-specific status codes, header requirements, key reuse behavior, and whether retries are safe are not fully enumerated. | All product API owners | Review and accept/revise operation-semantics.md; publish per-operation retryability and side-effect guarantees. |
+| CPD-013 | P1 | Stream backpressure and quotas | Streaming is required, but per-profile stream limits, queue bounds, slow-consumer policy, maximum duration, and disconnection behavior are unspecified. | IDIOS, Shelf, Viraz | Set product-specific bounded limits and define whether slow readers pause, disconnect, or receive a retryable error. |
+| CPD-014 | P1 | Product discovery integrity | Descriptor fields and compatibility checks exist, but how IDIOS knows the discovered executable/artifact is the installed approved product build is not fully described; same-user impersonation intersects this gap. | IDIOS supervisor, Shelf, Viraz | Define the trust source for product build identity, update-lock verification, descriptor binding to the launched process, and behavior on mismatch. |
+| CPD-015 | P2 | Event-to-UI projection freshness | The contracts say IDIOS refreshes display snapshots but do not define allowed staleness, coalescing, offline UX, or reconciliation cadence. | IDIOS, Shelf | Define user-visible freshness states and when a display snapshot must be revalidated before action. |
+
+## Existing decisions that must not be reopened accidentally
+
+The gaps above do not reopen these accepted architecture choices:
+- IDIOS remains a Go modular monolith and the integrated host/composition root.
+- Shelf and Viraz remain independent products with separate persistence and lifecycles.
+- Nodecode remains the upstream agent runtime consumed by Viraz, not by IDIOS.
+- Product-to-product IPC uses HTTP/1.1 semantics over private OS IPC; no TCP fallback.
+- Browser traffic reaches product integrations through the IDIOS same-origin host/proxy; browser code never receives private IPC handles.
+- Shelf owns canonical Reader data and IDIOS uses stable public references.
+- Viraz owns assistant data/policy; IDIOS independently authorizes access to IDIOS-owned workspace resources.
+- Nodecode model-driven host automation remains blocked until per-OS isolation proof.
+- Product-owned export/import is coordinated by IDIOS without cross-product database access.
+
+## Review workflow
+
+For each item:
+1. Inspect the affected product's current specification and verified repository state.
+2. Write the concrete alternatives and their trade-offs.
+3. Identify which product owns the source of truth and enforcement.
+4. Obtain owner approval for any new binding choice.
+5. Update the canonical contract and relevant schemas.
+6. Update the product-specific specification and contract catalog.
+7. Record conformance evidence as future implementation work; do not claim it exists while only specified.
+
+The current working mode is specification and architecture only.
