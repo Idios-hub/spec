@@ -13,6 +13,8 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, error behavior, and conformance.
 - [Data Classification and Retention](data-classification.md) — PUBLIC/PRIVATE/SENSITIVE/SECRET policy, AI disclosure, encryption, permissions, retention, and cross-product deletion.
 - [Integrated Backup Format v1](backup-format.md) — ZIP64 .idiosbackup, manifest, two-phase snapshot barrier, age encryption, and staged restore.
+- [Operation and Event Semantics](operation-semantics.md) — proposed common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
+- [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
 - [File reference schema](../../schemas/file-reference.schema.json) — product-owned file/document object and source-kind metadata.
 - [Machine-readable schemas](../../schemas/README.md) — Draft 2020-12 schemas for product discovery, compatibility manifests, cross-product references, host capability requests, and backups.
