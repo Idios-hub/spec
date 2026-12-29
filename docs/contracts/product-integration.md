@@ -58,7 +58,7 @@ Use **HTTP/1.1 semantics over a private OS IPC byte stream**. This reuses a broa
 
 ### 3.2 Peer authentication
 
-The selected baseline authenticates the local OS principal and profile boundary; it does **not** by itself prove that the connecting process is a particular signed product binary. The exact same-user threat model remains open under CPD-001; the proposed first-release model and alternatives are recorded in the [Contract Detail Register](contract-detail-register.md).
+The accepted baseline authenticates the local OS principal and profile boundary; it does **not** prove that the connecting process is a particular signed product binary. Under [ADR-0025](../decisions/ADR-0025-local-ipc-os-user-trust-boundary.md), processes running with the same interactive OS user's full privileges are within the owner's trust domain and are outside the IPC layer's malicious-process guarantee. Other OS users and remote peers are rejected. Nodecode/Cells remain subject to a separate, stricter OS sandbox and may not access product IPC endpoints or profile resources.
 
 - Linux/macOS Unix socket parent directories are private to the profile owner (mode 0700); socket permissions are restricted to that owner (normally 0600). The server verifies peer credentials on the accepted socket and compares them with the profile owner.
 - Windows named-pipe DACL grants access only to the intended profile owner SID and required system principals. The server validates the client token/SID.
