@@ -74,7 +74,7 @@ Nodecode remains an external runtime managed by Viraz. Nodecode output is untrus
 
 ### C-009 Backup/Export
 
-A database-only snapshot is not a complete user-data backup when documents, attachments, external references, indexes, or keys live elsewhere. A complete contract must identify what is included, excluded, user-selectable, externally referenced, encrypted, and required for restore.
+A database-only snapshot is not a complete user-data backup when documents, attachments, external references, indexes, or keys live elsewhere. An integrated backup is a coordinated collection of product-owned exports, not direct reads of private databases. The manifest must identify included products, export-format versions, checksums, cross-product references, external files, and partial failures. Secrets remain separate and opt-in. Each product must also support standalone export/import.
 
 ## Contract acceptance checklist
 
