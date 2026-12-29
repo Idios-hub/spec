@@ -1,17 +1,17 @@
 # Initial Cross-Component Contract Catalog
 
-**Status:** ACCEPTED contract inventory; v1 operation baseline and machine-readable schemas published  
+**Status:** ACCEPTED high-level inventory; selected v1 operation details remain proposed/open  
 **Scope:** IDIOS internal module and cross-repository interfaces  
 **Last updated:** 2026-12-29
 
-This catalog identifies the accepted internal and cross-product contracts required by the modular-monolith and repository-boundary baseline. The documents define target behavior and data shapes; implementation/conformance status is tracked separately and is not an unresolved architecture decision.
+This catalog identifies the accepted internal and cross-product contract boundaries required by the modular-monolith and repository baseline. Some contract documents contain normative architecture rules, while selected wire-level details remain proposed or open as identified in each row and in contract-detail-register.md. Implementation/conformance status is tracked separately from specification completeness.
 
 ## Contract principles
 
 1. A contract has an explicit provider/owner and one or more consumers.
 2. Consumers use only documented public operations and data types.
 3. Private source paths, database tables, SQL schemas, UI components, and build outputs are not contracts.
-4. Every operation defines validation, errors, lifecycle, authorization, and observable success/failure.
+4. Before an operation is frozen for implementation, its contract must define validation, errors, lifecycle, authorization, and observable success/failure.
 5. Side-effecting operations define idempotency, cancellation, and uncertain-outcome handling where relevant.
 6. Cross-product contracts use the semantic-versioning and compatibility policy in [ADR-0013](../decisions/ADR-0013-cross-product-contract-versioning.md).
 7. Contract changes include provider and consumer conformance tests and migration notes.
