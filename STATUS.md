@@ -27,7 +27,7 @@
 | Cross-repository contracts and communication | ESTABLISHED CONTRACT BASELINE | Product Integration Contract v1, backup/export v1, product descriptor, runtime manifest, cross-product reference and capability-request schemas published; runtime implementations/conformance pending |
 | Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
 | Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
-| Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0023 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
+| Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0024 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
 
 ## Explicitly open project-management details
 
