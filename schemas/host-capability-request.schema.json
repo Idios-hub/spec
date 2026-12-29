@@ -36,9 +36,10 @@
     },
     "scope_handle": {
       "type": "string",
-      "minLength": 32,
-      "maxLength": 512,
-      "description": "Opaque, short-lived, session-bound grant handle issued by the IDIOS host and delivered only over authenticated private product IPC. Never expose it to browser JavaScript, URLs, logs, or model context."
+      "minLength": 43,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Opaque random grant handle with at least 256 bits of entropy. IPC-only secret; never expose to browser JS, URLs, logs, or model context."
     },
     "operation": {
       "type": "string",
