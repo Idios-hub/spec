@@ -9,5 +9,6 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
 | [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request for an exact IDIOS operation/resource | C-006 / C-007 |
 | [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
+| [file-reference.schema.json](file-reference.schema.json) | Managed, external, and remote file/document references with owner and classification | C-004 / file-reference.md |
 
 All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas in CI and publish representative valid/invalid fixtures. JSON Schema validation does not replace authorization, file safety, signature, checksum, or semantic validation.
