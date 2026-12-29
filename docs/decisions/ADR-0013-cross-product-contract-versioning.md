@@ -16,7 +16,7 @@ IDIOS, Viraz, and Shelf are independently maintained products that are also comp
    - **Major:** incompatible change, removal, or changed semantics.
    - **Minor:** backward-compatible capability or optional-field addition.
    - **Patch:** backward-compatible correction or clarification.
-3. Consumers declare the supported contract major and tested minor range. Providers document deprecation and migration windows before removing a supported contract.
+3. Consumers declare the supported contract major and tested minor range. Providers support the current and immediately previous major for 12 months after a new major is released. Deprecation requires one full minor release with warnings and at least 90 days notice before removal; removal waits until the previous-major support window ends, except urgent documented security fixes.
 4. Unknown major versions, malformed messages, and unsupported required capabilities fail closed with typed errors. They must not be silently ignored when doing so could change user data or security behavior.
 5. Contract changes require provider-side and consumer-side conformance tests plus migration notes.
 
@@ -40,7 +40,7 @@ IDIOS, Viraz, and Shelf are independently maintained products that are also comp
 - The integration catalog must identify contract versions, providers, consumers, and compatibility tests.
 - IDIOS release engineering must generate and validate a product compatibility manifest.
 - Shelf and Viraz can ship independently while IDIOS validates a known compatible set.
-- Runtime topology (in-process, bundled local runtime, or IPC) remains open; this decision applies regardless of transport.
+- The selected local IPC and runtime topology is defined in [ADR-0015](ADR-0015-separate-product-runtimes.md) and [ADR-0020](ADR-0020-product-integration-contract.md).
 - A release that cannot verify its required product/contract combination must disable only the affected integration and preserve unrelated IDIOS workflows.
 
 ## Alternatives considered
@@ -50,6 +50,10 @@ IDIOS, Viraz, and Shelf are independently maintained products that are also comp
 - **Version every internal package independently:** rejected as unnecessary overhead for IDIOS's in-process modular monolith; only public compatibility boundaries need independent versions.
 
 ## Related documents
+
+- [ADR-0020: Product integration contract](ADR-0020-product-integration-contract.md)
+- [ADR-0023: Product release and rollback](ADR-0023-product-release-and-rollback.md)
+- [Product Integration Contract](../contracts/product-integration.md)
 
 - [ADR-0012: Three first-party products](ADR-0012-three-product-composition.md)
 - [Contract catalog](../contracts/catalog.md)
