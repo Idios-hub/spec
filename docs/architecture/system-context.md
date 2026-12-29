@@ -96,7 +96,7 @@ The target is one integrated product and one coherent local workspace. Native An
 
 The Web interface must support same-owner LAN access as an explicit access mode. LAN availability does not imply collaboration or multiple user accounts.
 
-The safe default remains loopback-only. LAN access must require explicit user enablement and an authenticated, revocable device-access mechanism. Anonymous exposure of the local application host is not acceptable. Device pairing, transport protection, token lifecycle, and privilege scope are **OPEN** in [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+The safe default remains loopback-only. LAN access must require explicit user enablement and an authenticated, revocable device-access mechanism. Anonymous exposure of the local application host is not acceptable. The security properties are accepted in [ADR-0014](../decisions/ADR-0014-explicit-lan-device-access.md); pairing UX, certificate bootstrap, interface selection, and credential lifetime remain **OPEN** in [Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
 ## 5. Internal dependency direction
 
