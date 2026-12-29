@@ -3,7 +3,8 @@
 **Status:** OPEN — specification work  
 **Scope:** Fine-grained contract details for IDIOS, Shelf, and Viraz  
 **Owner:** IDIOS system specification; each product owns its own implementation contract  
-**Last reviewed:** 2026-12-29
+**Last reviewed:** 2026-12-29  
+**Tracking issue:** [spec #5 — Close P0 cross-product contract details before v1 wire freeze](https://github.com/Idios-hub/spec/issues/5)
 
 ## Purpose
 
