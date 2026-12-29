@@ -32,7 +32,10 @@ Additional experience targets:
 - Viraz control UI ready: p95 ≤ 4 seconds. Assistant first-token latency is workload/provider dependent and is not included.
 - Each idle service should average less than 1% of one logical CPU over a five-minute idle window; the combined idle services should average less than 2% of one logical CPU.
 - Background indexing, extraction, and thumbnail generation share a default budget of at most one logical CPU across the installation. They must yield promptly to foreground interaction and be pausable.
-- Cancellation and shutdown should respond within 500 ms for the control operation; graceful process exit target is 3 seconds, after which the host may terminate the child without risking committed user data.
+- Cancellation control acknowledgement should be p95 ≤ 500 ms; graceful process exit target is ≤ 3 seconds after the last committed write. The host may terminate a non-responsive child only after ensuring no committed user data is at risk.
+- IDIOS local search over a 10,000-record reference workspace should return p95 ≤ 250 ms on the reference profile.
+- A typical 100-page, ≤50 MiB, locally managed PDF should render its first visible page in p95 ≤ 2 seconds after selection; the fixture and warm/cold cache state must be recorded.
+- A normal local create/update operation on an already-open IDIOS record should complete in p95 ≤ 250 ms, excluding remote providers and explicit bulk imports.
 
 ## Exclusions and workload limits
 
@@ -42,7 +45,7 @@ Additional experience targets:
 
 ## Required benchmark evidence
 
-Every product release candidate must report startup p50/p95, idle RSS, peak RSS for representative tasks, idle/active CPU, cancellation latency, and shutdown time. IDIOS integration tests must also measure all three local services running together.
+Every product release candidate must report startup p50/p95, idle RSS, peak RSS for representative tasks, idle/active CPU, cancellation latency, and shutdown time. Report IDIOS host, Shelf runtime, Viraz control-plane host, Nodecode worker, WebView renderer, and model process separately; do not hide one component inside a combined number. IDIOS integration tests must also measure all three local services running together.
 
 A first baseline dataset should include a normal multi-page PDF, a large/complex PDF, and an IDIOS workspace containing at least 10,000 searchable records. Record cold and warm cache results separately.
 
@@ -53,6 +56,9 @@ A first baseline dataset should include a normal multi-page PDF, a large/complex
 - Benchmarks become release evidence; performance is not inferred from the language or framework.
 
 ## Related documents
+
+- [System Quality Attributes](../architecture/quality-attributes.md)
+- [Product Integration Contract](../contracts/product-integration.md)
 
 - [System quality attributes](../architecture/quality-attributes.md)
 - [ADR-0015: Supervised local runtimes](ADR-0015-separate-product-runtimes.md)
