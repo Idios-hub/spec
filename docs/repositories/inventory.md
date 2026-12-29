@@ -1,6 +1,6 @@
 # Repository Inventory and Responsibility Boundaries
 
-**Status:** ACCEPTED inventory and product-boundary rules; detailed integration contracts remain OPEN  
+**Status:** ACCEPTED repository inventory and product-boundary baseline; implementation conformance pending  
 **Verified:** 2026-12-29  
 **Scope:** Repositories currently visible under the `Idios-hub` organization
 
@@ -72,7 +72,7 @@ Viraz uses the upstream Nodecode project behind its own runtime adapter and a re
 
 Any consumed build must identify upstream origin, exact revision, patch set, license/notice obligations, artifact integrity, and compatibility tests. Viraz must retain a replaceable runtime adapter and must not depend on IDIOS or Mimi internals.
 
-**OPEN:** intended maintenance policy for the fork and conditions under which a fork revision is consumed. See [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+**Accepted:** official upstream immutable releases are the production source. The organizational fork is mirror/patch staging only; temporary fork patches require explicit review, provenance, digest pinning, and upstream submission or documented exception. See [ADR-0022](../decisions/ADR-0022-nodecode-upstream-and-fork-policy.md).
 
 ### `Idios-hub/engine`
 
@@ -86,7 +86,7 @@ Retired. Its README prohibits new code and dependencies. The current IDIOS Go En
 4. Cross-repository integration uses documented, versioned public APIs, packages, events, or file formats.
 5. Cross-repository consumers MUST NOT directly access another repository's private database, schema, UI internals, or build output paths.
 6. Viraz is an independent product integrated into IDIOS through a public contract; neither product imports the other's private internals. Viraz and Shelf remain independent of each other.
-7. Shelf is integrated into IDIOS but owns its Reader domain and canonical Reader records; composition mechanics remain OPEN.
+7. Shelf is integrated into IDIOS but owns its Reader domain and canonical Reader records. Standalone and integrated entry points attach to one Shelf-owned runtime/profile over private OS IPC; see ADR-0015/0016.
 8. Nodecode is consumed as an external runtime through an adapter and a pinned/verified version; it is not linked as an uncontrolled source-level dependency.
 9. `engine` is retired and must be archived; no product may depend on it. The IDIOS Go Engine remains inside `idios`.
 10. A repository split does not imply a process or service split. A module extraction must be justified by ownership, contract stability, independent verification, and release benefit.
@@ -107,3 +107,8 @@ Do not create a repository for every feature, UI layer, data layer, or internal 
 ## Remaining repository implementation work
 
 The remaining work is tracked in [spec Issue #2 — Define IDIOS system architecture and repository responsibilities](https://github.com/Idios-hub/spec/issues/2): Nodecode fork/patch policy, contract schemas and conformance, per-platform IPC/process management, LAN certificate bootstrap tests, coordinated backup/restore, measured resource budgets, and the administrative archive toggle for Engine.
+
+
+## Accepted integration runtime boundary
+
+The accepted runtime and operation baseline is in [Product Integration Contract](../contracts/product-integration.md). Shelf and Viraz are independently supervised local runtimes, started lazily and reached over OS-authenticated private IPC. IDIOS uses same-origin proxy routes for browser integration. Product-owned data, migrations, UI source, and exports remain in each product repository. No cross-product SQL/database access or private source imports are permitted.
