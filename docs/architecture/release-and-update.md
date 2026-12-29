@@ -1,0 +1,76 @@
+# Product Release, Compatibility, Update, and Rollback Policy
+
+**Status:** ACCEPTED  
+**Date:** 2026-12-29
+
+## 1. Product release unit
+
+IDIOS, Shelf, and Viraz remain independently versioned and releasable products. The IDIOS integrated distribution is a tested composition of exact product artifacts, not a source-code merge.
+
+The default IDIOS integrated installation contains:
+- the IDIOS host and Web assets;
+- a compatible Shelf local-runtime package and its Reader UI assets;
+- a compatible Viraz Rust host package;
+- the Viraz-selected Nodecode runtime artifact(s), pinned and verified by Viraz;
+- a machine-readable product lock manifest.
+
+Optional products can be disabled. Their binaries may be omitted only in a custom/minimal installation; the default integrated installer includes them so the integrated experience works offline after installation.
+
+The desktop launcher starts only the IDIOS host. Shelf and Viraz start lazily. The system browser opens the IDIOS Web UI. A separate native WebView shell is deferred and is not required for the initial desktop architecture.
+
+## 2. Product lock manifest
+
+The manifest records:
+- IDIOS product version, build ID, and supported platform;
+- exact Shelf and Viraz product versions and build IDs;
+- exact integration contract IDs/versions and tested compatibility ranges;
+- runtime artifact path, size, SHA-256, signer/provenance where available;
+- Nodecode upstream tag, commit, asset identity/digest and Cell compatibility version (owned by Viraz);
+- minimum OS versions and runtime prerequisites;
+- schema/data migration ranges and required backup version.
+
+The manifest is generated during release, signed with the product release, and validated before runtime launch and after update. An unknown or mismatched required artifact disables only the affected integration.
+
+## 3. Compatibility rules
+
+- Public contracts use SemVer.
+- Providers support the current and previous major version for 12 months after a major release.
+- Consumers publish supported major versions and tested minor ranges.
+- IDIOS release pins exact provider builds even when the contracts are compatible.
+- Additive optional fields and new capabilities are MINOR; removing/renaming/changing semantics of an existing operation or required field is MAJOR.
+- A consumer MUST ignore unknown optional fields and MUST reject unknown security-sensitive enum values.
+- Contract deprecation requires one full minor release with warnings and at least 90 days notice. Removal waits until the previous-major support window ends, except documented urgent security fixes.
+- No product silently updates another product outside its declared compatibility range.
+
+## 4. Installation and update
+
+1. Download into a staging directory; never overwrite the running binary in place.
+2. Verify release signature/provenance where provided, SHA-256, manifest, product ID and target platform.
+3. Verify the product/contract compatibility set before activation.
+4. Acquire the product profile lock and stop only the product being updated after it has flushed writes and completed its own snapshot check.
+5. Run the owner product's migrations. IDIOS never executes Shelf or Viraz private migrations.
+6. Start the staged runtime, perform health/readiness and data-integrity checks, and promote the new version only after success.
+7. Keep the previous binary and manifest until the updated runtime has completed a successful launch and integrity check.
+8. If launch/health validation fails, restore the previous binary and manifest. Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
+9. Report update progress, failure, and rollback accurately. Never claim success on download completion alone.
+
+## 5. Data and rollback
+
+Migrations are additive/forward-only within a supported upgrade path. A migration that cannot be safely reversed MUST take a product-owned snapshot first. Each product owns its schema version and migration runner. Backups and exports remain readable according to the product's declared compatibility window.
+
+## 6. Desktop and runtime lifecycle
+
+IDIOS is installed as the primary desktop application plus a launcher. The launcher ensures the local host is running and opens the system browser. CLI is a client of the same IDIOS application services. The default IDIOS listener is loopback-only.
+
+Shelf and Viraz packages are installed side-by-side under a versioned application runtime directory, not mixed into IDIOS Go packages. User data is stored in each product's separate user-data directory, outside the installation directory. Updates never overwrite user data.
+
+## 7. Release evidence
+
+Before an IDIOS integrated release:
+- all bundled product signatures/digests and the product manifest validate;
+- each product's contract conformance suite passes;
+- standalone launch and IDIOS-attached launch use the same local product profile;
+- offline launch works without fetching packages;
+- a failed optional runtime does not prevent IDIOS startup;
+- update rollback is exercised with old user data;
+- benchmark reports match the supported platform matrix.
