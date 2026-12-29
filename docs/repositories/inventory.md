@@ -76,9 +76,7 @@ Any consumed build must identify upstream origin, exact revision, patch set, lic
 
 ### `Idios-hub/engine`
 
-The repository is empty as of the verification date. No role, API, owner, or release boundary can be inferred from its name.
-
-It remains unassigned. Do not move IDIOS's existing Go domain/application/storage code into it, add dependencies on it, or create a separate shared Engine release until a specific second host/reuse need and public contract have been accepted.
+Retired. Its README prohibits new code and dependencies. The current IDIOS Go Engine remains inside `Idios-hub/idios`; there is no shared Engine product or runtime. ADR-0019 requires the GitHub archived state to be enabled. The current repository-content connector cannot change that administrative setting, so the README marks the repository retired until an organization administrator archives it.
 
 ## Dependency rules
 
@@ -106,6 +104,6 @@ A module SHOULD remain inside `idios` until all of these are true:
 
 Do not create a repository for every feature, UI layer, data layer, or internal package.
 
-## Open repository decisions
+## Remaining repository implementation work
 
-The owner-review list is maintained in [spec Issue #2 — Define IDIOS system architecture and repository responsibilities](https://github.com/Idios-hub/spec/issues/2). It includes Shelf integration/data authority, the empty Engine repository, Nodecode fork policy, LAN access security, persistence ownership, packaging, versioned contracts, and future extraction criteria.
+The remaining work is tracked in [spec Issue #2 — Define IDIOS system architecture and repository responsibilities](https://github.com/Idios-hub/spec/issues/2): Nodecode fork/patch policy, contract schemas and conformance, per-platform IPC/process management, LAN certificate bootstrap tests, coordinated backup/restore, measured resource budgets, and the administrative archive toggle for Engine.
