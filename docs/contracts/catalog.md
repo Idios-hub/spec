@@ -1,6 +1,6 @@
 # Initial Cross-Component Contract Catalog
 
-**Status:** Contract inventory; ownership and runtime topology accepted, exact operation schemas remain to be specified  
+**Status:** ACCEPTED contract inventory; v1 operation baseline and machine-readable schemas published  
 **Scope:** IDIOS internal module and cross-repository interfaces  
 **Last updated:** 2026-12-29
 
@@ -25,13 +25,13 @@ This catalog identifies the contracts required by the accepted modular-monolith 
 | C-002 | In-process Domain Module API | Owning IDIOS domain in `idios` | Other IDIOS domains and orchestrators | Cross-domain coordination without private table access | Required boundary; detailed APIs open |
 | C-003 | Persistence Port Contract | Owning domain/application service | SQLite and future storage adapters | Domain-owned reads/writes, transactions, migrations, and repository behavior | Existing architectural pattern; formal constraints open |
 | C-004 | File and Document Reference | Workspace/file owner; Shelf for Shelf-owned documents | Reading, notes, attachments, agents, export, and other domains | Stable identity independent of path/URI; managed versus external source; access and revocation | Proposed; schema open |
-| C-005 | Shelf Integration | Shelf Reader domain | IDIOS product host and Knowledge/Reading domain | Compose standalone Shelf into IDIOS; open documents, resolve Reader records, deep links, search, events | Required boundary; Shelf authority and supervised local IPC runtime accepted; exact schemas open |
-| C-006 | Viraz ↔ IDIOS Integration Contract | Viraz product host and IDIOS application host | Each other | Launch/connect, identity hand-off, bounded context, typed capability requests, task/event correlation, cancellation, health, and compatibility | Required boundary; supervised local IPC runtime accepted; exact schemas open |
-| C-007 | IDIOS Workspace Capability Contract | IDIOS host policy and domain application services | Viraz and trusted IDIOS adapters | Narrow, scoped access to IDIOS-owned resources; authorization, approvals, revocation, and audit correlation | Required boundary; schemas and security acceptance open |
+| C-005 | Shelf Integration | Shelf Reader domain | IDIOS product host and Knowledge/Reading domain | Library discovery, document import/open/content stream, progress, annotation/bookmark/quote CRUD, search, events and deep links | v1 endpoint baseline in product-integration.md; implementation/conformance pending |
+| C-006 | Viraz ↔ IDIOS Integration Contract | Viraz product host and IDIOS application host | Each other | Assistant profile/session/turn/task API, bounded context, cancellation, task events, health, and compatibility | v1 endpoint baseline in product-integration.md; implementation/conformance pending |
+| C-007 | IDIOS Workspace Capability Contract | IDIOS host policy and domain application services | Viraz and trusted IDIOS adapters | Exact-resource, session-bound, time-limited operations with separate read/write grants, approval and audit correlation | v1 request schema published; operation registry and enforcement tests pending |
 | C-008 | Provider Adapter | IDIOS integration/AI platform | Local/remote AI and external providers | Provider discovery, execution, data-flow declaration, secret references, errors, limits | Existing internal patterns; normalized cross-provider contract open |
-| C-009 | Workspace Backup/Export | IDIOS workspace host; contributing products | User, restore/import tools, optional transfer targets | Coordinated versioned .idiosbackup ZIP64 archive using product-owned snapshots/import APIs, checksums, external references, and partial-failure reporting | Format and v1 restore model accepted in ADR-0017; implementation open |
-| C-010 | Shared Identity and Device Access | IDIOS workspace host | Desktop, CLI, LAN browser, optional local clients | Same-owner identity, QR pairing, device credentials, scopes, revocation, TLS trust | Security model and pairing defaults accepted in ADR-0014; implementation/testing open |
-| C-011 | Product Runtime Lifecycle and IPC | IDIOS runtime supervisor; each product owns its runtime API | IDIOS host, Shelf, Viraz | Lazy launch/discovery, per-profile process lease, health, shutdown, restart, private OS IPC, event streaming | Architecture accepted in ADR-0015; platform adapters and schemas open |
+| C-009 | Workspace Backup/Export | IDIOS workspace host; contributing products | User, restore/import tools, optional transfer targets | Coordinated versioned ZIP64 .idiosbackup archive using product-owned snapshots/import APIs, checksums, external references, and partial-failure reporting | v1 format and JSON schema published; implementation/drills pending |
+| C-010 | Shared Identity and Device Access | IDIOS workspace host | Desktop, CLI, LAN browser, optional local clients | Same-owner identity, QR pairing, device credentials, scopes, revocation, TLS trust | Pairing/rate-limit/session defaults accepted in ADR-0014; platform implementation/testing pending |
+| C-011 | Product Runtime Lifecycle and IPC | IDIOS runtime supervisor; each product owns its runtime API | IDIOS host, Shelf, Viraz | Lazy launch/discovery, per-profile process lease, health, shutdown, restart, private OS IPC, event streaming | Protocol and lifecycle baseline published in product-integration.md; platform implementation pending |
 
 ## Ownership and boundary notes
 
@@ -71,11 +71,11 @@ Viraz owns assistant identity/UX, sessions, task lifecycle, orchestration, durab
 
 Viraz requests IDIOS data/actions through typed, scoped operations. IDIOS validates each request and executes it through the owning domain Application API; no direct database access is allowed. Viraz policy decides whether the assistant may propose/request an action, while IDIOS decides whether that request is authorized against its workspace and resource scope.
 
-Nodecode remains an external runtime managed by Viraz. Nodecode output is untrusted and must never receive ambient host authority or direct access to IDIOS storage. Viraz and IDIOS communicate through a separately supervised local runtime over per-user OS IPC. Nodecode is a further restricted worker; Viraz's platform-specific isolation and broker gates remain mandatory.
+Nodecode remains an external runtime managed by Viraz. Nodecode output is untrusted and must never receive ambient host authority or direct access to IDIOS storage. Viraz and IDIOS communicate through a separately supervised local runtime over per-user OS IPC. The v1 host-operation request shape is in schemas/host-capability-request.schema.json. Nodecode is a further restricted worker; Viraz's platform-specific isolation and broker gates remain mandatory.
 
 ### C-009 Backup/Export
 
-A database-only snapshot is not a complete user-data backup when documents, attachments, external references, indexes, or keys live elsewhere. An integrated backup is a coordinated collection of product-owned exports, not direct reads of private databases. The accepted v1 format is a ZIP64 .idiosbackup archive with manifest.json, product-owned export artifacts, export-format versions, checksums, snapshot metadata, cross-product references, external-file status, and partial-failure reporting. Secrets/device credentials are excluded from v1. Each product must also support standalone export/import.
+A database-only snapshot is not a complete user-data backup when documents, attachments, external references, indexes, or keys live elsewhere. An integrated backup is a coordinated collection of product-owned exports, not direct reads of private databases. v1 is defined in backup-format.md and schemas/workspace-backup-manifest.schema.json. The accepted v1 format is a ZIP64 .idiosbackup archive with manifest.json, product-owned export artifacts, export-format versions, checksums, snapshot metadata, cross-product references, external-file status, and partial-failure reporting. Secrets/device credentials are excluded from v1. Each product must also support standalone export/import.
 
 ## Versioning and compatibility
 
@@ -94,6 +94,6 @@ Before marking a contract ACCEPTED, its document must specify:
 - conformance tests and compatibility evidence;
 - migration and backup implications.
 
-## Open review
+## Implementation status
 
-See [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for the architecture-level decisions needed before these contracts are finalized.
+The v1 architecture and contract baseline is accepted. Remaining work is implementation and conformance, tracked in [IDIOS #170](https://github.com/Idios-hub/idios/issues/170), [Shelf #76](https://github.com/Idios-hub/shelf/issues/76), [Viraz #37](https://github.com/Idios-hub/viraz/issues/37), and [Viraz Nodecode #21/#22](https://github.com/Idios-hub/viraz/issues/21).
