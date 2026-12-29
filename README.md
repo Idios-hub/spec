@@ -1,5 +1,9 @@
 # IDIOS Specification
 
+<p align="center">
+  <img src="assets/brand/spec-banner.svg" alt="IDIOS Specification — product, architecture, repositories, and contracts" width="100%">
+</p>
+
 The normative product, architecture, repository, interface, and engineering specification for **IDIOS** and the components maintained by the **Idios-hub** organization.
 
 This repository defines what the system is, what it must do, how it is divided, how its parts interact, and which rules every implementation must follow. It is a design and contract repository, not an implementation repository.
@@ -7,6 +11,10 @@ This repository defines what the system is, what it must do, how it is divided, 
 ## Purpose
 
 The specification is the shared source of truth used to make explicit, reviewable decisions before implementation or repository migration.
+
+<p align="center">
+  <img src="assets/brand/product-boundaries.svg" alt="Shelf and Viraz remain standalone products and integrate with IDIOS through explicit contracts" width="100%">
+</p>
 
 It will define:
 
