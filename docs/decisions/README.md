@@ -28,5 +28,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0022: Nodecode upstream and fork policy](ADR-0022-nodecode-upstream-and-fork-policy.md)
 - [ADR-0023: Product release, compatibility, and rollback](ADR-0023-product-release-and-rollback.md)
 - [ADR-0024: Per-platform Nodecode isolation architecture](ADR-0024-nodecode-platform-isolation.md)
+- [ADR-0025: Local IPC uses the interactive OS-user trust boundary](ADR-0025-local-ipc-os-user-trust-boundary.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
