@@ -1,0 +1,34 @@
+# ADR-0023: Product packaging, compatibility, update, and rollback
+
+**Status:** ACCEPTED  
+**Date:** 2026-12-29
+
+## Context
+
+Three independently releasable products must also ship as a coherent offline IDIOS experience. Independent updates must not silently break the integrated product or corrupt owner-managed data.
+
+## Decision
+
+1. The default IDIOS integrated installer includes IDIOS, a compatible Shelf runtime, a compatible Viraz host, and the Nodecode artifact selected and pinned by Viraz. A minimal/custom install may omit optional products.
+2. Install product runtimes side-by-side under versioned application directories. Keep user data in separate per-product user-data directories outside the install path.
+3. The desktop launcher starts the IDIOS host and opens the system browser. The Web UI is served by IDIOS. A separate native WebView shell is deferred.
+4. Shelf and Viraz start lazily and independently. CLI is an adapter over IDIOS application services.
+5. IDIOS generates a signed product lock manifest with exact product versions, build IDs, contract IDs/versions, artifact paths, sizes and digests. Viraz owns its Nodecode pin and supplies that identity in its own runtime descriptor/metadata.
+6. Providers support the current and previous contract major for 12 months. Deprecation requires one full minor release with warnings and at least 90 days notice. Removal waits for the support window except urgent documented security fixes.
+7. Updates are staged side-by-side, signature/digest/manifest checked, and health-tested before promotion. Keep the prior binary and manifest until the new product completes a successful start and data-integrity check.
+8. Product-owned migrations run only in the owning product. Migrations are additive/forward-only within the supported upgrade path. A non-reversible migration requires a product-owned snapshot first.
+9. If a staged runtime fails readiness, restore the previous runtime binary/manifest. Do not automatically reverse a destructive database migration; restore its pre-update snapshot or apply an owner-issued forward fix.
+10. A mismatched or unavailable optional runtime disables only its integration and does not block IDIOS startup or unrelated features.
+
+## Consequences
+
+- The integrated release is an explicit tested version set, not a collection of floating latest dependencies.
+- Each product must expose health/readiness, product identity, contract compatibility and build identity.
+- Update and rollback tests become release gates.
+
+## Related documents
+
+- [ADR-0013: Cross-product contract versioning](ADR-0013-cross-product-contract-versioning.md)
+- [ADR-0015: Supervised local runtimes](ADR-0015-separate-product-runtimes.md)
+- [Release and Update Policy](../architecture/release-and-update.md)
+- [Product runtime manifest schema](../../schemas/product-runtime-manifest.schema.json)
