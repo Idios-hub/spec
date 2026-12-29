@@ -25,8 +25,8 @@
 | Logical architecture and domain boundaries | PARTIALLY ESTABLISHED | Modular-monolith baseline and three-product composition (IDIOS, Viraz, Shelf) accepted; exact runtime composition and detailed domain APIs remain open |
 | Repository responsibilities and ownership | PARTIALLY ESTABLISHED | ADR-0010/0012 and inventory.md define IDIOS, Viraz, and Shelf product ownership; Engine and Nodecode fork policies remain open |
 | Cross-repository contracts and communication | PARTIALLY MAPPED | Required contract categories and owners inventoried in contracts/catalog.md; schemas, compatibility, security and conformance remain open |
-| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | IDIOS owns workspace records; Shelf owns Reader records; Viraz owns assistant data. File/blob, hosted-mode storage, and full backup/export details remain open |
-| Quality attributes and conformance | NOT STARTED | Detailed measurable criteria and tests not yet established |
+| Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | IDIOS owns workspace records; Shelf owns Reader records; Viraz owns assistant data. data-lifecycle.md defines categories and backup direction; exact storage adapters and export formats remain open |
+| Quality attributes and conformance | PARTIALLY MAPPED | quality-attributes.md defines target quality gates; numeric budgets, reference hardware, and conformance suites remain open |
 | Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0012 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, and three-product composition |
 
 ## Explicitly open project-management details
