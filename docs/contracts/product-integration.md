@@ -106,6 +106,9 @@ IDIOS checks the descriptor before enabling a product integration. An unknown re
 - Event streams use Server-Sent Events. Each event has a stable monotonically increasing per-profile cursor, event ID, event type, schema version, timestamp, and resource ID. Consumers resume from Last-Event-ID. Retention is 7 days; an expired cursor returns 410 event_cursor_expired and the consumer performs a fresh snapshot query.
 - Side-effecting operations MUST return a durable operation ID and final state. A timeout does not imply failure; the consumer queries the operation before retrying.
 
+
+Shared semantics for idempotency, operation lifecycle, cancellation, optimistic concurrency and event replay are specified in [Operation and Event Semantics](operation-semantics.md). Items still awaiting owner-level detail are tracked in [Contract Detail Register](contract-detail-register.md).
+
 ## 6. Product-owned export/import API
 
 Every product exposes the same export/import lifecycle so the IDIOS coordinator can create standalone exports and an integrated workspace archive without opening private databases.
@@ -153,41 +156,65 @@ Shelf events include document.created, document.updated, document.deleted, annot
 
 An imported source is managed by Shelf. An external source remains external and may become unavailable. Deleting a Shelf record does not delete an external file. IDIOS stores only a cross-product reference and an optional non-authoritative display snapshot.
 
-## 8. Viraz v1 integration API
+## 8. Viraz assistant API and IDIOS host-capability API
 
-Viraz is the provider. IDIOS is the integrated host and a capability provider for IDIOS-owned workspace data.
+The two directions are separate contracts hosted by different products. **Viraz owns the assistant API. IDIOS owns the workspace-capability API.** The API that authorizes or mutates IDIOS resources is served by the IDIOS host over its private product IPC endpoint; it is not a Viraz endpoint.
+
+### 8.1 Viraz-owned assistant API
+
+Viraz is the provider. IDIOS is an integrated consumer and UI host.
 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /v1/assistant/profile | Assistant identity and available interfaces |
-| POST | /v1/sessions | Create an assistant session with explicit host context |
+| POST | /v1/sessions | Create an assistant session |
 | GET | /v1/sessions/{session_id} | Read session state |
-| POST | /v1/sessions/{session_id}/turns | Submit a user turn and stream task events |
+| POST | /v1/sessions/{session_id}/turns | Submit a user turn and receive task/stream information |
 | GET | /v1/tasks/{task_id} | Query durable task state |
 | POST | /v1/tasks/{task_id}/cancel | Request cancellation |
-| GET | /v1/events | Task, session, approval and lifecycle events |
-| GET | /v1/host/capabilities | Read capabilities exposed by the current IDIOS host session |
-| POST | /v1/host/operations | Request a typed operation on an IDIOS-owned resource |
+| GET | /v1/events | Session, task, approval and lifecycle events |
 
-A Viraz turn receives only context that the user selected or that a prior explicit grant permits. Default workspace context is empty. The IDIOS host grants a short-lived, session-bound opaque scope handle over authenticated local IPC; the handle cannot be reused by another session and does not grant filesystem or shell access.
+Creating a Viraz session does not automatically grant workspace context. Its initial workspace context is empty. IDIOS may attach an explicit context-grant reference to the session only after a user-selected grant has been created by the IDIOS host.
 
-### Host operation authorization
+### 8.2 IDIOS-owned host-capability API
 
-Each host operation request specifies an operation ID and idempotency key, Viraz session/task IDs, registered operation name, exact resource type and stable ID(s), validated typed arguments, requested data classification, risk level, user-visible action summary, and requested expiry.
+IDIOS is the provider and system of record for its own workspace resources. Viraz is a consumer of this API. These routes are served by the **IDIOS host**, on the private product-integration IPC endpoint. They are not served by the Viraz runtime and are never exposed directly to browser JavaScript.
 
-IDIOS performs its own authorization at execution time. Viraz's assistant policy/approval is a separate required check, not a substitute. Writes, exports, deletion, messages, external network activity and other consequential actions require the explicit approval rules in the IDIOS capability policy. High-impact or irreversible actions require per-action confirmation. Unknown operations, broad wildcards, expired scope handles, stale policy versions, and missing approvals fail closed.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /v1/integrations/viraz/host/capabilities | List the currently registered, versioned IDIOS operations available to this authenticated Viraz installation |
+| POST | /v1/integrations/viraz/host/scopes | Create a narrowly scoped grant after explicit owner selection/approval |
+| GET | /v1/integrations/viraz/host/scopes/{scope_id} | Read grant state, effective scope, expiry and revocation status |
+| DELETE | /v1/integrations/viraz/host/scopes/{scope_id} | Revoke a grant |
+| POST | /v1/integrations/viraz/host/operations | Request one typed IDIOS operation using a valid grant |
+| GET | /v1/integrations/viraz/host/operations/{operation_id} | Read durable operation state and result |
+| POST | /v1/integrations/viraz/host/operations/{operation_id}/cancel | Request cancellation where the operation supports it |
 
-Viraz never receives direct IDIOS database access or a raw workspace directory. IDIOS never reads Viraz's private session/memory database.
+A scope grant is created by IDIOS, never by Nodecode or a model. It is bound to the authenticated Viraz product peer, the IDIOS workspace profile, the Viraz profile, one Viraz session, an explicit set of resource references and operation IDs, permitted data classifications, a policy/grant generation, and an expiry. Wildcard resource access is not a valid grant. A grant can be revoked before its expiry; revocation blocks new operations and cancels in-flight work where cancellation is still safe.
 
+The normal hand-off is:
 
+1. Viraz creates a session and obtains its stable session ID.
+2. The owner selects the exact IDIOS context/resources and permitted operation categories in the IDIOS interface.
+3. The IDIOS host validates that selection and creates a grant bound to that Viraz session and authenticated peer. The opaque grant handle is delivered to the Viraz process over private IPC; the browser never receives it.
+4. Viraz may request typed operations using the grant handle. Each request is independently validated by IDIOS at execution time.
+5. IDIOS resolves the operation in its explicit capability registry, validates the operation-specific schema, re-reads current resource state, and re-evaluates authorization and data classification.
+6. If approval is required, the IDIOS host presents the canonical action, target, arguments, data transfer and impact to the owner. Viraz's own policy/approval is a separate required check; neither product's approval substitutes for the other.
+7. IDIOS executes the operation through the owning domain Application service and returns a durable operation ID and truthful state/result.
 
-### Integrated UI asset delivery
+The host-capability request envelope is described by the host-capability-request schema. Its requested_classification and risk fields are caller-declared hints only. IDIOS MUST independently derive effective classification and risk from its operation registry, target resource and arguments. The caller-supplied summary is also untrusted; IDIOS generates the canonical confirmation summary before asking the owner to approve a consequential action. Unknown operation IDs, unknown security-sensitive fields, invalid schemas, expired/revoked grants, stale policy generations, replayed approval references and unauthorized resources fail closed.
+
+The operation registry is IDIOS-owned. Every operation has a stable operation ID, schema version, read/write classification, allowed resource types, required grant scope, data classification ceiling, risk/approval policy, idempotency behavior, cancellation semantics and audit category. No generic SQL, arbitrary shell, unrestricted file path or untyped “execute” operation is exposed through this API.
+
+IDIOS never gives Viraz direct database access, a raw workspace directory, or ambient credentials. Viraz never becomes the source of truth for IDIOS-owned records. The request's resource reference is an identifier, not a permission.
+
+### 8.3 Integrated UI asset delivery
 
 The standalone products own their own UI source and build output. In an integrated IDIOS desktop session:
 
 - Shelf's integrated Reader assets are served under the IDIOS same-origin prefix /integrations/shelf/.
 - Viraz's integrated assistant UI/assets are served under /integrations/viraz/ when a Viraz UI surface is requested.
-- IDIOS is responsible for global navigation, workspace context selection, host-session hand-off and same-origin routing; the product provider owns feature routes, state and interaction behavior.
+- IDIOS owns global navigation, workspace context selection, host-session hand-off and same-origin routing; the product provider owns feature routes, state and interaction behavior.
 - IDIOS's proxy preserves streaming, cancellation, cache validators and content types. It strips hop-by-hop headers and never forwards IPC addresses or OS handles to the browser.
 - Product UIs receive an explicit, short-lived integration session descriptor through a server-mediated hand-off, not through URL credentials or local storage.
 - Static assets are pinned to the exact product build in the IDIOS lock manifest. A product version mismatch does not load an unpinned UI bundle.
