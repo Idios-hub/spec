@@ -23,5 +23,9 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0017: Coordinated product-owned workspace backups](ADR-0017-coordinated-workspace-backups.md)
 - [ADR-0018: Initial resource and responsiveness budgets](ADR-0018-initial-resource-budgets.md)
 - [ADR-0019: Retire the unused Engine repository](ADR-0019-retire-engine-repository.md)
+- [ADR-0020: One versioned local integration contract](ADR-0020-product-integration-contract.md)
+- [ADR-0021: Data classification, retention, and deletion](ADR-0021-data-classification-and-retention.md)
+- [ADR-0022: Nodecode upstream and fork policy](ADR-0022-nodecode-upstream-and-fork-policy.md)
+- [ADR-0023: Product release, compatibility, and rollback](ADR-0023-product-release-and-rollback.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
