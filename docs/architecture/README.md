@@ -13,5 +13,6 @@ Architecture documents must distinguish the accepted target from verified curren
 - [ADR-0012: Three first-party products](../decisions/ADR-0012-three-product-composition.md) — accepted ownership and integration model for IDIOS, Viraz, and Shelf.
 - [Product Data Ownership and Lifecycle](data-lifecycle.md) — canonical data ownership, references, storage categories, backup/export, and deletion.
 - [System Quality Attributes](quality-attributes.md) — offline, privacy, reliability, resource, usability, and compatibility gates.
+- [ADR-0013: Cross-product contract versioning](../decisions/ADR-0013-cross-product-contract-versioning.md) — semantic versions, tested compatibility ranges, and release manifests.
 
 The system-level architecture is **PARTIALLY ESTABLISHED**. Detailed domain decomposition, persistence contracts, LAN device security, product runtime composition, desktop packaging, and runtime compatibility remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
