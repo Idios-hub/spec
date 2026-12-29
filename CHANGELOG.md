@@ -42,6 +42,8 @@ All notable changes to this specification are recorded here.
 - Added [Nodecode Upstream and Fork Policy](docs/architecture/nodecode-supply-chain.md) and [Product Release and Update Policy](docs/architecture/release-and-update.md). Updated IDIOS migration documentation to keep legacy Mimi/Reader data paths explicit and preserve data before retirement.
 - Closed the system-architecture decision queue in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2). Remaining product-specific work is tracked in IDIOS #170, Shelf #76, Viraz #37, and Viraz #21/#22.
 
+- Accepted [ADR-0024](docs/decisions/ADR-0024-nodecode-platform-isolation.md): selected Windows AppContainer + Job Object, Linux Landlock + seccomp + namespaces, and macOS App Sandbox helper isolation targets for Nodecode and Cells. Host automation remains disabled on each OS until its actual packaged runtime passes hostile-process denial tests.
+
 ### Notes
 
 - The system-architecture decision baseline is complete. Product implementation, migration, platform security proof, benchmarks and release conformance remain in progress.
