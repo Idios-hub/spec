@@ -72,7 +72,7 @@ The operating system authenticates the local peer:
 - HTTP header block: 32 KiB maximum.
 - Binary document/content transfer MUST stream; never base64-encode a PDF or large binary object into JSON.
 - Streaming APIs use normal HTTP streaming with backpressure and cancellation.
-- A client disconnect cancels work that has not committed. A committed side effect returns its final state through its operation/task resource and is not silently repeated.
+- A client disconnect does not implicitly cancel a durable user-requested task or operation. Connection-scoped work may be cancelled on disconnect only when that endpoint explicitly declares this behavior. A committed or uncertain side effect is queried through its durable operation/task resource and is never silently repeated. See operation-semantics.md.
 
 ### 3.4 Required headers
 
@@ -102,9 +102,9 @@ IDIOS checks the descriptor before enabling a product integration. An unknown re
 - Mutations are owner-only. Consumers cannot write a product-owned database.
 - Mutations define idempotency, validation, optimistic concurrency, cancellation, and uncertain-outcome behavior.
 - All errors use RFC 9457 Problem Details with a stable code, human-readable title/detail, optional invalid_params, and originating request_id.
-- Long-running work returns a task resource with queued, running, succeeded, failed, or cancelled state.
-- Event streams use Server-Sent Events. Each event has a stable monotonically increasing per-profile cursor, event ID, event type, schema version, timestamp, and resource ID. Consumers resume from Last-Event-ID. Retention is 7 days; an expired cursor returns 410 event_cursor_expired and the consumer performs a fresh snapshot query.
-- Side-effecting operations MUST return a durable operation ID and final state. A timeout does not imply failure; the consumer queries the operation before retrying.
+- Long-running work returns a durable task resource. The proposed common state model (including cancel_requested and outcome_unknown) is documented in operation-semantics.md and remains subject to owner review before wire freeze.
+- Event streams use Server-Sent Events. Each durable event has a stable per-profile cursor, event ID, event type, schema version, timestamp, and resource/operation correlation. Consumers resume from Last-Event-ID. Retention is 7 days; an expired cursor returns 410 event_cursor_expired. The consumer must rebuild its owner-authorized projection from canonical query APIs; a snapshot-consistent watermark/resynchronization protocol remains open under CPD-006.
+- Side-effecting operations MUST return a durable operation ID and current state, either synchronously after commit or through a 202 task/operation response. The provider persists and exposes the final state. A timeout does not imply failure; the consumer queries the operation before retrying.
 
 
 Shared semantics for idempotency, operation lifecycle, cancellation, optimistic concurrency and event replay are specified in [Operation and Event Semantics](operation-semantics.md). Items still awaiting owner-level detail are tracked in [Contract Detail Register](contract-detail-register.md).
