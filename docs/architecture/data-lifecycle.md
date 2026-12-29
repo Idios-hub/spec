@@ -92,7 +92,7 @@ Each product must also support standalone export/import. Integrated backup is an
 - Audit records may have a separate retention requirement, but must not preserve deleted user content or secrets accidentally.
 - Deletion must explain whether it removes a record, managed file, external reference, or credential.
 
-Exact retention periods, secure-erasure guarantees, the concrete standard encryption implementation, and backup scheduling remain OPEN.
+Classification, encryption, retention, Trash, tombstone and deletion defaults are accepted in ADR-0021. Integrated backup uses ZIP64 plus age v1 per ADR-0017. User-controlled backup scheduling and retention UI are implementation choices; the application does not silently delete user-owned backup files.
 
 ## 8. Required contracts
 
