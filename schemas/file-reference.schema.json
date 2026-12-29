@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/file-reference.schema.json",
+  "title": "Product-owned file and document reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "profile_id",
+    "object_id",
+    "object_type",
+    "source_kind",
+    "classification",
+    "availability",
+    "created_at"
+  ],
+  "properties": {
+    "product_id": {
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "object_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "object_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "source_kind": {
+      "enum": [
+        "managed",
+        "external",
+        "remote"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "public",
+        "private",
+        "sensitive",
+        "secret"
+      ]
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "missing",
+        "permission-denied",
+        "offline",
+        "unknown",
+        "deleted"
+      ]
+    },
+    "display_name": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "media_type": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "content_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "locator_ref": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Opaque owner-only locator reference; never a raw path, URL credential, or OS bookmark."
+    },
+    "imported_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "export_policy": {
+      "enum": [
+        "managed-content",
+        "external-reference-only",
+        "exclude"
+      ]
+    },
+    "deep_link": {
+      "type": "string",
+      "maxLength": 2048
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "managed"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "sha256",
+          "size_bytes",
+          "media_type",
+          "content_version"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "external"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "locator_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_kind": {
+            "const": "remote"
+          }
+        },
+        "required": [
+          "source_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "locator_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "secret"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "export_policy": {
+            "const": "exclude"
+          }
+        }
+      }
+    }
+  ]
+}
