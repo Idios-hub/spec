@@ -25,9 +25,9 @@ This catalog identifies the contracts required by the accepted modular-monolith 
 | C-002 | In-process Domain Module API | Owning IDIOS domain in `idios` | Other IDIOS domains and orchestrators | Cross-domain coordination without private table access | Required boundary; detailed APIs open |
 | C-003 | Persistence Port Contract | Owning domain/application service | SQLite and future storage adapters | Domain-owned reads/writes, transactions, migrations, and repository behavior | Existing architectural pattern; formal constraints open |
 | C-004 | File and Document Reference | Workspace/file owner; Shelf for Shelf-owned documents | Reading, notes, attachments, agents, export, and other domains | Stable identity independent of path/URI; managed versus external source; access and revocation | Proposed; schema open |
-| C-005 | Shelf Integration | Shelf Reader domain | IDIOS Knowledge/Reading domain | Open document, read progress/metadata, annotations, quotes, deep links, and approved cross-domain events | Open; product/data authority decision required |
-| C-006 | Mimi Host/Runtime Contract | First-party Mimi harness (source/release ownership open); Nodecode runtime behind Mimi adapter | IDIOS host adapter | Start/resume turns, stream events, cancel, health, runtime version, context handoff, and capability proposals | Existing prototype/upstream RPC evaluated; target contract and sandbox gate open |
-| C-007 | Capability Broker | IDIOS host policy/broker | Mimi/Nodecode runtime and trusted adapters | Narrow, scoped, authorized host operations; approvals, revocation, audit | Existing partial implementation; tool schemas and security acceptance open |
+| C-005 | Shelf Integration | Shelf Reader domain | IDIOS product host and Knowledge/Reading domain | Compose the standalone Shelf Reader into IDIOS; open documents, access Reader records, deep links, and cross-domain references/events | Required boundary; Shelf data authority accepted, runtime composition open |
+| C-006 | Viraz ↔ IDIOS Integration Contract | Viraz product host and IDIOS application host | Each other | Launch/connect, identity hand-off, bounded context, typed capability requests, task/event correlation, cancellation, health, and compatibility | Required boundary; exact protocol and composition open |
+| C-007 | IDIOS Workspace Capability Contract | IDIOS host policy and domain application services | Viraz and trusted IDIOS adapters | Narrow, scoped access to IDIOS-owned resources; authorization, approvals, revocation, and audit correlation | Required boundary; schemas and security acceptance open |
 | C-008 | Provider Adapter | IDIOS integration/AI platform | Local/remote AI and external providers | Provider discovery, execution, data-flow declaration, secret references, errors, limits | Existing internal patterns; normalized cross-provider contract open |
 | C-009 | Workspace Backup/Export | IDIOS workspace host; contributing domains | User, restore/import tools, optional transfer targets | Consistent, versioned export of structured records, associated content and explicit external references | Required by product vision; current backup incomplete |
 | C-010 | Shared Identity and Device Access | IDIOS workspace host | Desktop, CLI, LAN browser, optional local clients | Same-owner identity, pairing, credentials, scopes, revocation | Open; needed before LAN exposure |
@@ -60,15 +60,17 @@ The contract must define access grants, missing/moved sources, revocation, check
 
 ### C-005 Shelf Integration
 
-Shelf's own specification defines a standalone reader with stable document identity, annotations, quotes, reading progress, local storage adapters, and deep links. IDIOS has a reading feature but currently stores some records itself. The target must avoid two authoritative copies of the same annotation/progress record.
+Shelf's own specification defines a standalone reader with stable document identity, annotations, quotes, reading progress, local storage adapters, and deep links. Shelf is the canonical owner of all Reader-domain records in both standalone and IDIOS-integrated use. IDIOS owns cross-domain records such as Notes, Projects, Plans, and relationships that may reference Shelf IDs.
 
-Do not pick direct database sharing or a separate Shelf service solely from repository layout. Choose after validating in-process module reuse versus local IPC and documenting who owns each record.
+The same library must be usable from both products without duplicate authoritative annotations or progress and without direct database sharing. Runtime composition (in-process module, bundled local runtime, or IPC) remains open and must preserve offline operation and independent Shelf releases.
 
 ### C-006 and C-007 Agent Runtime and Broker
 
-Mimi owns harness concerns: agent identity/UX, sessions, task presentation, and user-owned agent memory. The IDIOS host owns IDIOS domain integration, workspace permissions, host policy, brokered capabilities, persistence adapters, and OS integration. The exact API and source/release ownership split remains open. Nodecode owns its agent runtime behavior. The adapter translates runtime protocol; it does not grant authority.
+Viraz owns assistant identity/UX, sessions, task lifecycle, orchestration, durable assistant memory, Nodecode supervision, Viraz policy/approvals/audit, and Viraz data lifecycle. IDIOS owns workspace identity, IDIOS domain records, and authorization for operations on those records. The integration contract must make these authorities explicit and must not create two competing sources of truth.
 
-Nodecode's process must not receive the raw workspace or ambient host-user privileges. It may access only the capabilities exposed through a separately enforced sandbox and narrow broker. If the required OS boundary cannot be demonstrated, model-driven Nodecode execution remains disabled.
+Viraz requests IDIOS data/actions through typed, scoped operations. IDIOS validates each request and executes it through the owning domain Application API; no direct database access is allowed. Viraz policy decides whether the assistant may propose/request an action, while IDIOS decides whether that request is authorized against its workspace and resource scope.
+
+Nodecode remains an external runtime managed by Viraz. Nodecode output is untrusted and must never receive ambient host authority or direct access to IDIOS storage. Viraz's platform-specific isolation and broker gates remain mandatory.
 
 ### C-009 Backup/Export
 
