@@ -6,6 +6,7 @@ All notable changes to this specification are recorded here.
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
 - Added detailed CPD-002 single-writer proposal: OS-held profile lock, runtime generation/fencing, lease semantics, crash/pause recovery and supported-storage constraints; this remains open for owner review.
+- Refined CPD-002's proposed platform choices to Linux/macOS `flock`, Windows `LockFileEx`, and a durable monotonic generation in product-owned local runtime-control metadata outside backup/restore payloads. No platform lock choice or storage constraint is accepted until owner review.
 - Clarified in the Product Integration Contract that OS peer credentials authenticate a local principal, not a signed product binary, and that heartbeat expiry cannot authorize a second writer while the OS lock remains held.
 
 ### Contract audit
