@@ -88,7 +88,11 @@ Restore is always staged into a new profile:
 
 Backups are user-owned files outside the product's automatic cleanup. Each product's standalone exports follow its own retention policy. The integrated coordinator does not silently delete older backups; users configure retention explicitly.
 
-## 10. Reference schemas
+## 10. Product API requirements
+
+Each product MUST implement the common snapshot and restore endpoints in the [Product Integration Contract](product-integration.md): prepare immutable snapshot, read snapshot state, stream export artifact, abort/release snapshot, validate product archive, restore into a new profile, inspect restore task, activate, and discard an unactivated staging profile. Only the owner product reads or writes its own database/content store. IDIOS orchestrates the product APIs and assembles the top-level ZIP64 container.
+
+## 11. Reference schemas
 
 - Backup manifest schema: ../../schemas/workspace-backup-manifest.schema.json
 - Cross-product reference schema: ../../schemas/cross-product-reference.schema.json
