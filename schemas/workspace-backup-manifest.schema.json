@@ -126,7 +126,8 @@
             "minimum": 0
           }
         }
-      }
+      },
+      "uniqueItems": true
     },
     "artifacts": {
       "type": "array",
@@ -268,5 +269,83 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "products": {
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "allOf": [
+          {
+            "contains": {
+              "properties": {
+                "product_id": {
+                  "const": "idios"
+                },
+                "status": {
+                  "const": "complete"
+                }
+              },
+              "required": [
+                "product_id",
+                "status"
+              ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          {
+            "contains": {
+              "properties": {
+                "product_id": {
+                  "const": "shelf"
+                },
+                "status": {
+                  "const": "complete"
+                }
+              },
+              "required": [
+                "product_id",
+                "status"
+              ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          {
+            "contains": {
+              "properties": {
+                "product_id": {
+                  "const": "viraz"
+                },
+                "status": {
+                  "const": "complete"
+                }
+              },
+              "required": [
+                "product_id",
+                "status"
+              ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        ]
+      }
+    }
+  ]
 }
