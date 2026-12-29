@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/viraz-policy-decision.schema.json",
+  "title": "One-time Viraz policy decision assertion for an IDIOS operation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "challenge_id",
+    "decision_id",
+    "grant_id",
+    "session_id",
+    "task_id",
+    "request_id",
+    "runtime_generation",
+    "operation",
+    "resource_id",
+    "canonical_arguments_sha256",
+    "decision",
+    "decision_basis",
+    "policy_version",
+    "issued_at",
+    "expires_at"
+  ],
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "decision_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "grant_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "runtime_generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^idios[.][a-z][a-z0-9_.-]{1,127}$"
+    },
+    "resource_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "canonical_arguments_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "decision_basis": {
+      "enum": [
+        "policy_allowed",
+        "owner_approved",
+        "policy_denied",
+        "owner_denied"
+      ]
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "allow"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision_basis": {
+            "enum": [
+              "policy_allowed",
+              "owner_approved"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "deny"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision_basis": {
+            "enum": [
+              "policy_denied",
+              "owner_denied"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "This is an authenticated-peer assertion sent on the same authenticated IPC connection, not a digital signature. IDIOS validates the live one-time challenge, exact request digest, connection, grant, session, generation, and expiry. Maximum challenge lifetime is 60 seconds."
+}
