@@ -56,13 +56,13 @@ Shelf remains independently distributable and is the canonical owner of Reader-d
 
 **Accepted:** Shelf owns all Reader-domain records and is the canonical authority for documents, annotations, quotes, bookmarks, and reading progress. IDIOS integrates Shelf as its reading experience and may link Shelf records to IDIOS-owned records. Both products must access the same library without duplicating source documents or authoritative Reader records.
 
-**OPEN:** in-process module versus bundled local runtime/IPC, hosted-mode storage adapter, identity mapping, cross-product events, and deep-link details. See [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+**Accepted:** Shelf uses a separately supervised local runtime over private OS IPC; standalone Shelf and integrated IDIOS attach to the same Shelf-owned local library/profile. IDIOS uses stable opaque Shelf IDs and the public API; no duplicate PDFs or Reader records. See [ADR-0015](../decisions/ADR-0015-separate-product-runtimes.md) and [ADR-0016](../decisions/ADR-0016-shelf-library-ownership-and-sharing.md). Exact operations/events and per-platform implementation remain tracked in [Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
 ### `Idios-hub/viraz`
 
 Owns the Viraz assistant product: Rust host, interfaces, policy, approvals, audit, data lifecycle, and its explicit Nodecode/provider integration.
 
-Viraz is not an IDIOS-private subsystem. It is a standalone assistant product and is also integrated into IDIOS. IDIOS and Viraz communicate only through an explicit public integration contract. Viraz owns assistant identity, sessions, task orchestration, memory, Nodecode runtime, policy/approval/audit, and its product data. IDIOS owns its workspace data and domain APIs, and authorizes every request to access or mutate IDIOS-owned resources. The exact runtime composition remains OPEN.
+Viraz is not an IDIOS-private subsystem. It is a standalone assistant product and is also integrated into IDIOS. IDIOS and Viraz communicate only through an explicit public integration contract. Viraz owns assistant identity, sessions, task orchestration, memory, Nodecode runtime, policy/approval/audit, and its product data. IDIOS owns its workspace data and domain APIs, and authorizes every request to access or mutate IDIOS-owned resources. The selected runtime composition is a separately supervised local process over private OS IPC; see [ADR-0015](../decisions/ADR-0015-separate-product-runtimes.md). Exact contract schemas, process discovery, and per-platform implementation remain tracked in Issue #2.
 
 ### `Idios-hub/nodecode`
 
