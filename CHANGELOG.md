@@ -4,6 +4,9 @@ All notable changes to this specification are recorded here.
 
 ## 2026-12-29
 
+- Added detailed, explicitly non-binding CPD-001/002 proposals: same-user local threat model, platform peer-identity limits, OS-held single-writer lock, runtime generation/fencing, lease semantics, crash/pause recovery and supported-storage constraints.
+- Clarified in the Product Integration Contract that OS peer credentials authenticate a local principal, not a signed product binary, and that heartbeat expiry cannot authorize a second writer while the OS lock remains held.
+
 ### Contract audit
 
 - Clarified API ownership and direction: Viraz provides the Assistant API; the IDIOS host provides the IDIOS workspace-capability API. Workspace operations are no longer ambiguously listed as Viraz-owned endpoints.
