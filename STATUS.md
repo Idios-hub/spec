@@ -27,7 +27,7 @@
 | Cross-repository contracts and communication | PARTIALLY MAPPED | Contract catalog and ADR-0013 establish versioning/compatibility defaults; operation schemas, auth, conformance suites, and release manifest implementation remain open |
 | Data ownership and persistence boundaries | PARTIALLY ESTABLISHED | IDIOS owns workspace records; Shelf owns Reader records; Viraz owns assistant data. data-lifecycle.md defines categories and backup direction; exact storage adapters and export formats remain open |
 | Quality attributes and conformance | PARTIALLY MAPPED | quality-attributes.md defines target quality gates; numeric budgets, reference hardware, and conformance suites remain open |
-| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0013 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, three-product composition, and contract versioning |
+| Architecture decision records | PARTIALLY ESTABLISHED | ADR-0001 through ADR-0014 record Project/Issue requirements, modular-monolith/repository boundaries, local persistence, three-product composition, contract versioning, and LAN device access |
 
 ## Explicitly open project-management details
 
