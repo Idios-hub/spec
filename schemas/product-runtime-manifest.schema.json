@@ -105,7 +105,8 @@
             "properties": {
               "path": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "pattern": "^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
               },
               "size_bytes": {
                 "type": "integer",
@@ -145,7 +146,9 @@
         "upstream_repository",
         "tag",
         "commit",
-        "license"
+        "license",
+        "asset_name",
+        "asset_sha256"
       ],
       "properties": {
         "upstream_repository": {
