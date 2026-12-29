@@ -4,6 +4,17 @@ All notable changes to this specification are recorded here.
 
 ## 2026-12-29
 
+### Contract audit
+
+- Clarified API ownership and direction: Viraz provides the Assistant API; the IDIOS host provides the IDIOS workspace-capability API. Workspace operations are no longer ambiguously listed as Viraz-owned endpoints.
+- Added explicit session-bound IDIOS grant lifecycle expectations, owner-side risk/classification derivation, a registered operation model, and a two-authority authorization flow.
+- Added the proposed [Operation and Event Semantics](docs/contracts/operation-semantics.md) covering idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
+- Added the [Cross-Product Contract Detail Register](docs/contracts/contract-detail-register.md) with prioritized gaps for IPC peer identity, single-writer fencing, grants, operation schemas, event resynchronization, Shelf document transfer, UI delivery, backup consistency, and profile lifecycle.
+- Aligned host-capability request schema with the common HTTP contract by keeping idempotency in the Idempotency-Key header rather than duplicating it in the JSON body; documented caller-provided risk/classification/summary as untrusted hints.
+- Corrected status reporting: high-level architecture decisions remain accepted, but fine-grained protocol details remain open/proposed. Current authorized work is specification/architecture only; the implementation roadmap is future sequencing, not active authorization.
+
+## 2026-12-29
+
 ### Added
 
 - Accepted IDIOS product vision: comprehensive personal life-management system, peer-level life domains, risk-based autonomy, integrated-by-default/separable-by-design modules, single-owner initial scope, local-first operation, data ownership, privacy, desktop platforms, and LAN-accessible Web interface.
