@@ -69,8 +69,8 @@ IDIOS Local Application Host
           ├── Local structured storage
           ├── User-managed file/document storage
           ├── Optional external providers
-          ├── Optional Shelf integration boundary
-          └── Isolated Nodecode runtime (only after security gates)
+          ├── Shelf Reader integration
+          └── Optional product runtimes (only behind their public contracts)
 ~~~
 
 This is a logical system-context diagram, not a requirement that every box become a Go package or separate repository. The exact module list and package boundaries continue to evolve.
@@ -121,27 +121,36 @@ A repository boundary must never be treated as permission to open another reposi
 
 ## 7. External runtime and integrations
 
-### Agent runtime
+### Viraz assistant product
 
-Mimi is a first-party agent/harness project intended to be hosted by IDIOS first, while keeping a boundary that could support independent extraction/distribution later. Do not assume that Mimi is merely a private IDIOS feature or that it must immediately become a separate repository. The exact product governance, source ownership, release boundary, and division of responsibilities between Mimi and the IDIOS host remain open.
+Viraz replaces the former Mimi concept as the first-party assistant product. Viraz is an independently owned and distributable product in the Idios-hub/viraz repository; it is not an IDIOS subsystem and IDIOS must not import Viraz private implementation details.
 
-The current IDIOS architecture records Nodecode as the intended primary Mimi agent runtime behind a replaceable runtime interface. Mimi owns its harness concerns (agent identity/UX, sessions, task presentation, user-owned agent memory, and runtime-facing behavior); the IDIOS host owns IDIOS domain integration, workspace permissions, host policy, brokered capabilities, persistence adapters, and OS integration. The exact API split must be finalized as a contract.
+Viraz is also an integrated capability inside the IDIOS product. Users can reach Viraz through the IDIOS experience, while Viraz remains independently usable through its own desktop, voice, and CLI interfaces. Integration must use a versioned public host/integration contract, not shared private packages or database access.
 
-Nodecode must run as a separate, supervised and externally isolated runtime when enabled; it must not inherit ambient host-user authority or direct access to the raw user workspace. All host capabilities remain brokered by the IDIOS host policy and execution adapters.
+Ownership is split by product:
+- **Viraz** owns assistant identity and UX, agent/task/session lifecycle, durable assistant memory, Nodecode runtime supervision and RPC, Viraz policy/approvals/audit, provider configuration, and Viraz data lifecycle.
+- **IDIOS** owns IDIOS workspace identity and data, domain APIs, workspace-scoped capabilities, and authorization for access to IDIOS-owned resources.
+- **Nodecode Core** remains the external agent runtime used by Viraz; it is not embedded as an IDIOS domain and does not receive direct access to the IDIOS database or raw workspace.
 
-Nodecode integration is a security-gated optional runtime, not a reason to split IDIOS into microservices. Until a production OS-enforced isolation boundary and required tests pass, model-driven Nodecode execution remains disabled.
+When Viraz acts on IDIOS data, it requests a typed, scoped operation through the IDIOS integration boundary. IDIOS validates the workspace permission and performs the domain operation through its owning application service. Viraz's own policy remains responsible for whether the assistant may propose/request an action; IDIOS remains authoritative for whether the requested IDIOS resource operation is allowed. The two checks are complementary, not interchangeable.
+
+The exact composition mechanism (embedded library/package, supervised local process, or local RPC) remains open. Prefer the least complex boundary that preserves independent releases, clear ownership, failure isolation, and the security requirements. Model-driven execution remains disabled until Viraz's OS isolation and broker gates are demonstrated on each supported platform.
+
+Mimi is a superseded name and architecture direction. Do not introduce new Mimi packages, contracts, product surfaces, or repository responsibilities.
 
 ### Other providers
 
 AI providers, remote code-hosting providers, and other integrations are accessed through explicit adapters. Remote access is optional and user-controlled. Provider output and remote content are untrusted data; they do not grant authority or alter local policy.
 
-### Shelf
+### Shelf Reader product
 
-Shelf is an independently distributable reading product. IDIOS also has a reading/library capability. Their exact integration shape and the canonical ownership of document/annotation data are not yet settled. The baseline forbids direct cross-repository database access; the integration must use a versioned public contract or an explicitly embedded, independently testable module boundary.
+Shelf is an independently owned and distributable Reader product in the Idios-hub/shelf repository. Its Reader domain owns document identity, library lifecycle, reading progress, bookmarks, annotations, quotes, and its own import/export semantics.
 
-### Viraz
+Shelf is also integrated into IDIOS as the reading experience, not duplicated by an IDIOS-owned second Reader implementation. IDIOS may provide navigation, global search entry points, links from Projects/Notes/Plans, and cross-domain workflows, but it must call Shelf's public contract for Shelf-owned records. IDIOS must not directly read or write Shelf's private database.
 
-Viraz is a separate assistant product. It is not part of the IDIOS distribution and IDIOS must not depend on Viraz internals. Any future cooperation must use an explicitly accepted public contract.
+The same Shelf library should be usable from the standalone Shelf product and from the integrated IDIOS experience without copying the PDF or creating duplicate authoritative annotations/progress records. Shelf remains the authority for its Reader records. IDIOS remains the authority for IDIOS Notes, Projects, Plans, relationships, and other non-Reader records. Cross-product links use stable public identifiers and deep links.
+
+The exact runtime composition (shared in-process modules, a bundled Shelf runtime, or local IPC) and the storage adapter selected when Shelf is hosted by IDIOS remain open. The integration must preserve Shelf's standalone operation and must not require a remote service or internet access for core reading.
 
 ## 8. Repository is not runtime
 
@@ -158,9 +167,9 @@ Likewise, two modules in one repository may have clear internal contracts withou
 
 The following remain open and are collected in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2):
 
-- Shelf integration: embedded module/package versus separately running local product, data authority, identity, document linking, and event/API contract.
+- Shelf composition mechanism (in-process versus local IPC), storage adapter in hosted mode, identity mapping, document linking, and event/API contract.
 - The future purpose of the empty `Idios-hub/engine` repository.
-- Nodecode fork maintenance policy and the exact pin/packaging boundary for Mimi.
+- Nodecode fork maintenance policy and Viraz's exact pin/packaging boundary.
 - LAN device pairing, authentication, transport protection, access scope, and host lifecycle.
 - SQLite and file/blob ownership, database migrations, complete backup/export/restore consistency.
 - Desktop shell versus host process packaging and update/rollback compatibility.
