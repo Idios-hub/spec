@@ -128,7 +128,7 @@ The remaining decision is the exact platform mechanism and failure recovery UX. 
 - The effective allow condition is: valid grant AND valid Viraz allow assertion AND IDIOS authorization AND any required IDIOS owner confirmation.
 - Revocation blocks new work immediately; safe in-flight work is cancelled, otherwise reconciled under the operation-outcome contract. Audit records each gate and policy version without storing grant handles or sensitive arguments.
 
-Schemas: [workspace-capability-grant](../../schemas/workspace-capability-grant.schema.json) and [viraz-policy-decision](../../schemas/viraz-policy-decision.schema.json). Full rationale: [ADR-0027](../decisions/ADR-0027-session-bound-workspace-grants-and-operation-decisions.md).
+Schemas: [workspace-capability-grant](../../schemas/workspace-capability-grant.schema.json), [viraz-policy-decision-challenge](../../schemas/viraz-policy-decision-challenge.schema.json), and [viraz-policy-decision](../../schemas/viraz-policy-decision.schema.json). Full rationale: [ADR-0027](../decisions/ADR-0027-session-bound-workspace-grants-and-operation-decisions.md).
 
 ### CPD-006 — Race-free event resynchronization
 
