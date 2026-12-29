@@ -72,24 +72,22 @@ Candidate capabilities from the accepted vision:
 
 These capabilities are part of the accepted product direction, but no detailed domain model, security classification, or feature inventory has yet been accepted. Sensitive data needs stronger authorization, export, encryption, and audit decisions than ordinary notes.
 
-### 5. Agent Integration and Automation
+### 5. Viraz Integration and Automation
 
 **Responsibility:** integrate assistant/harness capabilities with IDIOS domains and orchestrate bounded workflows.
 
 Candidate IDIOS-side capabilities:
-- host adapter for the first-party Mimi harness;
-- context assembly and source manifests;
-- task/event integration with the IDIOS application;
-- IDIOS capability registry, policy, approvals, and broker;
-- scoped persistence and workspace integration;
-- provider/model privacy controls;
-- scheduled agent work and deterministic automation.
+- public integration adapter for the independent Viraz product;
+- scoped context and source manifests for IDIOS-owned records;
+- task/event integration with IDIOS application workflows;
+- IDIOS workspace-resource authorization and capability endpoints;
+- approval hand-off and audit correlation;
+- provider/data-flow declarations at the IDIOS boundary;
+- scheduled IDIOS-side automation where deterministic execution is preferable.
 
-Mimi is a first-party harness project designed for an IDIOS-first integration and possible future independent extraction. It is not automatically a private IDIOS feature or a separate runtime service. Its precise source/product ownership and public host API remain OPEN.
+**Ownership rule:** Viraz owns assistant identity, agent UX, sessions, task orchestration, durable assistant memory, Nodecode supervision, its own policy/approval/audit system, and assistant data lifecycle. IDIOS owns workspace identity, its domain APIs and data, and authorization for access to IDIOS-owned resources. Viraz is independently distributable and is also integrated into IDIOS. It is not an IDIOS-private module.
 
-**Ownership rule:** the IDIOS integration coordinates domain operations but does not become an alternative source of truth for Projects, Issues, Shelf records, Notes, or personal-life records. All mutations go through the owning domain's Application API and the accepted risk/approval policy.
-
-Nodecode is the external agent runtime behind Mimi's replaceable runtime adapter, not an IDIOS domain and not the Mimi harness.
+When Viraz requests an IDIOS operation, IDIOS validates the resource scope and calls the owning domain service. No direct database access is allowed. Nodecode is Viraz's external agent runtime, not an IDIOS domain or the Viraz host.
 
 ### 6. External Integration Adapters
 
@@ -99,7 +97,7 @@ Candidate adapters:
 - GitHub, GitLab, SourceForge, and other code-hosting providers;
 - local and remote AI model providers;
 - calendars, email, storage, and other future systems;
-- Shelf integration while its product boundary remains separate.
+- Shelf integration as an independently owned Reader product composed into IDIOS.
 
 An adapter maps an external system into a bounded IDIOS capability. It does not silently make the remote service the canonical owner of all IDIOS data.
 
@@ -108,7 +106,7 @@ An adapter maps an external system into a bounded IDIOS capability. It does not 
 - Work items can reference knowledge sources, documents, notes, and concepts.
 - Reading and knowledge records can link to Projects/Issues without owning their lifecycle.
 - Plans may reference work items and personal goals.
-- Mimi may read bounded, user-selected context from any domain; write proposals must be executed by the owning domain service.
+- Viraz may request bounded, user-selected context from IDIOS through the public integration contract; write proposals must be executed by the owning IDIOS domain service.
 - Foundation services provide identity, storage, permissions, notifications, and export primitives to all domains.
 - External adapters supply remote data/actions through explicit capabilities and data-flow policies.
 
