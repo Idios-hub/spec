@@ -1,6 +1,6 @@
 # IDIOS System Context and Architecture Baseline
 
-**Status:** ACCEPTED BASELINE, with explicitly PROPOSED implementation details and OPEN decisions  
+**Status:** ACCEPTED SYSTEM BASELINE; implementation and conformance work remains  
 **Scope:** The IDIOS product and its first-party runtime  
 **Last updated:** 2026-12-29
 
@@ -9,6 +9,11 @@ This document records the system-level direction derived from the accepted produ
 See:
 - [ADR-0009: Modular monolith and local application host](../decisions/ADR-0009-modular-monolith-and-local-host.md)
 - [ADR-0012: Three first-party products with integrated IDIOS composition](../decisions/ADR-0012-three-product-composition.md)
+- [ADR-0015: Supervised local runtimes for Viraz and Shelf](../decisions/ADR-0015-separate-product-runtimes.md)
+- [ADR-0016: One Shelf-owned library shared by Shelf and IDIOS](../decisions/ADR-0016-shelf-library-ownership-and-sharing.md)
+- [ADR-0017: Coordinated product-owned workspace backups](../decisions/ADR-0017-coordinated-workspace-backups.md)
+- [ADR-0018: Initial resource and responsiveness budgets](../decisions/ADR-0018-initial-resource-budgets.md)
+- [ADR-0019: Retire the unused Engine repository](../decisions/ADR-0019-retire-engine-repository.md)
 - [Repository inventory and responsibility boundaries](../repositories/inventory.md)
 - [Architecture and repository review queue — spec Issue #2](https://github.com/Idios-hub/spec/issues/2)
 
@@ -49,29 +54,22 @@ The existence of a folder, a feature, or a separately named Git repository is no
 
 ~~~text
 Owner's devices
-  ├── Desktop application / shell
+  ├── IDIOS desktop launcher / browser
   ├── CLI
-  └── Browser on the host or same local network
+  └── Same-owner browser on LAN (explicitly paired)
           │
           ▼
-IDIOS Local Application Host
-  ├── Application API / use cases
-  ├── Domain modules
-  │     ├── Projects and work management
-  │     ├── Knowledge, notes and graph
-  │     ├── Reading integration
-  │     ├── Planning and activities
-  │     ├── Notifications and scheduled work
-  │     └── Viraz integration adapter
-  ├── Domain-owned persistence ports/adapters
-  ├── External integration adapters
-  └── Local Web asset server
-          │
-          ├── Local structured storage
-          ├── User-managed file/document storage
-          ├── Optional external providers
-          ├── Shelf Reader integration
-          └── Optional product runtimes (only behind their public contracts)
+IDIOS Local Application Host (Go modular monolith)
+  ├── IDIOS domain/application services + SQLite
+  ├── Web/API + CLI adapters
+  ├── product integration adapters
+  ├── same-origin product UI/API proxy
+  └── lazy runtime supervisor
+          │ private per-user OS IPC
+          ├──────────────► Shelf Runtime (on demand)
+          │                 └── Shelf-owned DB + document store
+          └──────────────► Viraz Runtime (on demand)
+                            └── restricted Nodecode worker
 ~~~
 
 This is a logical system-context diagram, not a requirement that every box become a Go package or separate repository. The exact module list and package boundaries continue to evolve.
@@ -86,7 +84,7 @@ The target should preserve one canonical local application host. It owns applica
 
 ### Clients
 
-- **Desktop:** the primary desktop experience on Windows, macOS, and Linux. It may use a native shell/launcher around the local host; the exact shell/process arrangement is still under review.
+- **Desktop:** the primary desktop experience on Windows, macOS, and Linux. The initial distribution remains one IDIOS executable plus an installed launcher; the launcher starts the local host and opens its Web UI in the system browser. A separate native WebView shell is deferred until a demonstrated UX requirement justifies its process and packaging cost.
 - **Web:** the local Web interface served by the host. A browser on the same host is supported; same-owner devices on the LAN must also be able to connect without internet.
 - **CLI:** a supported client/adapter over the same application services, not a second implementation of business logic.
 
@@ -96,7 +94,7 @@ The target is one integrated product and one coherent local workspace. Native An
 
 The Web interface must support same-owner LAN access as an explicit access mode. LAN availability does not imply collaboration or multiple user accounts.
 
-The safe default remains loopback-only. LAN access must require explicit user enablement and an authenticated, revocable device-access mechanism. Anonymous exposure of the local application host is not acceptable. The security properties are accepted in [ADR-0014](../decisions/ADR-0014-explicit-lan-device-access.md); pairing UX, certificate bootstrap, interface selection, and credential lifetime remain **OPEN** in [Issue #2](https://github.com/Idios-hub/spec/issues/2).
+The safe default remains loopback-only. LAN access is explicit opt-in, uses host-approved QR pairing (six-digit fallback, single-use, two-minute expiry), app-specific TLS trust, per-device rotating credentials, selected private-interface binding, revocation, and browser-origin protections. A platform that cannot establish TLS trust safely must keep LAN mode disabled. See [ADR-0014](../decisions/ADR-0014-explicit-lan-device-access.md).
 
 ## 5. Internal dependency direction
 
@@ -116,7 +114,7 @@ A client must not bypass Application services to write the database. SQL belongs
 
 **Accepted direction:** IDIOS retains one canonical local structured-data authority per workspace. For the initial implementation this is the existing SQLite database. All clients use the same host-owned workspace; LAN clients connect to that host rather than maintaining peer-to-peer or multi-master database copies. Each domain owns its business invariants, write operations, and schema/migrations for its records, even when those tables reside in the shared database. Other domains and repositories use the owning domain's public application contract, not its private tables or SQL schema.
 
-Large binary files, external documents, credentials, indexes, caches, and derived data have explicit lifecycles separate from ordinary structured records. The exact managed-file layout, external-reference semantics, complete backup/export bundle, and secret transfer/recovery policy remain OPEN in Issue #2. The workspace must not be described as fully backed up unless associated user-owned content is included or explicitly identified as external.
+Large binary files, external documents, credentials, indexes, caches, and derived data have explicit lifecycles separate from ordinary structured records. Shelf and Viraz retain their own storage and migrations. An integrated backup is a versioned ZIP64 .idiosbackup archive coordinated through product export APIs; credentials and device tokens are excluded by default. See [ADR-0017](../decisions/ADR-0017-coordinated-workspace-backups.md).
 
 A repository boundary must never be treated as permission to open another repository's database or couple directly to its private schema.
 
@@ -135,7 +133,7 @@ Ownership is split by product:
 
 When Viraz acts on IDIOS data, it requests a typed, scoped operation through the IDIOS integration boundary. IDIOS validates the workspace permission and performs the domain operation through its owning application service. Viraz's own policy remains responsible for whether the assistant may propose/request an action; IDIOS remains authoritative for whether the requested IDIOS resource operation is allowed. The two checks are complementary, not interchangeable.
 
-The exact composition mechanism (embedded library/package, supervised local process, or local RPC) remains open. Prefer the least complex boundary that preserves independent releases, clear ownership, failure isolation, and the security requirements. Model-driven execution remains disabled until Viraz's OS isolation and broker gates are demonstrated on each supported platform.
+The selected composition is a separately supervised local Viraz runtime, started on demand and reached through per-user OS IPC. IDIOS proxies the integrated UI/API over its own same-origin routes. Viraz and IDIOS keep separate persistence and authorization. Nodecode runs as a further OS-restricted worker; model-driven host execution remains disabled until per-platform isolation and broker gates are demonstrated. See [ADR-0015](../decisions/ADR-0015-separate-product-runtimes.md).
 
 Mimi is a superseded name and architecture direction. Do not introduce new Mimi packages, contracts, product surfaces, or repository responsibilities.
 
@@ -151,7 +149,7 @@ Shelf is also integrated into IDIOS as the reading experience, not duplicated by
 
 The same Shelf library should be usable from the standalone Shelf product and from the integrated IDIOS experience without copying the PDF or creating duplicate authoritative annotations/progress records. Shelf remains the authority for its Reader records. IDIOS remains the authority for IDIOS Notes, Projects, Plans, relationships, and other non-Reader records. Cross-product links use stable public identifiers and deep links.
 
-The exact runtime composition (shared in-process modules, a bundled Shelf runtime, or local IPC) and the storage adapter selected when Shelf is hosted by IDIOS remain open. The integration must preserve Shelf's standalone operation and must not require a remote service or internet access for core reading.
+The selected composition is a separately supervised Shelf local runtime, started or discovered on demand through per-user OS IPC. The standalone Shelf UI and IDIOS-integrated Shelf UI attach to the same per-profile runtime and store. Shelf alone owns its DB, migrations, managed documents, and Reader records; IDIOS uses stable Shelf identifiers and public APIs. A browser-only IndexedDB library is a separate local profile until explicitly connected or imported. See [ADR-0015](../decisions/ADR-0015-separate-product-runtimes.md) and [ADR-0016](../decisions/ADR-0016-shelf-library-ownership-and-sharing.md).
 
 ## 8. Repository is not runtime
 
@@ -164,15 +162,18 @@ A Git repository is a source ownership, review, and versioning boundary. It does
 
 Likewise, two modules in one repository may have clear internal contracts without requiring a repository split.
 
-## 9. Explicitly open architecture decisions
+## 9. Decisions resolved and remaining work
 
-The following remain open and are collected in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2):
+The main delegated architecture choices are now selected in ADR-0014 through ADR-0019: LAN trust/pairing defaults, supervised local runtimes, shared Shelf library ownership, coordinated backup format, initial resource budgets, and retirement of the empty Engine repository.
 
-- Shelf composition mechanism (in-process versus local IPC), storage adapter in hosted mode, identity mapping, document linking, and event/API contract.
-- The future purpose of the empty `Idios-hub/engine` repository.
-- Nodecode fork maintenance policy and Viraz's exact pin/packaging boundary.
-- LAN device pairing, authentication, transport protection, access scope, and host lifecycle.
-- SQLite and file/blob ownership, database migrations, complete backup/export/restore consistency.
-- Desktop shell versus host process packaging and update/rollback compatibility.
-- Versioning and conformance rules for cross-repository contracts.
-- Evidence required before extracting any additional module or repository.
+Implementation and validation work remains in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2), especially:
+
+- exact operation/event schemas and contract conformance suites for Shelf and Viraz;
+- per-platform IPC, process discovery, and profile-lock implementations;
+- certificate installation/renewal UX and security tests before enabling LAN mode;
+- backup export/restore implementation and real recovery drills;
+- measured benchmark results against ADR-0018 targets;
+- Nodecode fork/patch policy and OS sandbox evidence;
+- long-term retention/deletion rules and the exact supported contract deprecation window.
+
+The `Idios-hub/engine` repository has no active role and is marked for archival by [ADR-0019](../decisions/ADR-0019-retire-engine-repository.md).
