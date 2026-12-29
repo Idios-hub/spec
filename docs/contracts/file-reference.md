@@ -1,0 +1,58 @@
+# File and Document Reference Contract
+
+**Status:** ACCEPTED  
+**Schema:** schemas/file-reference.schema.json  
+**Owners:** IDIOS domain that created the managed content; Shelf for Shelf Reader documents
+
+## 1. Identity and ownership
+
+A file path, URI, bookmark, URL, browser File object, or content checksum is not a durable object identity. A reference identifies an object through its owner product/profile and immutable UUIDv7 object ID.
+
+The owner product owns:
+- canonical record and metadata;
+- managed bytes or external locator;
+- migrations and lifecycle;
+- authorization to resolve, read, export, move or delete the object;
+- checksum/fingerprint and availability state.
+
+A cross-product reference does not grant access. Resolution and content access go through the owner product's public API and current authorization.
+
+## 2. Source kinds
+
+### Managed content
+
+The owner imports/copies bytes into its product-managed content store. The product assigns a stable object ID, computes SHA-256, records size/media type, and commits content plus metadata atomically or through a recoverable staging protocol. Other products must not copy the same managed content into a competing source of truth.
+
+### External reference
+
+The owner stores an opaque locator in its private protected store. Raw absolute paths, security-scoped bookmarks, credentials and tokens are not passed to another product or agent. The public reference exposes an opaque object ID and safe display metadata only.
+
+External files remain owned by the user/filesystem. Removing the reference never deletes the external file. A moved or missing source is represented as unavailable; the owner offers relink or explicit import.
+
+### Remote reference
+
+A remote URL or provider object ID is a locator only. Access requires an explicitly configured provider connection and current user permission. Credentials are secret references, never part of a file reference.
+
+## 3. Content access
+
+- Read/write/delete requests go to the owning product, which checks current authorization.
+- Binary content is streamed; large files are not base64-encoded into JSON.
+- File size, media type, SHA-256, and expected object version are validated on import/update.
+- Cross-product consumers receive a short-lived access grant or streamed response, never a private storage path.
+- Content access is independently granted from record metadata access.
+
+## 4. Backup and deletion
+
+- Managed bytes are included once in the owning product's export and verified by SHA-256.
+- External references appear in the backup manifest with safe display metadata and availability. Their raw absolute paths are not exported by default.
+- An external file is included only after explicit user opt-in.
+- The owner emits a content-free deletion tombstone when the object is deleted.
+- A managed object is removed after all owner references are gone and its Trash retention expires, unless the user chooses immediate permanent deletion.
+- Removing a cross-product reference cannot delete a target owned by another product.
+
+## 5. Related contracts
+
+- [Product Integration Contract](product-integration.md)
+- [Data Lifecycle](../architecture/data-lifecycle.md)
+- [Data Classification and Retention](data-classification.md)
+- [Backup Format v1](backup-format.md)
