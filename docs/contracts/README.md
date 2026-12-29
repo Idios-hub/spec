@@ -1,6 +1,6 @@
 # Contracts
 
-Contains normative contracts between IDIOS components and repositories.
+Contains normative contracts between IDIOS components and independently owned first-party products (Viraz and Shelf).
 
 A contract must define its parties and ownership, purpose, operations/messages, data shapes, validation, errors, lifecycle, security/authorization expectations, compatibility/versioning policy, and conformance requirements as applicable.
 
