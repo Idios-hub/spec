@@ -73,3 +73,40 @@ These sources establish what the platform primitives expose; they do not select 
 - macOS [getpeereid(3)](https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man3/getpeereid.3.html): returns effective UID/GID of a Unix-domain peer. Apple's [XPC peer PID API](https://developer.apple.com/documentation/xpc/xpc_connection_get_pid%28_%3A%29) exposes a PID for XPC connections and explicitly warns that PIDs can become stale/recycled; XPC is an alternative to evaluate, not a change to the currently selected Unix-domain-socket transport.
 
 The open design question is therefore not whether the OS can authenticate a same-user peer; it is what level of identity the system needs: OS user, process instance, installed/signed product build, or an isolated service identity. Do not equate any single PID with a stable product identity.
+
+
+## Initial design analysis (non-binding)
+
+The following notes narrow the decision space. They are recommendations for owner review, not accepted architecture decisions.
+
+### CPD-001 — What does “authenticated local product peer” mean?
+
+The selected socket/pipe ACLs establish a local OS-user boundary. The platform primitives differ:
+
+| Platform | Selected IPC primitive | Peer information available from the referenced primitive | Limitation relevant to this decision |
+|---|---|---|---|
+| Linux | Unix domain socket | SO_PEERCRED returns a connected peer's PID, UID and GID credentials | PID identifies a process instance, not a durable signed product identity. UID alone groups all processes of the same user. |
+| Windows | Named pipe | Pipe ACL and client-token impersonation support OS access checks; GetNamedPipeClientProcessId returns the client PID | A user-SID ACL allows processes running as that user. PID alone does not establish the executable's trusted identity. |
+| macOS | Unix domain socket | getpeereid returns the peer's effective UID and GID | This primitive does not provide a product-binary identity. XPC has richer peer information/entitlement APIs, but replacing the selected UDS transport would be a separate decision. |
+
+Possible threat-model choices:
+
+- **A — OS-user trust boundary:** Processes running as the same interactive OS user are part of the owner's trust domain. The product IPC boundary protects against other OS users and accidental remote access, not malicious code already running as the owner. Under this model, UID/SID ACLs are the primary peer boundary; the system must state this limitation plainly.
+- **B — product-process identity boundary:** Same-user processes that are not an approved IDIOS/Shelf/Viraz build must be rejected. This requires platform-specific process/build verification and race-resistant binding to the live IPC connection. PID checks alone are insufficient.
+- **C — separate service identities:** Each product runtime or privileged broker runs under a distinct restricted OS identity/AppContainer/service entitlement. This creates a stronger OS boundary but increases installation, profile permissions, file ownership, update and support complexity.
+
+**Proposed recommendation:** First define whether same-user arbitrary processes are in scope. Do not promise protection from same-user malware merely by checking UID/SID or PID. Regardless of the selected choice, Nodecode/Cells must run with a restricted OS identity/token/profile that cannot access the product IPC endpoints or owner data; their isolation gate is separate from authentication among trusted first-party product hosts.
+
+### CPD-002 — Runtime lease and single-writer authority
+
+The current 10-second heartbeat and 30-second lease expiry describe liveness, not sufficient split-brain prevention by themselves.
+
+**Proposed recommendation:**
+1. Hold an OS-enforced exclusive per-profile lock for the entire lifetime of the writable product runtime. The lock, not a heartbeat record or PID file, is the single-writer authority.
+2. Keep the heartbeat lease as client attachment/liveness metadata and as the basis for the five-minute idle shutdown timer.
+3. If heartbeats stop but the OS lock is still held, report the runtime as unresponsive/degraded; do not launch a second writer. Recovery requires verified termination/release of the lock or explicit owner action.
+4. After acquiring the lock, increment a persisted profile-generation/fencing value. Bind new client sessions and write requests to that generation. Reject stale generations after a runtime replacement.
+5. The same profile lock serializes schema migrations, restore activation, and any exclusive maintenance operation.
+6. On process crash, the OS releases its held lock; the next runtime verifies the store, acquires the lock, increments generation, and only then advertises readiness.
+
+The remaining decision is the exact platform mechanism and failure recovery UX. A lock file containing a PID is discovery metadata only; it is not the lock itself and must not be trusted as proof that a process is alive or dead.
