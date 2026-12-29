@@ -17,5 +17,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0011: Local persistence ownership and domain writes](ADR-0011-local-persistence-ownership.md)
 - [ADR-0012: Three first-party products with integrated IDIOS composition](ADR-0012-three-product-composition.md)
 - [ADR-0013: Versioned cross-product contracts and compatible releases](ADR-0013-cross-product-contract-versioning.md)
+- [ADR-0014: Explicit same-owner LAN device access](ADR-0014-explicit-lan-device-access.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
