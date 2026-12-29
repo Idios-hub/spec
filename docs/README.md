@@ -30,6 +30,7 @@ This directory contains the normative specification, organized by subject.
 - [ADR-0021: Data classification and retention](decisions/ADR-0021-data-classification-and-retention.md)
 - [ADR-0022: Nodecode pin and fork policy](decisions/ADR-0022-nodecode-upstream-and-fork-policy.md)
 - [ADR-0023: Product release and rollback](decisions/ADR-0023-product-release-and-rollback.md)
+- [ADR-0024: Per-platform Nodecode isolation](decisions/ADR-0024-nodecode-platform-isolation.md)
 - [ADR-0015: Supervised local product runtimes](decisions/ADR-0015-separate-product-runtimes.md)
 - [ADR-0016: Shared Shelf library ownership](decisions/ADR-0016-shelf-library-ownership-and-sharing.md)
 - [ADR-0017: Coordinated workspace backup](decisions/ADR-0017-coordinated-workspace-backups.md)
