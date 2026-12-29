@@ -30,9 +30,9 @@ The v1 IPC trust model accepts the interactive OS user as the local trust princi
 ### 2. Per-operation Viraz policy decision
 
 1. Before calling the IDIOS operation endpoint, Viraz evaluates the exact proposed operation under its own policy and any Viraz-side owner-approval requirements.
-2. IDIOS creates a one-time decision challenge bound to the authenticated IPC connection, grant, session, task, runtime generation, request ID, operation ID, canonicalized argument digest, canonical resource identity/version, and a short expiry (60 seconds maximum).
+2. IDIOS creates a one-time decision challenge bound to the authenticated IPC connection, grant, session, task, runtime generation, request ID, operation ID, canonical complete-request digest (operation, resource identity/version, and canonical arguments), and a short expiry (60 seconds maximum).
 3. Viraz returns a typed decision assertion on the same authenticated IPC connection. An allow assertion includes the challenge ID, unique decision ID, exact bound identifiers/digest, Viraz policy version, decision basis (policy_allowed or owner_approved), and issue/expiry times.
-4. IDIOS accepts the assertion only for the matching live challenge, authenticated connection, active grant/session/generation, exact canonical request digest, and unexpired operation. The challenge and decision ID are single-use; replay or mismatch fails closed.
+4. IDIOS accepts the assertion only for the matching live challenge, authenticated connection, active grant/session/generation, exact canonical complete-request digest, and unexpired operation. The challenge and decision ID are single-use; replay or mismatch fails closed.
 5. A deny, missing, expired, mismatched, replayed, or malformed assertion rejects the operation. Viraz cannot use a decision assertion to expand the IDIOS grant.
 6. The assertion is an authenticated-peer statement, not a digital signature or proof of executable identity. This is consistent with ADR-0025's accepted same-user trust boundary. Nodecode/Cells must never receive the IPC channel or the ability to issue these assertions.
 
@@ -63,7 +63,7 @@ The v1 IPC trust model accepts the interactive OS user as the local trust princi
 ## Consequences and follow-up
 
 - CPD-003 is resolved for the v1 grant/approval architecture.
-- Machine-readable contracts are published in workspace-capability-grant.schema.json and viraz-policy-decision.schema.json.
+- Machine-readable contracts are published in workspace-capability-grant.schema.json and viraz-policy-decision.schema.json. The 64-bit runtime generation is encoded as a decimal string on JSON wire to avoid JavaScript integer precision loss.
 - CPD-004 remains open for the full IDIOS operation registry and operation-specific schemas. The schemas here define the common envelope only.
 - CPD-005 remains open for durable operation/task outcomes and reconciliation.
 - This decision is specification-only; implementation and security conformance remain pending.
