@@ -13,8 +13,8 @@ This catalog identifies the contracts required by the accepted modular-monolith 
 3. Private source paths, database tables, SQL schemas, UI components, and build outputs are not contracts.
 4. Every operation defines validation, errors, lifecycle, authorization, and observable success/failure.
 5. Side-effecting operations define idempotency, cancellation, and uncertain-outcome handling where relevant.
-6. Cross-repository contracts are versioned independently from private implementation details.
-7. Contract changes include compatibility tests and migration notes.
+6. Cross-product contracts use the semantic-versioning and compatibility policy in [ADR-0013](../decisions/ADR-0013-cross-product-contract-versioning.md).
+7. Contract changes include provider and consumer conformance tests and migration notes.
 8. The provider owns its data and remains authoritative for mutations.
 
 ## Contract inventory
@@ -75,6 +75,10 @@ Nodecode remains an external runtime managed by Viraz. Nodecode output is untrus
 ### C-009 Backup/Export
 
 A database-only snapshot is not a complete user-data backup when documents, attachments, external references, indexes, or keys live elsewhere. An integrated backup is a coordinated collection of product-owned exports, not direct reads of private databases. The manifest must identify included products, export-format versions, checksums, cross-product references, external files, and partial failures. Secrets remain separate and opt-in. Each product must also support standalone export/import.
+
+## Versioning and compatibility
+
+Public cross-product APIs, event schemas, and import/export formats have explicit contract identifiers and semantic versions. Consumers declare supported major versions and tested minor ranges. IDIOS releases pin exact compatible Viraz/Shelf product versions and contract versions in a release manifest. Unknown incompatible versions fail closed for the affected integration. See [ADR-0013](../decisions/ADR-0013-cross-product-contract-versioning.md).
 
 ## Contract acceptance checklist
 
