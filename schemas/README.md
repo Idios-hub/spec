@@ -7,7 +7,7 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities and readiness | idios.product-integration 1.0.0 |
 | [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts and compatibility lock | ADR-0013 / ADR-0023 |
 | [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
-| [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request for an exact IDIOS operation/resource | C-006 / C-007 |
+| [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request envelope for one exact IDIOS operation/resource; HTTP Idempotency-Key is carried in the header, not duplicated in the JSON body | C-007 |
 | [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
 | [file-reference.schema.json](file-reference.schema.json) | Managed, external, and remote file/document references with owner and classification | C-004 / file-reference.md |
 
