@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/host-capability-request.schema.json",
+  "title": "Viraz request for an IDIOS-owned capability",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "idempotency_key",
+    "session_id",
+    "task_id",
+    "scope_handle",
+    "operation",
+    "resource",
+    "arguments",
+    "requested_classification",
+    "risk",
+    "summary",
+    "expires_at"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scope_handle": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 512
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^idios\\\\.[a-z][a-z0-9_.-]{1,127}$"
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "requested_classification": {
+      "enum": [
+        "public",
+        "private",
+        "sensitive"
+      ]
+    },
+    "risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
