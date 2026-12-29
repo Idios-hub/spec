@@ -48,7 +48,7 @@ The initial Nodecode compatibility pin is upstream `v0.1.23`, commit `4512b74b29
 
 ### Phase 0 — Architecture and ownership baseline
 
-<badge>COMPLETE</badge>
+**Status: COMPLETE**
 
 **Completed outputs**
 - IDIOS modular-monolith and composition-root decisions.
