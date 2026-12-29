@@ -17,7 +17,7 @@ The following six repositories were returned by the organization repository list
 | [`shelf`](https://github.com/Idios-hub/shelf) | Independent local-first PDF-reading product; product/architecture specifications and foundation work | Standalone Reader product and canonical owner of the Reader domain; integrated as IDIOS's reading experience through a public contract |
 | [`viraz`](https://github.com/Idios-hub/viraz) | Separate Rust personal assistant; specification-first; upstream Nodecode RPC direction; security/platform validation pending | Independent assistant product, also integrated into IDIOS through a public contract |
 | [`nodecode`](https://github.com/Idios-hub/nodecode) | GitHub fork of [`nodecode-ai/nodecode`](https://github.com/nodecode-ai/nodecode) | Upstream runtime fork/maintenance surface; not an IDIOS-owned domain module |
-| [`engine`](https://github.com/Idios-hub/engine) | Empty repository; no README or source files | Unassigned placeholder; no accepted responsibility or dependency |
+| [`engine`](https://github.com/Idios-hub/engine) | Retired repository; README prohibits code/dependencies; GitHub archive flag still pending | No active product role; archival required by ADR-0019 |
 
 IDIOS, Viraz, and Shelf are three distinct products. Viraz and Shelf are independently distributable and are also integrated into the IDIOS product. Product integration does not erase repository ownership or require private source/database coupling.
 
@@ -88,7 +88,7 @@ Retired. Its README prohibits new code and dependencies. The current IDIOS Go En
 6. Viraz is an independent product integrated into IDIOS through a public contract; neither product imports the other's private internals. Viraz and Shelf remain independent of each other.
 7. Shelf is integrated into IDIOS but owns its Reader domain and canonical Reader records; composition mechanics remain OPEN.
 8. Nodecode is consumed as an external runtime through an adapter and a pinned/verified version; it is not linked as an uncontrolled source-level dependency.
-9. `engine` has no dependency role until its purpose is approved.
+9. `engine` is retired and must be archived; no product may depend on it. The IDIOS Go Engine remains inside `idios`.
 10. A repository split does not imply a process or service split. A module extraction must be justified by ownership, contract stability, independent verification, and release benefit.
 
 ## Extraction criteria
