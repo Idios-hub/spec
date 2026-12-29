@@ -2,12 +2,18 @@
 
 Contains normative contracts between IDIOS components and independently owned first-party products (Viraz and Shelf).
 
-A contract must define its parties and ownership, purpose, operations/messages, data shapes, validation, errors, lifecycle, security/authorization expectations, compatibility/versioning policy, and conformance requirements as applicable.
+A contract defines its parties and ownership, purpose, operations/messages, data shapes, validation, errors, lifecycle, security/authorization expectations, compatibility/versioning policy, and conformance requirements.
 
-Contracts are the permitted integration boundaries. Implementations must not rely on another repository's private internals.
+## Canonical contracts
 
-## Initial contract inventory
+- [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, error behavior, and conformance.
+- [Data Classification and Retention](data-classification.md) — PUBLIC/PRIVATE/SENSITIVE/SECRET policy, AI disclosure, encryption, permissions, retention, and cross-product deletion.
+- [Integrated Backup Format v1](backup-format.md) — ZIP64 .idiosbackup, manifest, two-phase snapshot barrier, age encryption, and staged restore.
+- [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
+- [Machine-readable schemas](../../schemas/README.md) — Draft 2020-12 schemas for product discovery, compatibility manifests, cross-product references, host capability requests, and backups.
 
-- [Contract Catalog](catalog.md) — proposed list of internal and cross-repository interfaces, owners, consumers, and acceptance requirements. It contains no accepted wire schemas yet.
+## Normative relationship
 
-This section is **PARTIALLY MAPPED**. The contract categories and ownership questions are identified, but exact operations, schemas, compatibility, security, and conformance requirements remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
+ADR-0012 through ADR-0023 establish the accepted product, runtime, privacy, compatibility, Nodecode, and release decisions. Exact operations and schemas in the Product Integration Contract are the implementation baseline; changes require a SemVer contract update and provider/consumer tests.
+
+Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Viraz Nodecode issues #21/#22. A contract being specified does not mean its runtime implementation is already complete.
