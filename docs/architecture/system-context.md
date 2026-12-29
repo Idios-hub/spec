@@ -8,6 +8,7 @@ This document records the system-level direction derived from the accepted produ
 
 See:
 - [ADR-0009: Modular monolith and local application host](../decisions/ADR-0009-modular-monolith-and-local-host.md)
+- [ADR-0012: Three first-party products with integrated IDIOS composition](../decisions/ADR-0012-three-product-composition.md)
 - [Repository inventory and responsibility boundaries](../repositories/inventory.md)
 - [Architecture and repository review queue — spec Issue #2](https://github.com/Idios-hub/spec/issues/2)
 
