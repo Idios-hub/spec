@@ -22,8 +22,8 @@ IDIOS remains a Go modular monolith. Viraz and Shelf are optional, separately su
 
 - IDIOS starts or discovers Shelf and Viraz lazily when the user enters the integrated feature that needs them.
 - Standalone product and IDIOS integration attach to the same per-user product runtime and profile.
-- At most one writable runtime exists for a local product profile. A profile lease prevents duplicate writers and concurrent migrations.
-- Each connected client holds a lease, renewed every 10 seconds and expiring after 30 seconds. When the last client releases its lease, the runtime may exit after five minutes idle. Active tasks, document streams, and pending writes prevent shutdown.
+- At most one writable runtime exists for a local product profile. An OS-held exclusive profile lock is the proposed ownership authority; heartbeat leases are client-attachment metadata only. The exact lock/fencing protocol remains open under CPD-002.
+- Each connected client holds a lease, renewed every 10 seconds and expiring after 30 seconds. Lease expiry never authorizes a second writer while the OS profile lock remains held. When the last client releases its lease, the runtime may exit after five minutes idle. Active tasks, document streams, and pending writes prevent shutdown. Runtime generation/fencing and crash recovery remain proposed details under CPD-002.
 - Closing IDIOS must not terminate a runtime still used by the standalone product.
 - IDIOS startup and non-integrated workflows do not wait for Shelf, Viraz, or Nodecode.
 - The browser never receives an IPC endpoint, handle, or child-process credential.
@@ -58,13 +58,16 @@ Use **HTTP/1.1 semantics over a private OS IPC byte stream**. This reuses a broa
 
 ### 3.2 Peer authentication
 
-The operating system authenticates the local peer:
+The selected baseline authenticates the local OS principal and profile boundary; it does **not** by itself prove that the connecting process is a particular signed product binary. The exact same-user threat model remains open under CPD-001; the proposed first-release model and alternatives are recorded in the [Contract Detail Register](contract-detail-register.md).
 
-- Unix socket parent directory is owned by the current user and mode 0700; socket mode is 0600. The server verifies peer UID and, where available, user namespace/session identity.
-- Windows named-pipe ACL grants access only to the current user SID and required SYSTEM identity. The server verifies the client token/SID.
+- Linux/macOS Unix socket parent directories are private to the profile owner (mode 0700); socket permissions are restricted to that owner (normally 0600). The server verifies peer credentials on the accepted socket and compares them with the profile owner.
+- Windows named-pipe DACL grants access only to the intended profile owner SID and required system principals. The server validates the client token/SID.
+- UID, SID, PID, socket pathname, pipe name and a product descriptor are not, alone, proof of signed product-binary identity. Any stronger process/build identity guarantee requires a separately specified and reviewed platform mechanism.
+- Managed launch/discovery validates the expected product ID, build identity and protocol compatibility; descriptor data from an untrusted connection is not self-authenticating.
 - Child processes receive a minimal environment, explicit profile path, and only the handles required for IPC. Provider tokens, master keys, and broad workspace paths are not passed as environment variables or command-line arguments.
-- The runtime rejects a peer from a different OS user/profile.
+- The runtime rejects a peer from a different OS user/profile and fails closed if peer identity cannot be established.
 - Do not use a reusable bearer token as a substitute for OS peer authentication on local IPC.
+- Nodecode/Cells workers are not trusted product peers and must be denied access to product IPC endpoints and profile resources by their separate OS sandbox; the isolation gate remains mandatory before real interactive sessions.
 
 ### 3.3 Request and body limits
 
