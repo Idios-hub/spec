@@ -20,7 +20,7 @@ This document defines how IDIOS, Viraz, and Shelf own, reference, export, and de
 |---|---|---|
 | Canonical structured records | IDIOS Projects/Notes/Plans; Shelf document metadata/annotations/progress; Viraz sessions/memory/tasks | Stored and migrated by the product that owns the domain |
 | Managed binary content | Imported PDFs, attachments, audio, generated assets | Owned by the product that imported/created the content; stable IDs and checksums, not path-only identity |
-| External references | A PDF in a user folder, a linked Git repository, an external calendar item | Owning product stores a reference and last-known metadata; missing/moved sources are represented explicitly |
+| External references | A PDF in a user folder, a linked Git repository, an external calendar item | Owning product stores stable ID and safe display metadata; raw absolute paths are not exported by default; missing/moved sources are represented explicitly |
 | Credentials and cryptographic keys | Provider tokens, encryption keys, device credentials | Separate protected credential/OS secure storage; never ordinary export by default |
 | Derived data | Search indexes, embeddings, thumbnails, extracted text, caches | Rebuildable; source record and derivation version must be identifiable |
 | Runtime and audit state | Agent events, approvals, task execution metadata, access decisions | Owned by the product/runtime that generated it; retention and export are explicit |
@@ -115,3 +115,19 @@ See [Contract Catalog](../contracts/catalog.md) and [Issue #2](https://github.co
 - Managed Shelf imports are copied once into Shelf-owned storage by default. External-link mode remains explicitly external and is not included in complete backups unless the user opts in.
 - IDIOS stores only stable opaque Shelf references (for example document, annotation, and quote IDs), never path-based identity or a second editable Reader record.
 - A browser-only IndexedDB Shelf profile is not automatically synchronized with the desktop Shelf profile. Explicit connection or import/export is required.
+
+
+## 9. Classification, protection, and retention
+
+All product-owned data is classified PUBLIC, PRIVATE, SENSITIVE, or SECRET. PRIVATE is the default. SENSITIVE includes financial records, relationship/contact details, personal identity documents, private correspondence and similarly high-impact records. SECRET includes credentials, API tokens, private keys, data-encryption keys and device-pairing credentials.
+
+- IDIOS, Shelf, and Viraz enforce classification within their own application/persistence boundaries. Consumers cannot downgrade classification.
+- SENSITIVE payloads and managed files are encrypted before persistence with AES-256-GCM; data keys are wrapped by each product's OS secure-store integration. SECRET values remain in OS secure storage only.
+- Viraz receives no workspace records by default. SENSITIVE information is unavailable to model/agent context unless separately granted for the exact resource and operation; remote transmission requires additional per-request approval.
+- Normal workspace backup excludes provider credentials, pairing tokens, session cookies, and OS-wrapped data-encryption keys. SENSITIVE ciphertext may be included in the product-owned export.
+- Canonical records have no automatic age-based deletion. Ordinary deleted records enter Trash for 30 days by default; immediate permanent deletion is available. SENSITIVE items can be cryptographically deleted immediately. SECRET removal is immediate.
+- Activity feed retention is 90 days; security access/approval audit metadata is 365 days by default and excludes secret values and full sensitive content.
+- Owners emit content-free tombstones for deleted objects. Consumers mark references deleted/unavailable; no silent cross-product cascading delete occurs.
+- External file paths are locators, not identity. Backups include safe display metadata and availability; absolute paths are not exported by default. External files are never deleted merely because a reference is removed.
+
+See [Data Classification and Retention](../contracts/data-classification.md) and [ADR-0021](../decisions/ADR-0021-data-classification-and-retention.md).
