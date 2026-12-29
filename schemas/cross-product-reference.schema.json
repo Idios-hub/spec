@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/cross-product-reference.schema.json",
+  "title": "IDIOS cross-product reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "profile_id",
+    "object_type",
+    "object_id",
+    "created_at"
+  ],
+  "properties": {
+    "product_id": {
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "object_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "object_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "object_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "display_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "deep_link": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_resolved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolution_state": {
+      "enum": [
+        "unresolved",
+        "available",
+        "stale",
+        "deleted",
+        "inaccessible"
+      ]
+    }
+  }
+}
