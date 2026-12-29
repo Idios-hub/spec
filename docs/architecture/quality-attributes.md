@@ -109,4 +109,22 @@ Use the ADR-0018 reference profile: 8 GB RAM, four-core x86-64/ARM64, SSD; test 
 | IDIOS WebView/renderer | ≤ 250 MB | ≤ 2.0 s after host ready |
 | Three local service processes combined | ≤ 530 MB | Lazy-started |
 
-Additional targets: IDIOS first useful interaction ≤ 4 s; Shelf first useful Reader interaction ≤ 4 s and first visible page of the representative PDF ≤ 2 s; Viraz control UI ready ≤ 4 s. Combined idle CPU ≤ 2% of one logical CPU over five minutes. Shared background indexing/extraction/thumbnail generation is capped at one logical CPU and must yield to foreground work. See ADR-0018 for exclusions, fixtures, and benchmark evidence requirements.
+Additional targets: IDIOS first useful interaction ≤ 4 s; Shelf first useful Reader interaction ≤ 4 s and first visible page of the representative PDF ≤ 2 s; Viraz control UI ready ≤ 4 s. Combined idle CPU ≤ 2% of one logical CPU over five minutes. Shared background indexing/extraction/thumbnail generation is capped at one logical CPU and must yield to foreground work. See ADR-0018 for exclusions, fixtures, reference hardware, and benchmark evidence requirements.
+
+
+## 10. Additional response-time targets
+
+On the 8 GB/four-core/SSD reference profile and representative fixtures:
+
+- IDIOS search over 10,000 indexed records: p95 ≤ 250 ms.
+- A normal local create/update operation on an already-open IDIOS record: p95 ≤ 250 ms, excluding remote providers and explicit bulk imports.
+- A 100-page, ≤50 MiB, locally managed PDF: first visible page p95 ≤ 2 seconds after selection. Each report records fixture identity and cold/warm cache state.
+- Cancellation acknowledgement p95 ≤ 500 ms; graceful runtime exit ≤ 3 seconds after the last committed write.
+- Report IDIOS host, Shelf runtime, Viraz control-plane host, Nodecode worker, WebView renderer and model process separately. The combined 530 MB idle budget excludes WebView, Nodecode and model processes.
+
+## 11. Data protection and lifecycle gates
+
+- Every persisted field, event payload, export item and provider request carries PUBLIC, PRIVATE, SENSITIVE or SECRET classification.
+- SENSITIVE persistence uses product-owned encryption keys wrapped by OS secure storage; SECRET values never enter prompts, ordinary databases, logs or exports.
+- Sensitive context is denied by default for agents and remote providers.
+- Deletion, Trash, tombstones, external references and audit retention follow [ADR-0021](../decisions/ADR-0021-data-classification-and-retention.md).
