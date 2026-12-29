@@ -24,6 +24,7 @@ All notable changes to this specification are recorded here.
 - Added [Product Data Ownership and Lifecycle](docs/architecture/data-lifecycle.md) with product-owned canonical records, cross-product references, managed/external files, backup/export/restore, and deletion boundaries.
 - Added [System Quality Attributes](docs/architecture/quality-attributes.md) with offline, privacy/security, portability, reliability, resource, usability, and compatibility gates.
 - Accepted [ADR-0013](docs/decisions/ADR-0013-cross-product-contract-versioning.md): public cross-product contracts use semantic versioning, consumers declare tested compatibility ranges, and IDIOS releases pin exact compatible Viraz/Shelf versions and contract versions.
+- Accepted [ADR-0014](docs/decisions/ADR-0014-explicit-lan-device-access.md): LAN access remains opt-in, loopback-only by default, uses explicit pairing and per-device revocable credentials, and requires protected transport and browser-origin protections.
 - Updated system context, domain map, repository inventory, and contract catalog to reflect the three-product model. Exact process composition, Shelf hosted-mode storage, identity hand-off, and cross-product compatibility remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
 ### Notes
