@@ -27,8 +27,15 @@ All notable changes to this specification are recorded here.
 - Accepted [ADR-0014](docs/decisions/ADR-0014-explicit-lan-device-access.md): LAN access remains opt-in, loopback-only by default, uses explicit pairing and per-device revocable credentials, and requires protected transport and browser-origin protections.
 - Updated system context, domain map, repository inventory, and contract catalog to reflect the three-product model. Exact process composition, Shelf hosted-mode storage, identity hand-off, and cross-product compatibility remain open in [spec Issue #2](https://github.com/Idios-hub/spec/issues/2).
 
+- Accepted [ADR-0015](docs/decisions/ADR-0015-separate-product-runtimes.md): Viraz and Shelf run as separately supervised, lazy-started local runtimes over private OS IPC; IDIOS proxies their integrated UI/API through same-origin routes. Nodecode remains a further isolated worker.
+- Accepted [ADR-0016](docs/decisions/ADR-0016-shelf-library-ownership-and-sharing.md): the standalone Shelf app and IDIOS attach to one Shelf-owned library/profile and runtime; IDs are stable opaque references, documents are not duplicated, and browser-only IndexedDB profiles are not silently synchronized.
+- Accepted [ADR-0017](docs/decisions/ADR-0017-coordinated-workspace-backups.md): complete integrated backup uses a versioned ZIP64 .idiosbackup archive with manifest.json, product-owned immutable exports, checksums, staged restore, explicit partial status, and credentials excluded by default.
+- Accepted [ADR-0018](docs/decisions/ADR-0018-initial-resource-budgets.md): provisional 8 GB/four-core/SSD reference profile and initial idle RSS/startup/CPU targets are established pending benchmark evidence.
+- Accepted [ADR-0019](docs/decisions/ADR-0019-retire-engine-repository.md): the empty Engine repository has no role and must be archived; the IDIOS Go Engine remains inside idios. Added a retirement README because the repository administrative archive toggle is not exposed by the current GitHub connector.
+- Refined [ADR-0014](docs/decisions/ADR-0014-explicit-lan-device-access.md) with QR pairing defaults, two-minute one-time challenge, host-approved enrollment, local CA trust bootstrap, per-device credentials, and selected private-interface binding.
+
 ### Notes
 
 - This is a partial normative baseline, not a completed system architecture.
-- Details marked OPEN remain undecided and must be resolved explicitly.
+- Details marked OPEN remain implementation or conformance work unless a later ADR explicitly reopens the architecture choice.
 - Existing implementation behavior is not implied by accepted target requirements.
