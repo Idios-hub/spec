@@ -18,5 +18,7 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [viraz-policy-decision.schema.json](viraz-policy-decision.schema.json) | Viraz allow/deny assertion bound to the exact challenge and canonical operation request | ADR-0027 |
 | [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
 | [file-reference.schema.json](file-reference.schema.json) | Managed, external, and remote file/document references with owner and classification | C-004 / file-reference.md |
+| [shelf-document-import-request.schema.json](shelf-document-import-request.schema.json) | Shelf PDF import intent with safe display name, exact size, media type and optional expected SHA-256 | ADR-0031 |
+| [shelf-document-import-session.schema.json](shelf-document-import-session.schema.json) | Durable Shelf import session state, verified chunk ranges, Operation ID and committed document identity | ADR-0031 |
 
 All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas in CI and publish representative valid/invalid fixtures. JSON Schema validation does not replace authorization, file safety, signature, checksum, or semantic validation.
