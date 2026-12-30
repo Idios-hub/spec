@@ -22,11 +22,14 @@
       "const": "1.0.0"
     },
     "product_id": {
-      "enum": ["shelf", "viraz"]
+      "enum": [
+        "shelf",
+        "viraz"
+      ]
     },
     "product_version": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
     },
     "build_id": {
       "type": "string",
@@ -36,7 +39,10 @@
     "integration_contract": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["contract_id", "version"],
+      "required": [
+        "contract_id",
+        "version"
+      ],
       "properties": {
         "contract_id": {
           "const": "idios.product-integration"
@@ -50,7 +56,10 @@
     "ui_contract": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["contract_id", "version"],
+      "required": [
+        "contract_id",
+        "version"
+      ],
       "properties": {
         "contract_id": {
           "const": "idios.integrated-ui"
@@ -62,10 +71,16 @@
       }
     },
     "route_prefix": {
-      "enum": ["/shelf", "/viraz"]
+      "enum": [
+        "/shelf",
+        "/viraz"
+      ]
     },
     "api_prefix": {
-      "enum": ["/api/integrations/shelf", "/api/integrations/viraz"]
+      "enum": [
+        "/api/integrations/shelf",
+        "/api/integrations/viraz"
+      ]
     },
     "entrypoints": {
       "type": "array",
@@ -74,14 +89,21 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "kind", "asset_path"],
+        "required": [
+          "id",
+          "kind",
+          "asset_path"
+        ],
         "properties": {
           "id": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_-]{0,63}$"
           },
           "kind": {
-            "enum": ["module", "stylesheet"]
+            "enum": [
+              "module",
+              "stylesheet"
+            ]
           },
           "asset_path": {
             "type": "string",
@@ -97,7 +119,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "size_bytes", "sha256", "content_type", "role"],
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256",
+          "content_type",
+          "role"
+        ],
         "properties": {
           "path": {
             "type": "string",
@@ -149,28 +177,44 @@
     {
       "if": {
         "properties": {
-          "product_id": { "const": "shelf" }
+          "product_id": {
+            "const": "shelf"
+          }
         },
-        "required": ["product_id"]
+        "required": [
+          "product_id"
+        ]
       },
       "then": {
         "properties": {
-          "route_prefix": { "const": "/shelf" },
-          "api_prefix": { "const": "/api/integrations/shelf" }
+          "route_prefix": {
+            "const": "/shelf"
+          },
+          "api_prefix": {
+            "const": "/api/integrations/shelf"
+          }
         }
       }
     },
     {
       "if": {
         "properties": {
-          "product_id": { "const": "viraz" }
+          "product_id": {
+            "const": "viraz"
+          }
         },
-        "required": ["product_id"]
+        "required": [
+          "product_id"
+        ]
       },
       "then": {
         "properties": {
-          "route_prefix": { "const": "/viraz" },
-          "api_prefix": { "const": "/api/integrations/viraz" }
+          "route_prefix": {
+            "const": "/viraz"
+          },
+          "api_prefix": {
+            "const": "/api/integrations/viraz"
+          }
         }
       }
     }
