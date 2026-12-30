@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/shelf-document-import-request.schema.json",
+  "title": "Shelf document import session request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["display_name", "expected_size_bytes", "media_type"],
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Safe display value only; never a filesystem path."
+    },
+    "expected_size_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Exact expected number of PDF bytes."
+    },
+    "media_type": {
+      "const": "application/pdf"
+    },
+    "expected_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Optional client/source SHA-256 claim; Shelf always computes its own authoritative digest."
+    }
+  }
+}
