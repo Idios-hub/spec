@@ -63,11 +63,11 @@ Deleting a target in its owner product must not silently delete unrelated record
 
 ## 6. Backup, export, and restore
 
-A complete integrated-workspace backup is a coordinated collection of product-owned exports, not a copy of the IDIOS database alone. The format and restore sequence are accepted in [ADR-0017](../decisions/ADR-0017-coordinated-workspace-backups.md).
+A complete integrated-workspace backup is a coordinated collection of product-owned exports, not a copy of the IDIOS database alone. The format and restore sequence are accepted in [ADR-0017](../decisions/ADR-0017-coordinated-workspace-backups.md), with the bounded capture and reference-reconciliation guarantee in [ADR-0034](../decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md).
 
 **Accepted v1 bundle shape:** a ZIP64 archive with the .idiosbackup extension and a versioned manifest.json. The manifest contains product versions, export-format versions, file inventory, SHA-256 checksums, snapshot metadata, external-reference status, and partial-failure details.
 
-The bundle contains one independently verifiable export artifact from each participating product:
+The v1.1 bundle records a bounded per-product snapshot window (maximum 30 seconds, not a global atomic instant), an owner-produced reference index for each product snapshot, and an IDIOS-produced reference-reconciliation report. Each index binds the product/profile/snapshot ID and event watermark to owned object IDs, outgoing references and retained tombstones. The bundle contains one independently verifiable export artifact from each participating product:
 - versioned top-level manifest;
 - product identity and compatible export-format versions;
 - one independently verifiable export artifact per included product;
@@ -77,7 +77,7 @@ The bundle contains one independently verifiable export artifact from each parti
 - creation time and consistency/snapshot metadata;
 - optional separately encrypted credential/key package, only after explicit user action.
 
-The coordinator must report whether each product export succeeded. If Shelf or Viraz is unavailable or fails to export, the bundle must be labelled partial; it must never be reported as a complete backup.
+The coordinator must report whether each product export succeeded and reconcile references using only indexes from the same capture barrier. Present, version-changed and tombstoned targets are represented; unresolved/out-of-scope targets make the backup partial. If Shelf or Viraz is unavailable or fails to export, the bundle must be labelled partial; it must never be reported as a complete backup.
 
 Restore is staged into a new profile. Validate the manifest, archive paths, sizes, checksums, export schemas, and product compatibility before activating it. Each product restores its own payload; cross-product references are checked by stable IDs. Missing external files are reported. Credentials, device grants, and OS keys are excluded from v1; providers must be re-authenticated and devices paired again. Optional whole-archive encryption must use a reviewed standard, never custom cryptography.
 
