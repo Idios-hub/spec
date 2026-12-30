@@ -70,3 +70,11 @@ All notable changes to this specification are recorded here.
 - The system-architecture decision baseline is complete. Product implementation, migration, platform security proof, benchmarks and release conformance remain in progress.
 - Details marked OPEN remain implementation or conformance work unless a later ADR explicitly reopens the architecture choice.
 - Existing implementation behavior is not implied by accepted target requirements.
+
+
+## 2026-12-30 — CPD-004 / ADR-0028
+
+- Accepted the closed, versioned IDIOS host-operation registry for Viraz requests.
+- Added the normative v1 operation catalogue, target/grant constraints, host-derived risk/classification/confirmation, bounded result rules, failure codes, audit fields, and explicit exclusions.
+- Added the host-operation descriptor schema and replaced caller-supplied risk/classification/summary hints in the host-capability request envelope with operation contract version and typed target.
+- Updated product integration, contract catalog, and CPD register. Implementation and conformance remain pending.
