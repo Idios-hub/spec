@@ -11,7 +11,8 @@
     "barrier_id",
     "generated_at",
     "summary",
-    "entries"
+    "entries",
+    "unavailable_indexes"
   ],
   "properties": {
     "format": {
@@ -43,15 +44,38 @@
         "version_changed_count",
         "known_deleted_count",
         "unresolved_count",
-        "out_of_scope_count"
+        "out_of_scope_count",
+        "unavailable_index_count"
       ],
       "properties": {
-        "total_references": { "type": "integer", "minimum": 0 },
-        "present_count": { "type": "integer", "minimum": 0 },
-        "version_changed_count": { "type": "integer", "minimum": 0 },
-        "known_deleted_count": { "type": "integer", "minimum": 0 },
-        "unresolved_count": { "type": "integer", "minimum": 0 },
-        "out_of_scope_count": { "type": "integer", "minimum": 0 }
+        "total_references": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "present_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "version_changed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_deleted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out_of_scope_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_index_count": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "entries": {
@@ -71,7 +95,13 @@
           "target_state"
         ],
         "properties": {
-          "source_product_id": { "enum": ["idios", "shelf", "viraz"] },
+          "source_product_id": {
+            "enum": [
+              "idios",
+              "shelf",
+              "viraz"
+            ]
+          },
           "source_profile_id": {
             "type": "string",
             "format": "uuid",
@@ -86,7 +116,13 @@
             "format": "uuid",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
-          "target_product_id": { "enum": ["idios", "shelf", "viraz"] },
+          "target_product_id": {
+            "enum": [
+              "idios",
+              "shelf",
+              "viraz"
+            ]
+          },
           "target_profile_id": {
             "type": "string",
             "format": "uuid",
@@ -101,14 +137,63 @@
             "format": "uuid",
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
-          "expected_target_version": { "type": "integer", "minimum": 1 },
-          "observed_target_version": { "type": "integer", "minimum": 1 },
+          "expected_target_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "observed_target_version": {
+            "type": "integer",
+            "minimum": 1
+          },
           "target_state": {
-            "enum": ["present", "version_changed", "known_deleted", "unresolved", "out_of_scope"]
+            "enum": [
+              "present",
+              "version_changed",
+              "known_deleted",
+              "unresolved",
+              "out_of_scope"
+            ]
           },
           "tombstone_deleted_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      }
+    },
+    "unavailable_indexes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "reason_code"
+        ],
+        "properties": {
+          "product_id": {
+            "enum": [
+              "idios",
+              "shelf",
+              "viraz"
+            ]
+          },
+          "profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "reason_code": {
+            "enum": [
+              "snapshot_unavailable",
+              "reference_index_missing",
+              "reference_index_invalid",
+              "profile_out_of_scope"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500
           }
         }
       }
