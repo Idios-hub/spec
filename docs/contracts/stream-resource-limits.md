@@ -29,7 +29,7 @@ All limits are per exact product/profile and are upper bounds. A product may con
 
 | Resource | v1 ceiling per profile | Accounting rule |
 |---|---:|---|
-| Concurrent egress streams, aggregate | 8 | Includes SSE, document-content and export-artifact response streams; all class limits also apply |
+| Concurrent egress streams, aggregate | 8 | Includes SSE, document-content, export-artifact/reference-index and snapshot-page response streams; all class limits also apply |
 | Concurrent SSE event streams | 4 | Includes durable events and any multiplexed ephemeral output |
 | Concurrent document-content streams | 4 | Shelf PDF GET/Range responses |
 | Concurrent export-artifact/reference-index streams | 2 | Includes backup/export archive and reference-index downloads |
@@ -49,7 +49,7 @@ A stream consumes every applicable class and aggregate quota. For example, an ev
 | Application/proxy buffer for one egress stream | 256 KiB |
 | Total application/proxy stream-buffer budget per process/profile | 2 MiB |
 | One durable-event envelope | 64 KiB |
-| Durable-event queue per SSE stream | 128 events **and** 256 KiB, whichever is reached first |
+| Durable-event queue per SSE stream | 128 events **and** 192 KiB, whichever is reached first |
 | Ephemeral-output queue per SSE stream | 64 KiB |
 | Upload receive buffer per chunk request | 64 KiB |
 | Aggregate upload receive buffers per profile | 512 KiB |
@@ -58,7 +58,7 @@ The 2 MiB budget includes all application-level queued copies for streams handle
 
 High-water behavior begins at 75% of a stream queue's byte limit; the producer pauses or stops reading upstream. It resumes after the queue falls below 50%. The aggregate 2 MiB profile budget is always enforced even when individual streams remain below their own limits. No stream may allocate an unbounded queue to avoid a quota response or a disconnect.
 
-Ephemeral output is shed or coalesced before durable events. Durable events are never silently dropped, coalesced, or converted into ephemeral messages to satisfy a memory limit.
+The durable-event queue and ephemeral queue share the 256 KiB per-stream egress budget: durable bytes are capped at 192 KiB, ephemeral bytes at 64 KiB, and framing/other application buffering must fit in the remaining aggregate budget. Ephemeral output is shed or coalesced before durable events. Durable events are never silently dropped, coalesced, or converted into ephemeral messages to satisfy a memory limit.
 
 ## 3. Time bounds
 
@@ -118,7 +118,7 @@ ADR-0031 remains normative: 4 MiB fixed-size chunks (except the final chunk), pe
 
 ### 5.3 Snapshot pages and backup artifacts
 
-Snapshot pages are immutable and may be fetched repeatedly with the same snapshot/page cursor. Disconnecting a page response does not release or cancel its snapshot. A page is limited to 1 MiB and two page reads may be active per profile.
+Snapshot pages are immutable and may be fetched repeatedly with the same snapshot/page cursor. Each page response consumes one aggregate egress-stream slot and one snapshot-page-read slot. Disconnecting a page response does not release or cancel its snapshot. A page is limited to 1 MiB and two page reads may be active per profile.
 
 Prepared export artifacts and reference indexes are immutable snapshot content. Their GET/HEAD endpoints support a strong SHA-256 ETag, exact Content-Length, and a single byte range with 206/416 and strong If-Range behavior. A client resumes only against the same snapshot identity and validator. Artifact transfer uses the binary idle/absolute limits above. A snapshot must remain valid while a transfer is active; a client that needs more time renews the snapshot before expiry, subject to the two-hour absolute lifetime. Releasing/expiring a snapshot makes later reads unavailable but does not undo a completed download.
 
