@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/shelf-deep-link-resolve-request.schema.json",
+  "title": "Shelf deep-link resolution request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uri"],
+  "properties": {
+    "uri": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^shelf://",
+      "description": "Canonical or explicitly supported legacy Shelf URI. Strict grammar and target authorization are enforced by the Shelf resolver."
+    }
+  }
+}
