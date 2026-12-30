@@ -152,14 +152,14 @@ If a crash occurs between writing a staged chunk and recording its receipt, reco
 
 The session's durable Operation ID is created and returned at import-session creation, and remains the receipt for every chunk, completion, cancellation and terminal result. Completion returns 202 while verification/commit is pending, or a confirmed terminal result when the commit has already completed. Repeated completion for the same import returns the same Operation and never creates a second Document. A repeated completion after commit returns the original document identity.
 
-A failed checksum or PDF validation leaves no canonical document. The session becomes failed, exposes a stable failure code without private paths/content, and its staging data is removed according to the cleanup policy. A corrected file requires a new import session; accepted chunks are not overwritten in place.
+A failed checksum or PDF validation leaves no canonical document. The session becomes failed, its Operation becomes failed with effect_status=none, exposes a stable failure code without private paths/content, and its staging data is removed according to the cleanup policy. A corrected file requires a new import session; accepted chunks are not overwritten in place.
 
 ### 3.6 Cancel, disconnect, expiry and cleanup
 
 - `DELETE /v1/documents/imports/{import_id}` cancels a receiving session idempotently and schedules deletion of its partial staging data. Repeating cancellation is safe.
 - During verification/commit, cancellation follows ADR-0029 on the same import Operation: it is a request, not proof of rollback. If cancellation wins before the atomic document-commit point, the Operation becomes cancelled with no document. If commit already won, cancellation returns 409 `import_already_committed` and the committed document reference.
 - Cancelling or disconnecting an individual chunk request does not cancel the whole import session. A client disconnect after completion dispatches must query/retry the same completion intent and must never create a new import blindly.
-- An inactive session expires after 24 hours without a successful session operation; every session expires no later than 72 hours after creation. Expiry is terminal, rejects further chunks/completion with 410, and schedules private staging cleanup.
+- A session expires 24 hours after its last newly accepted and durably verified chunk; status polling and duplicate-chunk retries do not extend the idle deadline. Every session expires no later than 72 hours after creation. Expiry is terminal, maps the import Operation to failed with effect_status=none, rejects further chunks/completion with 410, and schedules private staging cleanup.
 - Cleanup is idempotent, crash-recoverable and bounded. It removes only Shelf-owned temporary data for the exact import ID; it never deletes a committed document or external source file. Cleanup failures are reported as maintenance state and retried; they do not make a partial import visible.
 - On profile shutdown/restart, unexpired sessions remain resumable. Expired/cancelled/failed staging is eligible for cleanup. The single-writer profile lock serializes recovery and cleanup with writes.
 
