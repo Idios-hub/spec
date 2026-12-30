@@ -28,7 +28,7 @@ This register does not authorize implementation. Rows may be resolved by an acce
 | CPD-004 | P0 | Host operation registry | **RESOLVED — ADR-0028 accepted.** IDIOS exposes a closed, versioned allowlist with typed operation contracts; effective risk/classification/confirmation are host-derived. | IDIOS domains, Viraz, spec | Implement the registry and each enabled operation through its owning Application service; publish discovery and prove per-operation authorization/conformance. |
 | CPD-005 | P0 | Operation/task outcome model | **RESOLVED — ADR-0029 accepted.** Every side-effecting command has a durable Operation; Tasks are separate orchestration records; cancellation, partial effects, outcome_unknown, retry safety and reconciliation are normative. | All product API owners | Implement owner-scoped durable records, transitions, idempotency and reconciliation; conformance remains pending. |
 | CPD-006 | P0 | Event replay and resynchronization | **RESOLVED — ADR-0030 accepted.** Per-profile event sequence/epoch, opaque scope-bound cursors, at-least-once delivery, durable/ephemeral separation, snapshot watermark, staged snapshot installation, replay handoff, retention and restore behavior are normative. | IDIOS, Shelf, Viraz | Implement owner-specific event logs and snapshot APIs; prove crash-safe replay, scope enforcement, retention and recovery conformance. |
-| CPD-007 | P0 | Shelf document transfer | The contract says content is streamed but does not define HTTP Range behavior, PDF.js partial reads, resumable import/upload, content integrity on interrupted transfers, or import idempotency. | Shelf, IDIOS | Define range responses (206/416), ETag/content length/content range behavior, import streaming protocol, chunk/whole-object checksums, cancellation, resume/retry, and cleanup of incomplete imports. |
+| CPD-007 | P0 | Shelf document transfer | **RESOLVED — ADR-0031 accepted.** Immutable PDF byte-range reads and resumable, checksummed import sessions are normative. | Shelf, IDIOS, spec | Implement the import/read protocols and prove browser, crash-recovery, checksum, cleanup and proxy conformance; implementation remains pending. |
 | CPD-008 | P1 | Deep-link resolution | shelf:// deep-link forms are named, but OS URI registration, IDIOS integrated URL fallback, unknown/deleted IDs, profile targeting, and browser behavior are not defined. | Shelf, IDIOS | Define one canonical object reference and deterministic resolution rules for standalone, integrated browser, installed desktop, and unsupported external browsers. |
 | CPD-009 | P1 | Integrated UI asset contract | The IDIOS same-origin asset prefixes and version pinning are described, but product UI manifest shape, content hash/integrity, cache invalidation, route ownership, CSP, and asset rollback semantics are incomplete. | IDIOS, Shelf, Viraz | Define signed/hashed UI asset manifest and compatibility fields, immutable asset URL strategy, cache policy, CSP/origin rules, deep-link route handoff, and rollback behavior. |
 | CPD-010 | P1 | Cross-product backup consistency | Product-owned immutable snapshots and a short barrier are specified, but snapshots are taken by independent owners. The contract does not state whether the backup represents one global instant or a bounded set of per-product instants, nor how references changing during the barrier are reported. | IDIOS, Shelf, Viraz | Define the consistency guarantee honestly (likely coordinated per-product point-in-time snapshots, not a distributed atomic transaction), record per-product snapshot times/IDs, and specify reference/tombstone reconciliation and partial status. |
@@ -140,26 +140,19 @@ Normative details: [ADR-0030](../decisions/ADR-0030-durable-event-cursors-and-re
 
 **Conformance remains pending:** IDIOS, Shelf and Viraz must implement their own owner-scoped event logs/snapshot APIs and prove replay, retention, authorization and crash recovery. CPD-013 still owns exact stream quotas/backpressure; CPD-015 owns user-visible projection freshness.
 
-### CPD-007 — PDF content transfer
+### CPD-007 — Accepted Shelf PDF content transfer
 
-Proposed content-read behavior:
-- Document metadata exposes strong ETag, content length, media type and a stable content version.
-- Content reads support HTTP Range requests for byte ranges, including 206 Partial Content and 416 Range Not Satisfiable.
-- Responses include Content-Range, Accept-Ranges, ETag and Content-Length as appropriate.
-- A range read is authorized against the current Shelf document/profile grant; it never exposes a storage path.
-- Interrupted reads can be resumed from the last verified byte range while the ETag/version remains unchanged. If the document version changes, the client restarts against the new version rather than combining bytes from different versions.
-- The server applies bounded concurrent range streams and cancellation/backpressure rules.
+**Status: ACCEPTED — ADR-0031.** Shelf v1 uses immutable PDF representations with strong content-derived ETags and single byte-range reads; imports use durable owner-scoped sessions, fixed 4 MiB chunks, per-chunk SHA-256 verification, server-computed whole-object SHA-256, recoverable commit, and bounded cancellation/expiry cleanup.
 
-Proposed import behavior:
-- Import is streamed, not placed as a multi-megabyte base64 field in JSON.
-- The owner creates an import/upload session with a durable ID, declared size/media type and optional expected checksum.
-- The client streams bytes or bounded chunks; the server computes the authoritative checksum and rejects size/type/integrity mismatch.
-- An import becomes a canonical Shelf document only after all bytes are verified and the content plus metadata commit succeeds.
-- An interrupted/uncommitted upload is not visible as a complete document and is cleaned up by an explicit abort or bounded expiry policy.
-- Retrying the same import intent reuses its idempotency key and upload identity; it must not create duplicate canonical documents.
+- PDF reads support GET/HEAD, single `bytes` ranges, 206 for satisfiable ranges, 416 plus `Content-Range: bytes */N` for unsatisfiable ranges, strong ETags, If-Match/If-None-Match/If-Range, exact Content-Length, and bounded streaming. Multi-range and malformed Range requests are ignored and receive the full 200 representation.
+- Content bytes are immutable after commit; replacing content creates a new UUIDv7 document identity. Same-hash imports remain distinct document records unless Shelf internally deduplicates physical storage.
+- Import sessions persist across runtime restart, expire after 24 hours idle and 72 hours absolute, and are resumed from server-reported received chunk ranges. Every chunk has an exact Content-Range/length and required SHA-256 digest; accepted chunks cannot be overwritten with different bytes.
+- One import is one durable Shelf Operation from session creation through commit/cancel/failure. Chunk PUTs update that Operation's durable progress; they do not create one Operation per chunk. Completion is idempotent by import/Operation identity and publishes a Document only after complete-byte and PDF validation plus recoverable content/metadata commit.
+- Incomplete, cancelled, failed, and expired staging is private, never appears as a complete Document, and is removed by bounded idempotent cleanup. Browser access remains through the IDIOS same-origin proxy in integrated mode; no raw path or IPC endpoint is exposed.
 
-The exact single-stream versus resumable-chunk protocol, limits, and cleanup TTL remain open for Shelf to propose and the owner to approve.
+Normative details: [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md), [Product Integration Contract](product-integration.md), [shelf-document-import-request.schema.json](../../schemas/shelf-document-import-request.schema.json), and [shelf-document-import-session.schema.json](../../schemas/shelf-document-import-session.schema.json).
 
+**Conformance remains pending:** Shelf must prove interrupted upload/resume, duplicate/chunk-conflict handling, checksum mismatch rejection, crash recovery around commit, cleanup, PDF.js partial loading, exact HTTP headers and proxy streaming in actual browser builds. CPD-013 still owns global stream quotas/backpressure; CPD-012 owns the wider endpoint retry/error matrix.
 
 ## CPD-001 and CPD-002 accepted decisions
 
