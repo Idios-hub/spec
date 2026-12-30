@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/stream-resource-limits.schema.json",
+  "title": "Effective per-profile stream resource limits",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product_id",
+    "build_id",
+    "profile_id",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "product_id": {
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 7
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_concurrent_egress_streams_per_profile",
+        "max_concurrent_event_streams_per_profile",
+        "max_concurrent_document_content_streams_per_profile",
+        "max_concurrent_export_artifact_streams_per_profile",
+        "max_active_import_sessions_per_profile",
+        "max_active_upload_chunks_per_profile",
+        "max_parallel_chunks_per_import",
+        "max_active_snapshot_sessions_per_profile",
+        "max_concurrent_snapshot_page_reads_per_profile",
+        "snapshot_page_max_bytes",
+        "max_buffered_stream_bytes_per_stream",
+        "max_buffered_stream_bytes_per_profile",
+        "max_event_envelope_bytes",
+        "max_event_queue_events_per_stream",
+        "max_event_queue_bytes_per_stream",
+        "max_ephemeral_queue_bytes_per_stream",
+        "max_upload_receive_buffer_bytes_per_chunk",
+        "max_upload_receive_buffer_bytes_per_profile",
+        "event_heartbeat_seconds",
+        "stalled_consumer_disconnect_seconds",
+        "event_stream_max_duration_seconds",
+        "binary_stream_idle_timeout_seconds",
+        "binary_stream_max_duration_seconds",
+        "upload_chunk_idle_timeout_seconds",
+        "upload_chunk_max_duration_seconds",
+        "snapshot_default_ttl_seconds",
+        "snapshot_max_lifetime_seconds"
+      ],
+      "properties": {
+        "max_concurrent_egress_streams_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "max_concurrent_event_streams_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "max_concurrent_document_content_streams_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "max_concurrent_export_artifact_streams_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_active_import_sessions_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_active_upload_chunks_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "max_parallel_chunks_per_import": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "max_active_snapshot_sessions_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_concurrent_snapshot_page_reads_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "snapshot_page_max_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "max_buffered_stream_bytes_per_stream": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "max_buffered_stream_bytes_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2097152
+        },
+        "max_event_envelope_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "max_event_queue_events_per_stream": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "max_event_queue_bytes_per_stream": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "max_ephemeral_queue_bytes_per_stream": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "max_upload_receive_buffer_bytes_per_chunk": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "max_upload_receive_buffer_bytes_per_profile": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 524288
+        },
+        "event_heartbeat_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "stalled_consumer_disconnect_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "event_stream_max_duration_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "binary_stream_idle_timeout_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "binary_stream_max_duration_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7200
+        },
+        "upload_chunk_idle_timeout_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "upload_chunk_max_duration_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "snapshot_default_ttl_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "snapshot_max_lifetime_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7200
+        }
+      }
+    }
+  }
+}
