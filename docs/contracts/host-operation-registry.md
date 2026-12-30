@@ -39,7 +39,7 @@ Unknown, disabled, deprecated, incompatible, malformed, out-of-scope, expired, o
 
 ## 3. Common request envelope
 
-The common envelope is defined by [host-capability-request.schema.json](../../schemas/host-capability-request.schema.json). It includes request/session/task IDs, scope handle, operation ID and contract version, a typed target selector, typed operation arguments, and a caller-requested deadline. It does not accept caller-authoritative risk, classification, or confirmation summaries.
+The common envelope is defined by [host-capability-request.schema.json](../../schemas/host-capability-request.schema.json). The initial typed request variants and result envelopes are defined by [host-operation-payloads.schema.json](../../schemas/host-operation-payloads.schema.json); registry entry metadata is defined by [host-operation-descriptor.schema.json](../../schemas/host-operation-descriptor.schema.json). It includes request/session/task IDs, scope handle, operation ID and contract version, a typed target selector, typed operation arguments, and a caller-requested deadline. It does not accept caller-authoritative risk, classification, or confirmation summaries.
 
 For each operation, the host selects and validates the operation-specific argument schema registered in this document and published through the registry descriptor schema. JSON Schema is necessary but not sufficient: domain validation, grant scope, current resource state, policy, and optimistic concurrency remain mandatory.
 
