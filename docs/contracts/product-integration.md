@@ -3,7 +3,7 @@
 **Status:** ACCEPTED architecture and protocol baseline; v1 payload details are normative drafts for implementation  
 **Contract family:** idios.product-integration  
 **Version:** 1.0.0  
-**Date:** 2026-12-29
+**Date:** 2026-12-30
 
 ## 1. Ownership
 
