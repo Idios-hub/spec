@@ -2,7 +2,7 @@
 
 **State:** SYSTEM ARCHITECTURE BASELINE ACCEPTED — CONTRACT DETAIL AUDIT IN PROGRESS  
 **Normative baseline:** Product and repository boundaries, ownership, local runtime topology, and transport direction are accepted. Fine-grained wire semantics and several security/lifecycle details remain open or proposed; implementation conformance is pending.  
-**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; data ownership; backup/restore direction; LAN security direction; privacy/retention; Nodecode supply chain; release/rollback direction; and provisional resource budgets are specified. The top-level composition is settled; not every API payload, peer-authentication detail, lease edge case, or event-recovery behavior is frozen.
+**Accepted system architecture:** IDIOS, Viraz, and Shelf product boundaries; local runtime topology; data ownership; backup/restore direction; LAN security direction; privacy/retention; Nodecode supply chain; release/rollback direction; and provisional resource budgets are specified. The top-level composition is settled; not every product-specific API payload, stream quota, or implementation-conformance detail is frozen.
 
 ## Status meanings
 
@@ -24,7 +24,7 @@
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
 | Logical architecture and domain boundaries | ESTABLISHED | IDIOS modular monolith plus supervised local Viraz/Shelf runtimes over OS IPC; Product Integration Contract v1 and logical domain map accepted. Platform implementation/tests pending |
 | Repository responsibilities and ownership | ESTABLISHED | IDIOS, Viraz, Shelf, spec, and Nodecode ownership defined; Engine retired (GitHub archive toggle still administrative); Nodecode upstream/fork policy accepted |
-| Cross-repository contracts and communication | BASELINE ACCEPTED; DETAIL AUDIT OPEN | Ownership and transport direction are established. The host-capability API direction has been clarified; idempotency, task/operation lifecycle, cancellation and event semantics have a proposed common document. P0/P1 gaps are tracked in [contract-detail-register.md](docs/contracts/contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5); CPD-001 through CPD-003 are resolved by accepted ADR-0025 (OS-user trust boundary), ADR-0026 (OS-held single-writer lock and generation fencing), and ADR-0027 (session-bound workspace grants and per-operation decisions); implementation and per-platform conformance remain pending |
+| Cross-repository contracts and communication | BASELINE ACCEPTED; DETAIL AUDIT OPEN | Ownership and transport direction are established. The host-capability API direction, durable Operation/Task lifecycle, event replay and snapshot resynchronization are accepted in ADR-0028 through ADR-0030. Remaining P0/P1 wire details and implementation conformance are tracked in [contract-detail-register.md](docs/contracts/contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5); CPD-001 through CPD-006 are resolved by accepted ADR-0025 through ADR-0030; implementation and per-platform conformance remain pending |
 | Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
 | Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
 | Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0027 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
@@ -84,3 +84,7 @@ The top-level delegated system-architecture choices are recorded in ADR-0014 thr
 
 - **ADR-0029 — Accepted:** every side-effecting command returns a durable owner-scoped Operation; long-running orchestration uses a separate Task. Cancellation, partial effects, outcome_unknown, idempotency and owner-controlled reconciliation have normative semantics. CPD-005 is resolved as specification; implementation/conformance pending.
 - CPD-001 through CPD-005 are now resolved as specification decisions. CPD-006 and CPD-007 remain P0 contract work.
+
+
+- **ADR-0030 — Accepted:** durable per-profile event sequence and epoch, opaque scope-bound cursors, at-least-once delivery, durable/ephemeral separation, consistent snapshot watermark, staged atomic projection replacement, replay/live handoff, retention and restore semantics. CPD-006 is resolved as specification; product implementation and recovery conformance pending.
+- CPD-001 through CPD-006 are resolved as specification decisions. CPD-007 remains the next P0 contract item; CPD-013 stream quotas/backpressure and CPD-015 UI freshness remain separately open.
