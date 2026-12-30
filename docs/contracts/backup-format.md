@@ -1,11 +1,11 @@
-# Integrated Workspace Backup Format v1
+# Integrated Workspace Backup Format v1.1
 
 **Status:** ACCEPTED  
 **Format ID:** org.idios.workspace-backup  
-**Version:** 1.0.0  
+**Version:** 1.1.0 (readers also accept legacy 1.0.0 with reduced guarantees)  
 **Container:** ZIP64  
 **Extensions:** .idiosbackup (plain archive), .idiosbackup.age (age-encrypted archive)  
-**Date:** 2026-12-29
+**Date:** 2026-12-30
 
 ## 1. Ownership
 
@@ -30,34 +30,39 @@ A product export is self-contained for that product's canonical records and prod
 
 ## 3. manifest.json
 
-The top-level manifest validates against schemas/workspace-backup-manifest.schema.json. Required fields include:
+The top-level manifest validates against [workspace-backup-manifest.schema.json](../../schemas/workspace-backup-manifest.schema.json). New writers MUST produce format version 1.1.0. It records:
 - format ID and semantic version;
 - backup UUID and creation time;
 - source workspace ID;
 - status: complete or partial;
 - portability: self-contained or external-dependencies;
-- exact product version, export version, snapshot ID and artifact checksum for each product;
-- total archive artifact inventory;
-- cross-product references and any missing/unavailable external sources;
+- exact product version, export version, snapshot ID/time, profile ID, event stream epoch/watermark, product reference-index path, and artifact checksum for each successfully captured product;
+- a bounded capture-window consistency model, barrier ID, monotonic window duration, and explicit `global_atomic_snapshot: false` declaration;
+- total archive artifact inventory, including product reference indexes and the coordinator reconciliation report;
+- cross-product references with target states (present, version_changed, known_deleted, unresolved, out_of_scope) and any missing/unavailable external sources;
 - omitted content and a machine-readable reason.
 
-The archive is COMPLETE only when IDIOS, Shelf, and Viraz exports succeed and each product-managed file is represented and checksum-verified. A complete archive can still have external dependencies; in that case portability is external-dependencies and each omitted external source is listed. Missing required product exports or managed content makes the backup PARTIAL.
+The archive is COMPLETE only when all three product snapshots/artifacts and managed content are complete and checksum-verified, capture skew is proven to be at most 30 seconds, all reference indexes and the reconciliation report validate, and every cross-product reference resolves to a captured target or an included owner tombstone. A known-deleted target is faithfully represented and does not by itself make the archive PARTIAL. An unresolved or out-of-scope target does. A complete archive can still have external dependencies; in that case portability is `external-dependencies` and each omitted external source is listed. Missing required product exports or managed content makes the backup PARTIAL.
 
-## 4. Snapshot barrier
+## 4. Bounded per-product snapshot capture
 
-The coordinator uses a two-phase product snapshot barrier:
+The integrated archive does not represent one global atomic instant. IDIOS, Shelf, and Viraz use separate owner-controlled data stores and event logs; no distributed database transaction exists. Format 1.1.0 therefore guarantees **bounded per-product point-in-time snapshots**, not global atomicity.
 
-1. Create a unique backup ID and ask IDIOS, Shelf and Viraz to prepare immutable snapshots.
-2. Each owner product flushes current writes, takes a transactionally consistent database snapshot, freezes the associated managed-file inventory, and returns a snapshot ID/token.
-3. The coordinator commits the barrier only when all required products report ready. Each product then releases normal writes while retaining its immutable snapshot for export.
-4. If any product fails to prepare before the 30-second deadline, the coordinator aborts all prepared snapshots. A PARTIAL archive may be produced only with an explicit user choice and a clear omissions list; it is never labelled COMPLETE.
-5. The coordinator streams each product-owned export artifact, verifies SHA-256 and byte count, writes the manifest, then releases snapshot artifacts.
+1. IDIOS creates a backup UUID and a separate barrier UUID, selects the participating product profiles, and dispatches `POST /v1/exports/snapshots` to all three products concurrently.
+2. Each owner captures a transactionally consistent view of its own records, the durable event high-watermark/epoch, its reference index/tombstones, and the managed-content inventory at one local consistency boundary. It pins the exact immutable content generations or creates a stable copy.
+3. Each product returns a ready immutable snapshot only after its content inventory and reference index are stable. Its `snapshot_at` is diagnostic UTC time; `snapshot_id`, `stream_epoch`, and `watermark_sequence` identify the exact owner-side capture.
+4. The capture window runs from the coordinator's monotonic instant before the first prepare dispatch to receipt of the final required ready response. All requests are dispatched concurrently. Its duration MUST be at most 30,000 ms; that measured duration is the conservative upper bound on skew between product capture points.
+5. Normal writes continue after each product has established and pinned its own snapshot. No global write lock or multi-product write pause is held while the coordinator streams large artifacts. Snapshot data and pinned bytes remain immutable while later writes/deletes proceed.
+6. IDIOS verifies the product artifact and reference-index checksums, then reconciles references using only indexes from the same barrier. The coordinator records the capture window, each product's snapshot metadata, and the reconciliation report in `manifest.json`.
+7. If a required product is not ready within 30 seconds, a snapshot/artifact is invalid, or the reference report cannot be verified, the attempt cannot be COMPLETE. IDIOS releases all prepared snapshots and may retry once using a new barrier ID; snapshots from separate attempts are never mixed.
+8. If retry also fails, IDIOS may create a PARTIAL archive only after explicit user choice. It lists every missing product, content item, unresolved reference or other omission. Otherwise no integrated archive is published.
+9. After archive verification, IDIOS releases each owner snapshot. If the coordinator crashes, owner snapshots expire under their declared TTL and a recovery janitor releases orphaned snapshots.
 
-Cross-product database transactions do not exist. Cross-product consistency is defined by this short coordinated barrier plus stable IDs/tombstones, not by opening all product databases in one transaction.
+The capture window is a bound on the time between independent owner snapshots, not a distributed transaction. The archive MUST NOT call itself globally atomic or imply that every cross-product relationship existed at one identical instant.
 
 ## 5. External references
 
-External files and services are never copied implicitly. Each external reference is recorded with owning product, stable reference ID, source type, last-known display name, size/fingerprint when available, and availability at backup time. A user may opt to include accessible external files; the archive then includes them with content checksums and a clear mapping back to the original reference.
+External files and services are never copied implicitly. Each external reference is recorded with owning product, stable reference ID, source type, last-known display name, size/fingerprint when available, and availability at the product snapshot. A user may opt to include specifically selected accessible external files; the archive then includes them with content checksums and a clear mapping back to the original reference. An omitted or unavailable external file changes portability to `external-dependencies` but does not, by itself, make an otherwise complete product backup PARTIAL.
 
 ## 6. Encryption
 
@@ -67,13 +72,13 @@ OS secrets, provider credentials, device pairing credentials, session cookies, a
 
 ## 7. Restore
 
-Restore is always staged into a new profile:
+Restore is always staged into new product profiles. For format 1.1.0, the coordinator validates the capture-window and reference-reconciliation metadata before importing any product:
 
 1. Verify archive format, path safety, duplicate paths, entry count/size limits and checksums.
 2. Validate every product export schema and compatibility range before modifying data.
 3. Ask each product to import its own artifact into a new staging profile.
-4. Verify required product records and managed files; resolve cross-product references by stable IDs.
-5. Report missing external files and unresolved references.
+4. Verify product-owned reference-index and reconciliation-report artifacts. Keep known-deleted targets as deleted/stale references; do not recreate or cascade-delete them.
+5. Resolve present targets through their owner products, and report any unresolved/out-of-scope references and missing external files.
 6. Activate the new workspace only when every required product restore succeeds. Otherwise retain the staged profile for diagnosis or discard it after explicit user action; never partially overwrite the current workspace.
 
 ## 8. Resource and safety limits
@@ -90,10 +95,12 @@ Backups are user-owned files outside the product's automatic cleanup. Each produ
 
 ## 10. Product API requirements
 
-Each product MUST implement the common snapshot and restore endpoints in the [Product Integration Contract](product-integration.md): prepare immutable snapshot, read snapshot state, stream export artifact, abort/release snapshot, validate product archive, restore into a new profile, inspect restore task, activate, and discard an unactivated staging profile. Only the owner product reads or writes its own database/content store. IDIOS orchestrates the product APIs and assembles the top-level ZIP64 container.
+Each product MUST implement the common snapshot and restore endpoints in the [Product Integration Contract](product-integration.md): prepare immutable snapshot, read snapshot state, stream the product export artifact and reference index, abort/release snapshot, validate product archive, restore into a new profile, inspect restore task, activate, and discard an unactivated staging profile. Snapshot state and reference index MUST be captured from the same database/event consistency boundary. Only the owner product reads or writes its own database/content store. Only the owner product reads or writes its own database/content store. IDIOS orchestrates the product APIs and assembles the top-level ZIP64 container.
 
 ## 11. Reference schemas
 
 - Backup manifest schema: ../../schemas/workspace-backup-manifest.schema.json
+- Product snapshot reference index: ../../schemas/product-backup-reference-index.schema.json
+- Cross-product reconciliation report: ../../schemas/backup-reference-reconciliation.schema.json
 - Cross-product reference schema: ../../schemas/cross-product-reference.schema.json
 - Product lock/runtime manifest schema: ../../schemas/product-runtime-manifest.schema.json
