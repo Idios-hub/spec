@@ -18,6 +18,15 @@ All notable changes to this specification are recorded here.
 - Updated IDIOS and Shelf integration specs, file references, contract catalog, schema index, status and Issue #5.
 - CPD-008 is resolved as specification only; desktop OS registration, real browser/PWA and integrated-route conformance remain pending.
 
+## 2026-12-30 — CPD-009 / ADR-0033
+
+- Accepted the optional per-product integrated UI asset contract with a versioned manifest, signed product-lock pin, runtime-descriptor digest match, and complete transitive asset inventory.
+- Defined fixed Shelf/Viraz route and API prefixes, IDIOS-owned HTML shell and static asset host, content-addressed URLs, SHA-256/SRI verification, MIME/path validation, and fail-closed UI activation.
+- Defined private immutable asset caching, no-store session/bootstrap/API defaults, strict host-owned CSP, no remote browser provider calls, and no integrated service workers.
+- Bound product runtime, descriptor, UI manifest and assets into one atomic per-product update/rollback generation.
+- Extended product runtime lock and product descriptor schemas and added integrated-ui-asset-manifest.schema.json.
+- CPD-009 is resolved as specification only; build packaging, actual browser/CSP/SRI, cache, update-skew and rollback conformance remain pending.
+
 ## 2026-12-29
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
