@@ -37,3 +37,4 @@ All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas
 | [profile-restore-mapping.schema.json](profile-restore-mapping.schema.json) | Source-to-target profile identity mapping for staged workspace restore | C-015 / ADR-0035 |
 
 | [problem-details.schema.json](problem-details.schema.json) | Common RFC 9457 API error response with stable code, request ID, effect certainty and retry directive | ADR-0036 / C-012 |
+| [stream-resource-limits.schema.json](stream-resource-limits.schema.json) | Effective per-profile streaming concurrency, buffer, queue, timeout, snapshot and upload limits | ADR-0037 / C-012 |
