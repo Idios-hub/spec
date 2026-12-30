@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/operation-task-state.schema.json",
+  "title": "Common durable operation and task state representation",
+  "$defs": {
+    "uuid7": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{12}$" },
+    "effect_status": { "enum": ["none", "partial", "committed", "unknown"] },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation_id", "owner_product", "profile_id", "operation", "contract_version", "state", "effect_status", "created_at", "updated_at"],
+      "properties": {
+        "operation_id": { "$ref": "#/$defs/uuid7" },
+        "owner_product": { "enum": ["idios", "shelf", "viraz"] },
+        "profile_id": { "$ref": "#/$defs/uuid7" },
+        "operation": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contract_version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$" },
+        "task_id": { "$ref": "#/$defs/uuid7" },
+        "state": { "enum": ["queued", "running", "cancel_requested", "succeeded", "failed", "cancelled", "outcome_unknown"] },
+        "effect_status": { "$ref": "#/$defs/effect_status" },
+        "result": { "type": ["object", "null"] },
+        "error": { "type": ["object", "null"] },
+        "reconciliation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["not_required", "pending", "running", "resolved", "manual_required"] },
+            "evidence_ref": { "type": ["string", "null"], "maxLength": 512 },
+            "last_checked_at": { "type": ["string", "null"], "format": "date-time" }
+          }
+        },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "succeeded" } }, "required": ["state"] }, "then": { "properties": { "effect_status": { "const": "committed" } } } },
+        { "if": { "properties": { "state": { "const": "cancelled" } }, "required": ["state"] }, "then": { "properties": { "effect_status": { "enum": ["none", "committed"] } } } },
+        { "if": { "properties": { "state": { "const": "failed" } }, "required": ["state"] }, "then": { "properties": { "effect_status": { "enum": ["none", "partial"] } } } },
+        { "if": { "properties": { "state": { "const": "outcome_unknown" } }, "required": ["state"] }, "then": { "properties": { "effect_status": { "const": "unknown" } } } }
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "owner_product", "profile_id", "state", "created_at", "updated_at", "step_summary"],
+      "properties": {
+        "task_id": { "$ref": "#/$defs/uuid7" },
+        "owner_product": { "enum": ["idios", "shelf", "viraz"] },
+        "profile_id": { "$ref": "#/$defs/uuid7" },
+        "state": { "enum": ["queued", "running", "cancel_requested", "succeeded", "partially_succeeded", "failed", "cancelled", "outcome_unknown"] },
+        "operation_ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/uuid7" } },
+        "step_summary": {
+          "type": "object", "additionalProperties": false,
+          "required": ["total", "succeeded", "failed", "cancelled", "pending", "unknown"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "succeeded": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "cancelled": { "type": "integer", "minimum": 0 },
+            "pending": { "type": "integer", "minimum": 0 },
+            "unknown": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "result": { "type": ["object", "null"] },
+        "error": { "type": ["object", "null"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/operation" },
+    { "$ref": "#/$defs/task" }
+  ]
+}
