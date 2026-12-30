@@ -35,5 +35,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0029: Durable Operation and Task outcome semantics](ADR-0029-durable-operation-and-task-outcome-semantics.md)
 - [ADR-0030: Durable event cursors and snapshot-consistent resynchronization](ADR-0030-durable-event-cursors-and-resynchronization.md)
 - [ADR-0031: Shelf document transfer, resumable import, and byte-range reads](ADR-0031-shelf-document-transfer.md)
+- [ADR-0032: Canonical Shelf deep links and deterministic resolution](ADR-0032-shelf-deep-link-resolution.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
