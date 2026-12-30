@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-runtime-lock-state.schema.json",
+  "title": "Trusted active product runtime lock state for one IDIOS installation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "installation_id",
+    "active_lock"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "installation_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 created by the trusted IDIOS installer for this installation lineage. Reinstallation is a new trust initialization, not a profile restore."
+    },
+    "active_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lock_id",
+        "lock_generation",
+        "manifest_version",
+        "manifest_sha256",
+        "signature_key_id",
+        "activated_at"
+      ],
+      "properties": {
+        "lock_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "lock_generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Unsigned 64-bit decimal string; reject values above 18446744073709551615. This is the highest successfully activated lock generation for this installation."
+        },
+        "manifest_version": {
+          "const": "1.2.0"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of RFC 8785 canonical product runtime manifest bytes."
+        },
+        "signature_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "activated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "$comment": "Private installation control metadata, not product/profile user data and not included in workspace backups. Update atomically only after validating the detached lock signature, package/launch digests, connected peer image, runtime identity and readiness. Same generation is accepted only with the same lock ID and manifest digest. Lower generations fail closed. A deliberate rollback is a newly signed 1.2.0 manifest with a strictly higher generation. Missing/corrupt state requires a trusted reinstall/recovery procedure; never silently reset it."
+}
