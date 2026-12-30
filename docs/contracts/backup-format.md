@@ -26,7 +26,7 @@ workspace.idiosbackup
     └── optional coordinator-owned shared artifacts only
 ~~~
 
-A product export is self-contained for that product's canonical records and product-managed content. Product exports are independently verifiable. Shelf PDFs are included only in Shelf's artifact; IDIOS does not include a second copy.
+A product export is self-contained for that product's canonical records and product-managed content. Product exports and reference indexes are independently verifiable. Shelf PDFs are included only in Shelf's export artifact; IDIOS does not include a second copy. Reference-index and reconciliation files contain IDs, types, versions and tombstone metadata only, never private content.
 
 ## 3. manifest.json
 
@@ -46,7 +46,7 @@ The archive is COMPLETE only when all three product snapshots/artifacts and mana
 
 ## 4. Bounded per-product snapshot capture
 
-The integrated archive does not represent one global atomic instant. IDIOS, Shelf, and Viraz use separate owner-controlled data stores and event logs; no distributed database transaction exists. Format 1.1.0 therefore guarantees **bounded per-product point-in-time snapshots**, not global atomicity.
+The integrated archive does not represent one global atomic instant. IDIOS, Shelf, and Viraz use separate owner-controlled data stores and event logs; no distributed database transaction exists. Format 1.1.0 therefore guarantees **bounded per-product point-in-time snapshots**, not global atomicity. A legacy 1.0.0 archive remains readable where supported, but has no proof of the 1.1 capture-window or snapshot-reference guarantees.
 
 1. IDIOS creates a backup UUID and a separate barrier UUID, selects the participating product profiles, and dispatches `POST /v1/exports/snapshots` to all three products concurrently.
 2. Each owner captures a transactionally consistent view of its own records, the durable event high-watermark/epoch, its reference index/tombstones, and the managed-content inventory at one local consistency boundary. It pins the exact immutable content generations or creates a stable copy.
