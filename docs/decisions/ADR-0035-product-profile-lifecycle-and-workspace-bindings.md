@@ -30,7 +30,7 @@ The IDIOS workspace is the IDIOS product profile itself: its `workspace_id` is e
 
 ## 2. Cardinality and binding
 
-- Each product may have zero or more profiles. A product catalog may designate zero or one active profile as its default. A default is a launch convenience only; it is not an active global profile and never authorizes implicit integration binding.
+- Each product may have zero or more profiles. A product catalog may designate zero or one active profile as its default. A default is a standalone picker convenience only (the initial highlighted choice requiring confirmation when multiple profiles exist); it is not an active global profile and never authorizes implicit integration binding.
 - Each IDIOS workspace has at most one active Shelf binding and at most one active Viraz binding. A binding is optional: an IDIOS workspace may exist without Shelf, without Viraz, or without either.
 - In v1, a Shelf or Viraz product profile may be actively bound to at most one IDIOS workspace. Reusing the same product profile across multiple IDIOS workspaces is not supported because it would defeat workspace isolation. An explicit detach releases the binding; the product profile itself remains intact and can then be attached elsewhere.
 - Standalone product clients are not additional IDIOS workspace bindings. They may attach to a profile already bound to IDIOS, but all clients attach to the same owner runtime and per-profile single-writer boundary.
@@ -52,7 +52,7 @@ The IDIOS workspace is the IDIOS product profile itself: its `workspace_id` is e
 - No product may infer its profile from another product's profile ID, the OS username, a default, the last-used profile, or the currently selected item in a different product.
 - If the binding is absent, unavailable, archived or incompatible, that integration is unconfigured/unavailable. IDIOS keeps core features usable and offers explicit profile setup/recovery; it does not attach to a different profile as fallback.
 - Switching IDIOS workspaces revokes workspace/session-bound Viraz grants and ends the old workspace's client attachments. Already-admitted durable Operations continue or reconcile under ADR-0029; a profile switch does not silently replay a non-idempotent operation. New work uses the new workspace's exact bindings.
-- A standalone product opens the profile explicitly selected in its own profile picker/launch context. If no profile ID is supplied and more than one eligible profile exists, it must show a picker. If exactly one eligible profile exists, it may open that one. A product must never silently change profiles because another product was launched.
+- A standalone product opens the profile explicitly selected in its own profile picker/launch context. If no profile ID is supplied and more than one eligible profile exists, it must show a picker (the default may be highlighted but requires confirmation). If exactly one eligible profile exists, it may open that one. A product must never silently change profiles because another product was launched.
 - ADR-0026 remains the runtime ownership rule: one writable runtime per product/profile, enforced by the OS lock and generation fence. Different profiles may have separate runtime instances subject to resource limits; the lock is not global to all profiles of a product.
 
 ## 5. Profile lifecycle
@@ -82,7 +82,7 @@ Each product owns the following lifecycle operations for its profiles:
 - Before importing records, the restore coordinator allocates one staging profile per included product, collects all owner-generated target profile IDs, and builds an explicit source-to-target mapping keyed by (`product_id`, `source_profile_id`).
 - Each product receives the complete mapping when importing its own artifact. It rewrites only the cross-product profile references inside records it owns and only for source profiles included in the mapping. It may preserve object IDs within the new profile when valid; profile IDs are remapped independently.
 - References whose source profile is not in the restore set remain external/unresolved with their original owner/profile identity. The coordinator never guesses a target by display name or object ID.
-- IDIOS records the resulting new workspace ID and binding map. The original source IDs are retained as restore provenance, not reused as active identities.
+- The mapping includes the IDIOS source workspace/profile ID to the new IDIOS workspace/profile ID as the `product_id=idios` entry. IDIOS records the resulting new workspace ID and binding map. The original source IDs are retained as restore provenance, not reused as active identities. A source `(product_id, source_profile_id)` key may appear only once in the mapping.
 - A restored product profile becomes attachable only after its owner import and validation completes. The integrated workspace activates only after every required profile is ready and the reference checks from ADR-0034 pass.
 
 ## 7. Owner API and persistence contract
