@@ -70,3 +70,13 @@ The architecture is specified; product implementation remains in [IDIOS Issue #1
 ## Architecture closure
 
 The top-level delegated system-architecture choices are recorded in ADR-0014 through ADR-0024, including product composition, local runtime direction, and platform-specific Nodecode isolation targets. This does not mean every protocol detail is closed: the [Contract Detail Register](docs/contracts/contract-detail-register.md) records remaining P0/P1 questions that must be resolved before affected wire contracts are frozen. Future implementation sequencing remains in spec Issue #4. The Engine repository is marked retired; only its GitHub administrative archived flag remains to be enabled.
+
+
+## Cross-product contract decisions (2026-12-30)
+
+- **ADR-0025 — Accepted:** local IPC trusts the interactive OS user as the owner/trust principal; same-user malicious processes with full privileges are outside the IPC guarantee. Nodecode/Cells remain separately sandboxed.
+- **ADR-0026 — Accepted:** OS-held exclusive profile lock is the single-writer authority; runtime generation fences stale sessions/operations; client leases are liveness metadata only.
+- **ADR-0027 — Accepted:** exact session-bound IDIOS grants, one-time operation-bound Viraz decision assertions, and independent IDIOS authorization/owner confirmation.
+- **ADR-0028 — Accepted:** IDIOS v1 uses a closed, typed, versioned host-operation allowlist; IDIOS derives effective risk/classification/confirmation and invokes only owning domain Application services.
+- CPD-001 through CPD-004 are resolved as specification decisions. Platform proofs, implementation, and runtime conformance are not implied.
+- CPD-005 through CPD-007 remain P0 contract work; P1 details CPD-008 through CPD-015 remain open.
