@@ -9,8 +9,8 @@ IDIOS, Shelf, and Viraz remain independently versioned and releasable products. 
 
 The default IDIOS integrated installation contains:
 - the IDIOS host and Web assets;
-- a compatible Shelf local-runtime package and its Reader UI assets;
-- a compatible Viraz Rust host package;
+- a compatible Shelf local-runtime package and its Reader UI assets plus build-bound UI manifest;
+- a compatible Viraz Rust host package; (an integrated Viraz Web UI is optional per release and is included only with its own verified UI manifest)
 - the Viraz-selected Nodecode runtime artifact(s), pinned and verified by Viraz;
 - a machine-readable product lock manifest.
 
@@ -25,6 +25,7 @@ The manifest records:
 - exact Shelf and Viraz product versions and build IDs;
 - exact integration contract IDs/versions and tested compatibility ranges;
 - runtime artifact path, size, SHA-256, signer/provenance where available;
+- for each product exposing an integrated UI, UI manifest path, size, SHA-256, `idios.integrated-ui` contract ID/version and exact asset inventory digest binding;
 - Nodecode upstream tag, commit, asset identity/digest and Cell compatibility version (owned by Viraz);
 - minimum OS versions and runtime prerequisites;
 - schema/data migration ranges and required backup version.
