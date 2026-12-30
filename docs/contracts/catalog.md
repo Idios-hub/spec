@@ -33,6 +33,7 @@ This catalog identifies the accepted internal and cross-product contract boundar
 | C-010 | Shared Identity and Device Access | IDIOS workspace host | Desktop, CLI, LAN browser, optional local clients | Same-owner identity, QR pairing, device credentials, scopes, revocation, TLS trust | Pairing/rate-limit/session defaults accepted in ADR-0014; platform implementation/testing pending |
 | C-011 | Product Runtime Lifecycle and IPC | IDIOS runtime supervisor; each product owns its runtime API | IDIOS host, Shelf, Viraz | Lazy launch/discovery, per-profile process lease, health, shutdown, restart, private OS IPC, event streaming | High-level baseline accepted; CPD-001/002/003/004 resolved by ADR-0025 through ADR-0028; implementation/conformance pending |
 | C-012 | Operation and Event Semantics | Each product that owns an API/resource | All integrated API consumers | Shared idempotency, task/operation lifecycle, cancellation, concurrency, error, event replay and backpressure semantics | Common Operation/Task lifecycle accepted by ADR-0029; durable event replay and snapshot-consistent resynchronization accepted by ADR-0030; exact stream quotas/backpressure remain open under CPD-013 |
+| C-014 | Integrated UI Asset Delivery | Each UI-enabled product supplies a signed-release-bound UI manifest; IDIOS is the integrated asset host | IDIOS browser host and product feature routes | Verified mountable UI entrypoints, content-addressed asset serving, same-origin route/API proxying, CSP, cache and runtime/UI rollback | Accepted by ADR-0033; packaging and browser/update conformance pending |
 
 ## Ownership and boundary notes
 
@@ -100,7 +101,7 @@ The v1 architecture and contract baseline is accepted. All catalog entries have 
 
 ## Contract detail tracking
 
-The accepted product/repository boundaries and transport direction are distinct from implementation/conformance work and remaining wire details. CPD-001 through CPD-008 are resolved by ADR-0025 through ADR-0032. See the [Cross-Product Contract Detail Register](contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5) for remaining P0/P1 gaps. Operation, cancellation, durable event and snapshot resynchronization semantics are accepted in [Operation and Event Semantics](operation-semantics.md); implementation/conformance remains pending.
+The accepted product/repository boundaries and transport direction are distinct from implementation/conformance work and remaining wire details. CPD-001 through CPD-009 are resolved by ADR-0025 through ADR-0033. See the [Cross-Product Contract Detail Register](contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5) for remaining P0/P1 gaps. Operation, cancellation, durable event and snapshot resynchronization semantics are accepted in [Operation and Event Semantics](operation-semantics.md); implementation/conformance remains pending.
 
 
 ### C-013 Host Operation Registry
