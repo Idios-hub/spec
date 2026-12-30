@@ -24,7 +24,11 @@
       "const": "1.0.0"
     },
     "product_id": {
-      "enum": ["idios", "shelf", "viraz"]
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
     },
     "profile_id": {
       "type": "string",
@@ -49,7 +53,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["object_type", "object_id", "object_version"],
+        "required": [
+          "object_type",
+          "object_id"
+        ],
         "properties": {
           "object_type": {
             "type": "string",
@@ -62,7 +69,7 @@
           },
           "object_version": {
             "type": "integer",
-            "minimum": 1
+            "description": "Present when the owner exposes a version for this object type."
           }
         }
       }
@@ -95,7 +102,11 @@
             "minimum": 1
           },
           "target_product_id": {
-            "enum": ["idios", "shelf", "viraz"]
+            "enum": [
+              "idios",
+              "shelf",
+              "viraz"
+            ]
           },
           "target_profile_id": {
             "type": "string",
@@ -123,7 +134,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["object_type", "object_id", "deleted_at"],
+        "required": [
+          "object_type",
+          "object_id",
+          "deleted_at"
+        ],
         "properties": {
           "object_type": {
             "type": "string",
@@ -132,7 +147,7 @@
           "object_id": {
             "type": "string",
             "format": "uuid",
-            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[12][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
           "deleted_at": {
             "type": "string",
