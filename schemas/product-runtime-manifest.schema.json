@@ -12,7 +12,10 @@
   ],
   "properties": {
     "manifest_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "installation_profile": {
       "enum": [
@@ -335,6 +338,31 @@
         "required": [
           "nodecode"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "manifest_version": {
+            "const": "1.0.0"
+          }
+        },
+        "required": [
+          "manifest_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "products": {
+            "items": {
+              "not": {
+                "required": [
+                  "ui_manifest"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   ]
