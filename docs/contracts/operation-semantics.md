@@ -24,37 +24,39 @@ A successful HTTP response, accepted command, queued task, or model-generated an
 ## 2. Request identity and correlation
 
 Every request SHOULD carry:
-- X-Request-ID: caller-generated UUIDv7, unique for that request.
-- Idempotency-Key: mandatory for mutations that may be retried after a timeout, disconnect, or uncertain response.
-- If-Match: mandatory for updates to resources whose current version was previously read and whose update must not overwrite concurrent changes.
+- X-Request-ID: caller-generated UUIDv7, unique for that request; the response echoes it.
+- Idempotency-Key: mandatory for every side-effecting command, including create/update/delete, cancellation, grants, profile lifecycle, snapshot/import/restore, sessions/turns, document-open, and accepted upload chunks. Explicit read-only POSTs do not use it.
+- If-Match: mandatory when the endpoint matrix requires a previously-read versioned resource validator.
+- If-None-Match: *: mandatory for declared create-only binding/resource routes.
 - Content-Type and Accept: explicit media types.
 
-The request ID is for tracing only; it is not an authorization credential and is not an idempotency key. A request ID may be regenerated when the client makes a new attempt; the idempotency key remains the same for retries of the same intended mutation.
+The request ID is for tracing only; it is not an authorization credential and is not an idempotency key. A request ID may be regenerated for each transport attempt; the idempotency key remains the same for retries of the same intended mutation.
 
-The idempotency key is carried in the HTTP header only. It MUST NOT be duplicated in the JSON body. Product-specific schemas validate the body; common HTTP middleware validates the header.
+The idempotency key is an opaque random value with at least 128 bits of entropy. It is carried in the HTTP header only and MUST NOT be duplicated in JSON or placed in a URL. Product-specific schemas validate the body; common HTTP middleware validates headers. Exact scoping, fingerprinting and retention are normative in [ADR-0036](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md).
 
 Timestamps in contracts use RFC 3339 with UTC normalization. Deadlines and elapsed-time calculations use a monotonic clock within the process, not wall-clock subtraction.
 
 ## 3. Idempotency
 
-### 3.1 Proposed behavior
+### 3.1 Accepted behavior (ADR-0029 and ADR-0036)
 
 For every endpoint declared retriable:
 1. The client generates a high-entropy key for one intended mutation and reuses it only for retries of that exact intent.
-2. The provider scopes the key to the authenticated peer, product profile, HTTP method, route/operation, and key value.
-3. The provider stores a canonical request fingerprint with the key before executing a side effect.
+2. The provider scopes the key to the authenticated local OS principal, exact product/profile, normalized method/route, and key value. The key is not tied to PID or process lifetime.
+3. After authentication, authorization, schema and conditional-header validation succeed, the provider durably stores a canonical request fingerprint with the key before dispatching a side effect. Pre-admission rejections create no Operation/effect and do not reserve the key.
 4. A repeated key with the same fingerprint returns the existing operation/task identity and the latest known result; it does not execute the side effect again.
 5. A repeated key with a different fingerprint returns HTTP 409 with code idempotency_key_reused.
-6. The key record remains available for at least 24 hours after a terminal result. An active operation's key remains reserved until it reaches a terminal or explicitly reconciled state, plus the retention period.
+6. The key record remains available for at least 24 hours after a terminal result. An active operation's key remains reserved until it reaches a terminal state; outcome_unknown keys remain reserved until owner reconciliation establishes a terminal state, plus the 24-hour minimum.
 7. An operation that is outcome_unknown retains its key reservation until reconciliation; expiry must not permit an unsafe duplicate side effect.
 
 The provider's idempotency record and the side effect must be committed atomically where they share a transactional store. If an external side effect cannot participate in the transaction, the provider uses an outbox/reconciliation mechanism and exposes outcome_unknown instead of claiming exactly-once execution.
 
 ### 3.2 Retry rules
 
-- The client retries the same intent with the same idempotency key.
-- After a timeout or broken connection, the client queries the known operation/task ID when available; otherwise it repeats the request with the same key.
-- A client MUST NOT issue a new key merely because it did not receive a response.
+- The client retries the exact same method, route, semantic headers and body with the same idempotency key.
+- After a timeout or broken connection, the client queries the known operation/task ID when available; otherwise it repeats the request with the same key to recover the original receipt.
+- A 408 is retryable with the same key only when the owner proves the command was not admitted. A 429/503 is retryable after Retry-After only when it was rejected before admission. A 504 is treated as potentially dispatched/unknown unless owner evidence proves otherwise.
+- A client MUST NOT issue a new key merely because it did not receive a response. A corrected pre-admission request is a new intent and uses a new key.
 - A provider MUST NOT interpret a timeout as proof that no side effect occurred.
 - Operations that cannot be made idempotent must document that limitation and require a status/reconciliation check before another attempt.
 
@@ -159,9 +161,25 @@ A Task result includes a bounded step summary and references to child Operations
 
 Every side-effecting command returns a durable Operation ID, state, and effect_status. Use HTTP 202 while work remains asynchronous and 200/201 only after the represented commit is confirmed. GET of an Operation/Task is authoritative and safe to repeat. Cancellation returns 202 while pending; a terminal result may be returned directly when already known.
 
-A timeout/504 after dispatch does not mean failure. If an Operation ID is known, query it. Otherwise retry the same intent with the same Idempotency-Key. Durable state and result persistence precede publication of the corresponding completion event.
+A timeout/504 after dispatch does not mean failure. If an Operation ID is known, query it. Otherwise retry the identical intent with the same Idempotency-Key to recover the original receipt; never use a new key while the outcome may be unknown. Durable state and result persistence precede publication of the corresponding completion event.
+
+All Problem Details responses use RFC 9457 and the common [problem-details.schema.json](../../schemas/problem-details.schema.json), with stable code, echoed request_id, and a mandatory retry directive. HTTP status/error-code meanings, Retry-After behavior, request deadlines and the per-endpoint header/retry mapping are normative in [ADR-0036](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md) and [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md).
 
 The common machine-readable representation is [operation-task-state.schema.json](../../schemas/operation-task-state.schema.json). The normative decision is [ADR-0029](../decisions/ADR-0029-durable-operation-and-task-outcome-semantics.md).
+
+## 6. HTTP error taxonomy and endpoint retry matrix — accepted by ADR-0036
+
+All endpoints use the accepted status and code map, mandatory retry directives in Problem Details, pre-admission versus post-dispatch effect guarantees, and per-endpoint Idempotency-Key/conditional-header declarations. In brief:
+- 400/401/403/404/405/412/413/415/416/422/428 are not automatically retried unchanged.
+- 408 is retryable with the same key only when no command was admitted.
+- 409 requires code-specific conflict resolution; `idempotency_key_reused` is never repaired by changing the body under the same key.
+- 410 requires owner snapshot/replay recovery, not cursor fabrication.
+- 429/503 are retryable only when rejected before admission and after Retry-After.
+- 500/502/504 may carry uncertain effect status; query/reconcile or replay the same key, never make a new attempt while outcome is unknown.
+
+The control-plane response budget is 15 seconds by default; synchronous mutations must return a receipt or durable 202 before the 30-second hard ceiling. Product stream/body timeouts and concurrency quotas remain under CPD-013.
+
+The route-level declarations are in [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md). The machine-readable error response is [Problem Details](../../schemas/problem-details.schema.json). This section does not alter ADR-0029 operation/effect state transitions or ADR-0030 cursor semantics.
 
 ## 7. Event stream and resynchronization semantics — accepted by ADR-0030
 
