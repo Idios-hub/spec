@@ -49,4 +49,4 @@ Open review queues: [Project/Issue details — Issue #1](https://github.com/Idio
 
 The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, provisional quantitative targets, and remaining implementation details separately.
 
-- [ADR-0025–0029: IPC trust, runtime fencing, workspace grants, host-operation registry, and operation lifecycle](decisions/README.md)
+- [ADR-0025–0030: IPC trust, runtime fencing, workspace grants, host-operation registry, operation lifecycle, and event resynchronization](decisions/README.md)
