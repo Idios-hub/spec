@@ -4,9 +4,20 @@
   "title": "Product-owned profile catalog",
   "type": "object",
   "additionalProperties": false,
-  "required": ["product_id", "default_profile_id", "profiles"],
+  "required": [
+    "product_id",
+    "catalog_revision",
+    "default_profile_id",
+    "profiles"
+  ],
   "properties": {
-    "product_id": { "enum": ["idios", "shelf", "viraz"] },
+    "product_id": {
+      "enum": [
+        "idios",
+        "shelf",
+        "viraz"
+      ]
+    },
     "default_profile_id": {
       "oneOf": [
         {
@@ -14,8 +25,11 @@
           "format": "uuid",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
-        { "type": "null" }
-      ]
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Optional owner-selected standalone picker default. It must reference an active profile in this catalog; it is not an implicit integration binding."
     },
     "profiles": {
       "type": "array",
@@ -41,11 +55,25 @@
             "maxLength": 80
           },
           "lifecycle_state": {
-            "enum": ["active", "archived", "trashed", "staging"]
+            "enum": [
+              "active",
+              "archived",
+              "trashed",
+              "staging"
+            ]
           },
-          "created_at": { "type": "string", "format": "date-time" },
-          "updated_at": { "type": "string", "format": "date-time" },
-          "trashed_until": { "type": "string", "format": "date-time" },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trashed_until": {
+            "type": "string",
+            "format": "date-time"
+          },
           "restored_from_profile_id": {
             "type": "string",
             "format": "uuid",
@@ -53,6 +81,11 @@
           }
         }
       }
+    },
+    "catalog_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonically increasing owner catalog revision; incremented atomically for every profile/default/lifecycle mutation."
     }
   }
 }
