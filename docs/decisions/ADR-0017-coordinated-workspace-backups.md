@@ -21,6 +21,14 @@ A database-only IDIOS snapshot omits Shelf PDFs stored outside that database and
 10. **Encrypted backups use the interoperable age v1 file format.** The plain ZIP64 archive uses .idiosbackup; the encrypted wrapper uses .idiosbackup.age. Use a standard age implementation with a user-supplied passphrase or age recipient key. Do not implement custom encryption or KDF logic.
 11. **Incremental/differential backup is deferred.** Version 1 is a full portable backup with verifiable product artifacts.
 
+## Clarification — bounded capture window and reference reconciliation (ADR-0034)
+
+ADR-0034 refines Decision 5 and Decision 6 above. The coordinated barrier is a **maximum 30-second capture window**, not a distributed atomic transaction or a global write lock. IDIOS dispatches product snapshot requests concurrently. Each owner captures one consistent database view, the event epoch/watermark, its managed-content inventory and reference/tombstone index at the same local boundary, pins immutable bytes, and then resumes normal writes. The coordinator records each product's snapshot ID/time/profile/event watermark and the monotonic capture-window duration. That duration is a conservative upper bound on cross-product snapshot skew; the archive explicitly records that `global_atomic_snapshot=false`.
+
+Before the archive can be COMPLETE, IDIOS verifies each product's snapshot-bound reference index and reconciles every outgoing cross-product reference against the target profile's object/tombstone inventory from the same barrier. Present, version-changed and known-deleted targets are represented. Missing targets without a retained tombstone and references outside the selected profile set are unresolved and force PARTIAL status. Live API lookups after capture are not used to repair the report.
+
+New writers produce `org.idios.workspace-backup` format 1.1.0 with the consistency object, per-product profile/event watermarks, product reference-index artifacts and coordinator reconciliation report. Readers continue to recognize 1.0.0 but must say that it does not prove bounded capture or snapshot reference reconciliation. See [ADR-0034](ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md).
+
 ## Consequences
 
 - The existing database-only snapshot must be renamed/described as an IDIOS database snapshot, not a complete workspace backup, until the coordinated format is implemented.
