@@ -8,6 +8,7 @@
     "schema_version",
     "product_id",
     "build_id",
+    "runtime_generation",
     "profile_id",
     "limits"
   ],
@@ -200,6 +201,11 @@
           "maximum": 7200
         }
       }
+    },
+    "runtime_generation": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic generation of the active writable runtime for this exact product profile."
     }
   }
 }
