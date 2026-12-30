@@ -9,6 +9,15 @@ All notable changes to this specification are recorded here.
 - Added request/session JSON Schemas and aligned Shelf integration, file-reference, catalog, status, and contract-detail documents.
 - CPD-007 is resolved as specification only; product implementation, PDF.js browser validation, crash-recovery and cross-platform conformance remain pending.
 
+## 2026-12-30 — CPD-008 / ADR-0032
+
+- Accepted one canonical, profile-bound Shelf deep-link namespace for documents, annotations and quotes.
+- Made Shelf the sole OS `shelf://` scheme registrant; IDIOS uses same-origin `/shelf/open/...` routes and standalone Shelf web/PWA uses relative `/open/...` routes.
+- Added a read-only Shelf resolver API and schemas for request and typed navigation result.
+- Defined legacy profile-less link behavior, explicit multi-profile selection, anchor recovery, unknown/deleted/source-missing outcomes, unsupported browser fallback, and URI input-security requirements.
+- Updated IDIOS and Shelf integration specs, file references, contract catalog, schema index, status and Issue #5.
+- CPD-008 is resolved as specification only; desktop OS registration, real browser/PWA and integrated-route conformance remain pending.
+
 ## 2026-12-29
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
