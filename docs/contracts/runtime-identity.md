@@ -33,7 +33,7 @@ New integrated product lock manifests use schema version **1.2.0**. The manifest
 - a per-product `launch_identity` that pins the executable image and, for managed runtimes, the application entrypoint;
 - the host and product pin for `idios.product-runtime-identity` 1.0.0.
 
-The manifest is accompanied by a detached `product-runtime-manifest.sig.json` conforming to [product-runtime-lock-signature.schema.json](../../schemas/product-runtime-lock-signature.schema.json).
+The manifest is accompanied by a detached `product-runtime-manifest.sig.json` conforming to [product-runtime-lock-signature.schema.json](../../schemas/product-runtime-lock-signature.schema.json). Any legacy per-artifact `signature` or `signer` string inside an artifact record is supplementary metadata only; it is not the detached lock signature, cannot provide a trust key, and never replaces whole-manifest signature verification.
 
 The release signing procedure is fixed:
 1. Parse the manifest as strict UTF-8 JSON, reject duplicate property names and non-I-JSON values, and validate it against schema 1.2.0. All JSON numeric values MUST be representable exactly as IEEE-754 binary64 safe integers where integer-valued (absolute value no greater than 9007199254740991); large counters such as `lock_generation` are decimal strings, not JSON numbers.
