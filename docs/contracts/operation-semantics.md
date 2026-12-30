@@ -1,11 +1,11 @@
 # Operation and Event Semantics
 
-**Status:** ACCEPTED common request, operation, task, cancellation, and idempotency semantics under ADR-0029; event replay/resynchronization is accepted under ADR-0030; stream limits remain open under CPD-013  
+**Status:** ACCEPTED common request, operation, task, cancellation, idempotency, event replay/resynchronization and stream resource limits under ADR-0029, ADR-0030 and ADR-0037  
 **Applies to:** IDIOS Application API and the IDIOS ↔ Shelf ↔ Viraz product-integration contract  
 **Parent contract:** idios.product-integration 1.0.0  
 **Purpose:** Define common request, mutation, task, operation, cancellation, concurrency, error, and event behavior. This document does not define product-specific business operations.
 
-This document refines the selected protocol baseline (HTTP/1.1 semantics over private OS IPC, JSON control messages, streamed binary content, SSE events, UUIDv7 identities, idempotency keys, ETags/If-Match, and RFC 9457 errors). Operation/Task semantics are accepted by ADR-0029; durable event and resynchronization semantics are accepted by ADR-0030. Product-specific schemas and stream quotas remain separately tracked.
+This document refines the selected protocol baseline (HTTP/1.1 semantics over private OS IPC, JSON control messages, streamed binary content, SSE events, UUIDv7 identities, idempotency keys, ETags/If-Match, and RFC 9457 errors). Operation/Task semantics are accepted by ADR-0029; durable event and resynchronization semantics are accepted by ADR-0030. Product-specific payload schemas remain separately tracked; stream quotas and backpressure are accepted under ADR-0037.
 
 ## 1. Terminology
 
@@ -228,7 +228,7 @@ Snapshot pages are independently authorized under the current peer/session and r
 
 ### 7.6 Snapshot lifecycle and bounds
 
-Snapshot sessions are read-only, immutable and profile-bound. Default lifetime is 30 minutes from creation; products may declare shorter limits. Explicit renewal before expiry does not change the captured watermark or data view. Providers enforce bounded page sizes, concurrent snapshots, total bytes and per-client/profile quotas; exact quotas belong to CPD-013.
+Snapshot sessions are read-only, immutable and profile-bound. Default lifetime is 30 minutes from creation; products may declare shorter limits. Explicit renewal before expiry does not change the captured watermark or data view. Providers enforce bounded page sizes, concurrent snapshots, total bytes and per-client/profile quotas; exact quotas are normative in [Stream Resource Limits and Backpressure Policy](stream-resource-limits.md) under ADR-0037.
 
 Expired, completed, cancelled or revoked sessions are eligible for cleanup. Cleanup never mutates source resources. A consumer abandoning a snapshot retains its previous projection and may retry. Snapshot consistency is per product/profile; there is no distributed atomic snapshot across IDIOS, Shelf and Viraz. Cross-product consumers record each product's independent epoch, watermark and snapshot time.
 
@@ -304,29 +304,36 @@ The accepted HTTP status/code/retry mapping is maintained in [ADR-0036](../decis
 
 A 5xx response after dispatch must include a durable operation reference when known or explicitly report uncertainty. Products may use more specific stable codes without changing common status semantics. Error details must not expose stack traces, private paths, SQL, tokens, credentials, or internal IPC details.
 
-## 9. Backpressure and stream resource limits
+## 9. Backpressure and stream resource limits — accepted by ADR-0037
 
-Streaming endpoints must define:
-- Maximum concurrent streams per client/profile.
-- Maximum buffered bytes and bounded queue behavior.
-- Whether slow consumers are paused, disconnected, or receive a retryable resource-limit error.
-- Cancellation behavior on stream disconnect.
-- Maximum stream duration or a renewal mechanism where needed.
-- Whether the stream can resume and which state is durable.
+The normative per-profile ceilings, effective-limit discovery response, timeout values, bounded queues, slow-consumer behavior, resume rules and disconnect semantics are defined in [Stream Resource Limits and Backpressure Policy](stream-resource-limits.md) and [ADR-0037](../decisions/ADR-0037-stream-backpressure-and-resource-quotas.md).
 
-The provider must not buffer an entire PDF, long transcript, or unbounded model output in memory to satisfy a streaming API.
+The common v1 ceilings are:
+- Eight concurrent egress streams per profile, including at most four SSE streams, four document-content streams and two export-artifact/reference-index streams, subject to the aggregate cap.
+- Two active import sessions, eight concurrent upload chunk request bodies per profile, and four in-flight chunks per import.
+- Two active snapshot sessions, two concurrent page reads, and a 1 MiB maximum snapshot page.
+- A 256 KiB egress buffer per stream and a 2 MiB aggregate application/proxy stream-buffer budget per process/profile.
+- Durable event queues are bounded to 128 events and 256 KiB per SSE stream; one event envelope is at most 64 KiB. Ephemeral output has a separate 64 KiB queue.
+- SSE heartbeat is at most 15 seconds, a connection lasts at most 30 minutes, blocked downstream progress is limited to 30 seconds, binary streams have a 60-second idle and two-hour absolute limit, and upload chunk bodies have 60-second idle and ten-minute absolute limits.
+
+Limits are enforced per authenticated OS principal, exact product/profile and runtime generation. There is no shared cross-product quota or per-PID identity claim. Runtime-effective limits may be lower than the hard ceilings and are reported by the authenticated read-only GET /.well-known/stream-limits.json response.
+
+When a durable-event queue fills, the provider pauses reading ahead from its append-only log. If downstream progress does not resume within the bounded stall interval, it closes the stream; the client resumes from its last successfully processed opaque cursor. Durable events are never silently dropped or coalesced. Ephemeral token/progress output may be coalesced or dropped and has no cursor.
+
+Disconnect ends the transport stream, not the durable work. Accepted upload chunks, import Operations, snapshots, backup exports, Viraz Tasks and Nodecode turns remain governed by their owner state. An unaccepted partial chunk is discarded and retried with the same idempotency key. PDF and immutable export artifacts resume using their strong ETag and byte Range/If-Range; snapshot pages repeat with the same immutable cursor.
+
+Quota exhaustion before response admission returns 429 quota_exceeded, Retry-After and RFC 9457 Problem Details. Once headers/body have started, the provider closes the stream rather than changing status or embedding a Problem Details document in a binary body. IDIOS and every intermediary enforce their own bounded buffers and propagate backpressure; no layer buffers a complete PDF, export archive or unbounded transcript.
 
 ## 10. Product-specific obligations
 
 - **IDIOS:** owns the authoritative state of workspace operations and must record host-capability operation state/audit before acknowledging completion.
 - **Shelf:** owns document import, content streaming, Reader writes, annotations, progress, and Shelf event cursor semantics.
-- **Viraz:** owns assistant tasks/sessions and Nodecode mapping. A Nodecode command-admission frame is not task completion; durable Viraz task state is authoritative to the UI/IDIOS consumer.
+- **Viraz:** owns assistant tasks/sessions and Nodecode mapping. A Nodecode command-admission frame is not task completion; durable Viraz task state is authoritative to the UI/IDIOS consumer. Token/progress output is ephemeral; disconnect does not cancel the Task, and Nodecode RPC queues must obey ADR-0037.
 - **Nodecode:** is upstream runtime behavior behind Viraz's adapter. Nodecode protocol events do not become cross-product events until Viraz validates and maps them.
 
 ## 11. Remaining open items
 
 The common Operation/Task state model, cancellation semantics, durable receipts, idempotency and reconciliation rules are accepted by ADR-0029. The following remain open under separate contract items:
-- Product-specific stream concurrency/queue limits and slow-consumer policy (CPD-013).
 - Product discovery descriptor binding to installed executable/build and integrity (CPD-014).
 - Event-to-UI projection freshness and reconciliation cadence (CPD-015).
 - Product-specific operation schemas and conformance fixtures beyond the initial host-operation v1 catalogue.
