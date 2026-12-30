@@ -24,13 +24,14 @@ The manifest records:
 - IDIOS product version, build ID, and supported platform;
 - exact Shelf and Viraz product versions and build IDs; exact profile-management contract compatibility is checked independently from the base runtime/IPC contract;
 - exact integration contract IDs/versions and tested compatibility ranges; `host.supported_contracts` pins the public contracts provided by the IDIOS host, the primary product `contract_id`/`contract_version` pair pins `idios.product-integration`, and product `additional_contracts` pins any additional advertised APIs such as `idios.product-profiles` 1.0.0;
-- runtime artifact path, size, SHA-256, signer/provenance where available;
+- runtime package artifact path, size and SHA-256;
+- for each Shelf/Viraz runtime, a launch identity that pins the exact package-relative executable path/size/SHA-256 and, for managed-host products, the separate application-entrypoint path/size/SHA-256; optional OS signer identities are additional constraints, never a substitute for digests;
 - for each product exposing an integrated UI, UI manifest path, size, SHA-256, `idios.integrated-ui` contract ID/version and exact asset inventory digest binding;
 - Nodecode upstream tag, commit, asset identity/digest and Cell compatibility version (owned by Viraz);
 - minimum OS versions and runtime prerequisites;
 - schema/data migration ranges and required backup version.
 
-The manifest is generated during release (manifest schema 1.1.0 when it carries UI pins or additional contract pins), signed with the product release, and validated before runtime launch and after update. If IDIOS advertises `idios.product-profiles` in its host descriptor, the signed lock MUST pin that exact contract ID/version in `host.supported_contracts`. If Shelf/Viraz advertises it in a product descriptor, that product's signed lock entry MUST pin the same exact pair in `additional_contracts`. The descriptor and lock versions must match before IDIOS enables profile-management operations. The IDIOS host verifies the bound UI manifest and complete asset inventory before exposing any integrated browser UI; its routes, cache, CSP, and runtime/UI atomic rollback follow [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md). A product without a UI manifest is API-only in the integrated browser. An unknown or mismatched required artifact disables only the affected integration.
+The manifest is generated during release. Schema 1.2.0 is required for new integrated Shelf/Viraz runtime admission and carries UUIDv7 lock_id, issued_at, exact launch identities and runtime-identity contract pins. It is detached-signed using Ed25519 over RFC 8785 canonical JSON plus the fixed IDIOS-PRODUCT-LOCK/v1 domain prefix. The signature key_id is resolved only from the public-key trust store embedded in the installed IDIOS release verifier; a key delivered only by the lock is never trusted. Schema 1.0.0/1.1.0 remains readable for inspection/migration but cannot authorize integrated product runtime attachment. The signature, lock, package digest, launch executable and managed application entrypoint are validated before runtime launch and after update. If IDIOS advertises `idios.product-profiles` in its host descriptor, the signed lock MUST pin that exact contract ID/version in `host.supported_contracts`. If Shelf/Viraz advertises it in a product descriptor, that product's signed lock entry MUST pin the same exact pair in `additional_contracts`. The descriptor and lock versions must match before IDIOS enables profile-management operations. The IDIOS host verifies the bound UI manifest and complete asset inventory before exposing any integrated browser UI; its routes, cache, CSP, and runtime/UI atomic rollback follow [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md). A product without a UI manifest is API-only in the integrated browser. An unknown or mismatched required artifact disables only the affected integration.
 
 ## 3. Compatibility rules
 
@@ -46,11 +47,11 @@ The manifest is generated during release (manifest schema 1.1.0 when it carries 
 ## 4. Installation and update
 
 1. Download into a staging directory; never overwrite the running binary in place.
-2. Verify release signature/provenance where provided, SHA-256, product lock, UI manifest and every declared UI asset digest, product ID and target platform.
+2. Verify the IDIOS host's trusted release root; verify the detached product-lock signature and schema; verify package SHA-256, product ID/platform, launch executable and managed entrypoint digests, optional pinned platform signer, UI manifest and every declared UI asset digest.
 3. Verify the product/contract compatibility set before activation.
 4. Acquire the product profile lock and stop only the product being updated after it has flushed writes and completed its own snapshot check.
 5. Run the owner product's migrations. IDIOS never executes Shelf or Viraz private migrations.
-6. Start the staged runtime, perform health/readiness, UI route/entrypoint and data-integrity checks, and atomically promote the runtime plus its UI manifest/assets only after success.
+6. Start the staged runtime only from its absolute locked executable path (no shell/PATH lookup), verify the actual connected IPC peer process image and same-connection product/runtime-identity descriptors against the signed lock, then perform health/readiness, UI route/entrypoint and data-integrity checks; atomically promote the runtime plus descriptor/UI manifest/assets only after every required check succeeds.
 7. Keep the previous binary and manifest until the updated runtime has completed a successful launch and integrity check.
 8. If launch/health, UI integrity or route validation fails, restore the previous complete product generation (runtime, descriptor, UI manifest and assets). Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
 9. Report update progress, failure, and rollback accurately. Never claim success on download completion alone.
