@@ -27,6 +27,16 @@ All notable changes to this specification are recorded here.
 - Extended product runtime lock and product descriptor schemas and added integrated-ui-asset-manifest.schema.json.
 - CPD-009 is resolved as specification only; build packaging, actual browser/CSP/SRI, cache, update-skew and rollback conformance remain pending.
 
+## 2026-12-30 — CPD-010 / ADR-0034
+
+- Accepted bounded per-product point-in-time backup snapshots; the coordinator dispatches IDIOS/Shelf/Viraz concurrently and enforces a 30-second capture window, without claiming a global atomic instant or pausing all product writes.
+- Defined per-product snapshot IDs/times/profile IDs/event stream epoch and watermark, immutable managed-content pinning, and a shared barrier ID.
+- Added product-owned content-free reference indexes with owned object IDs, outgoing cross-product references and retained tombstones.
+- Added IDIOS snapshot-bound reference reconciliation and report artifact. Present, version-changed and known-deleted targets are accounted for; unresolved/out-of-scope references force PARTIAL status.
+- Extended .idiosbackup to format 1.1.0 while retaining legacy 1.0.0 recognition; added bounded consistency metadata and reference-index/report artifact hashes.
+- Added product snapshot request, reference-index, reconciliation-report and updated backup manifest schemas.
+- CPD-010 is resolved as specification only; owner snapshot implementation, concurrent-write/blob-pin proof, reference validation, fault-injection and restore conformance remain pending.
+
 ## 2026-12-29
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
