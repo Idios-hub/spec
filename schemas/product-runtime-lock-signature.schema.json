@@ -32,7 +32,7 @@
     "signature": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{86}$",
-      "description": "Unpadded base64url encoding of the 64-byte Ed25519 signature over the domain-separated canonical manifest bytes."
+      "description": "Canonical unpadded base64url encoding of exactly 64 Ed25519 signature bytes over the domain-separated canonical manifest bytes; decoders must re-encode and compare to reject non-canonical encodings."
     }
   }
 }
