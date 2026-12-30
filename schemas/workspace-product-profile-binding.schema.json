@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/workspace-product-profile-binding.schema.json",
+  "title": "IDIOS workspace to external product profile binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "binding_id",
+    "workspace_id",
+    "product_id",
+    "product_profile_id",
+    "binding_state",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "binding_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "workspace_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Exactly the IDIOS product profile ID for this workspace."
+    },
+    "product_id": { "enum": ["shelf", "viraz"] },
+    "product_profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "binding_state": { "enum": ["bound", "detached", "unavailable"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "unavailable_reason": {
+      "enum": [
+        "profile_missing",
+        "profile_archived",
+        "product_unavailable",
+        "profile_incompatible"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "binding_state": { "const": "unavailable" } },
+        "required": ["binding_state"]
+      },
+      "then": { "required": ["unavailable_reason"] }
+    },
+    {
+      "if": {
+        "properties": { "binding_state": { "enum": ["bound", "detached"] } },
+        "required": ["binding_state"]
+      },
+      "then": { "not": { "required": ["unavailable_reason"] } }
+    }
+  ]
+}
