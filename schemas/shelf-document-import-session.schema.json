@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/shelf-document-import-session.schema.json",
+  "title": "Shelf resumable document import session",
+  "$defs": {
+    "uuid7": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "import_id",
+    "state",
+    "expected_size_bytes",
+    "expected_sha256",
+    "computed_sha256",
+    "chunk_size_bytes",
+    "chunk_count",
+    "received_ranges",
+    "created_at",
+    "updated_at",
+    "expires_at",
+    "operation_id",
+    "completed_document_id",
+    "failure_code"
+  ],
+  "properties": {
+    "import_id": { "$ref": "#/$defs/uuid7" },
+    "state": {
+      "enum": ["receiving", "verifying", "committed", "cancelled", "failed", "expired"]
+    },
+    "expected_size_bytes": { "type": "integer", "minimum": 1 },
+    "expected_sha256": { "$ref": "#/$defs/sha256" },
+    "computed_sha256": { "$ref": "#/$defs/sha256" },
+    "chunk_size_bytes": { "const": 4194304 },
+    "chunk_count": { "type": "integer", "minimum": 1 },
+    "received_ranges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["first_chunk", "last_chunk"],
+        "properties": {
+          "first_chunk": { "type": "integer", "minimum": 0 },
+          "last_chunk": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "operation_id": { "$ref": "#/$defs/uuid7" },
+    "completed_document_id": { "$ref": "#/$defs/uuid7" },
+    "failure_code": { "type": ["string", "null"], "maxLength": 128 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "committed" } }, "required": ["state"] },
+      "then": { "properties": { "computed_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "completed_document_id": { "$ref": "#/$defs/uuid7" } } }
+    },
+    {
+      "if": { "properties": { "state": { "const": "failed" } }, "required": ["state"] },
+      "then": { "properties": { "failure_code": { "type": "string", "minLength": 1 } } }
+    }
+  ]
+}
