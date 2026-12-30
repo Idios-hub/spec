@@ -18,7 +18,7 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [workspace-capability-grant.schema.json](workspace-capability-grant.schema.json) | IDIOS-issued session-bound grant for exact resources and explicitly selected named collection scopes; exact operations only | ADR-0027 |
 | [viraz-policy-decision-challenge.schema.json](viraz-policy-decision-challenge.schema.json) | One-time IDIOS challenge with a 256-bit nonce bound to a single operation request | ADR-0027 |
 | [viraz-policy-decision.schema.json](viraz-policy-decision.schema.json) | Viraz allow/deny assertion bound to the exact challenge and canonical operation request | ADR-0027 |
-| [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
+| [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1.1 product snapshots, bounded capture metadata, reference reconciliation, artifacts, dependencies and omissions (also accepts legacy 1.0.0) | C-009 / ADR-0017 / ADR-0034 |
 | [file-reference.schema.json](file-reference.schema.json) | Managed, external, and remote file/document references with owner and classification | C-004 / file-reference.md |
 | [shelf-document-import-request.schema.json](shelf-document-import-request.schema.json) | Shelf PDF import intent with safe display name, exact size, media type and optional expected SHA-256 | ADR-0031 |
 | [shelf-document-import-session.schema.json](shelf-document-import-session.schema.json) | Durable Shelf import session state, verified chunk ranges, Operation ID and committed document identity | ADR-0031 |
@@ -26,3 +26,7 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [shelf-deep-link-resolution.schema.json](shelf-deep-link-resolution.schema.json) | Authorized typed navigation target with profile/object identity, anchor state, and source availability | ADR-0032 |
 
 All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas in CI and publish representative valid/invalid fixtures. JSON Schema validation does not replace authorization, file safety, signature, checksum, or semantic validation.
+
+| [product-backup-snapshot-request.schema.json](product-backup-snapshot-request.schema.json) | Product-owned snapshot creation request bound to backup, barrier and exact profile IDs | ADR-0034 |
+| [product-backup-reference-index.schema.json](product-backup-reference-index.schema.json) | Snapshot-bound owned-object, outgoing-reference and tombstone inventory | ADR-0034 |
+| [backup-reference-reconciliation.schema.json](backup-reference-reconciliation.schema.json) | Coordinator report for present, changed, deleted, unresolved and out-of-scope references | ADR-0034 |
