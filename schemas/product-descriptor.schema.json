@@ -77,6 +77,29 @@
         "degraded",
         "unavailable"
       ]
+    },
+    "integrated_ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ui_contract_id",
+        "ui_contract_version",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "ui_contract_id": {
+          "const": "idios.integrated-ui"
+        },
+        "ui_contract_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "description": "Present only when this product build exposes an integrated UI. Its manifest digest and contract version must match the signed product lock."
     }
   }
 }
