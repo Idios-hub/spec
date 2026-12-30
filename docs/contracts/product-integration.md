@@ -119,23 +119,64 @@ Shared semantics for idempotency, operation lifecycle, cancellation, optimistic 
 
 ## 6. Product-owned export/import API
 
-Every product exposes the same export/import lifecycle so the IDIOS coordinator can create standalone exports and an integrated workspace archive without opening private databases.
+Every product exposes the same owner-controlled export/import lifecycle so IDIOS can create standalone exports and an integrated workspace archive without opening private databases. The common API routes are:
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | /v1/exports/snapshots | Prepare an immutable, transactionally consistent product snapshot for a backup ID; returns snapshot ID, token, export-format version, counts and frozen content inventory |
-| GET | /v1/exports/snapshots/{snapshot_id} | Read snapshot preparation/export state |
+| POST | /v1/exports/snapshots | Prepare one immutable product/profile snapshot for a backup ID and barrier ID; return snapshot ID, durable Operation ID, snapshot time, stream epoch/watermark, artifact inventory and reference-index digest |
+| GET | /v1/exports/snapshots/{snapshot_id} | Read authoritative snapshot state and exact capture metadata |
 | GET | /v1/exports/snapshots/{snapshot_id}/artifact | Stream the product-owned export archive |
-| DELETE | /v1/exports/snapshots/{snapshot_id} | Abort or release a prepared snapshot and its temporary artifacts |
+| GET | /v1/exports/snapshots/{snapshot_id}/reference-index | Stream the immutable content-free object/reference/tombstone index captured with the export |
+| DELETE | /v1/exports/snapshots/{snapshot_id} | Abort/release a prepared snapshot and its pinned content generations |
 | POST | /v1/imports/validate | Validate a product-owned export archive and return compatibility/data preflight without writing |
 | POST | /v1/imports/restore | Restore the export into a new staging profile; returns a durable restore task ID |
 | GET | /v1/imports/{restore_id} | Read restore validation/progress/final state |
 | POST | /v1/imports/{restore_id}/activate | Activate a successfully restored staging profile |
 | DELETE | /v1/imports/{restore_id} | Discard an unactivated staging restore after explicit confirmation |
 
-The coordinator requests snapshot preparation from IDIOS, Shelf, and Viraz within a 30-second barrier. All required products must return a ready immutable snapshot before a backup can be complete. Each product releases normal writes once its snapshot is immutable. The coordinator streams artifacts, verifies SHA-256 and size, writes the top-level manifest, and releases snapshot tokens. If any required product fails, the archive is partial unless the user explicitly chooses a partial backup.
+### 6.1 Snapshot preparation request and state
 
-Restore is staged into new product profiles. The owner product validates and imports its own artifact. IDIOS activates the integrated workspace only after all required product restores and cross-product reference checks pass. The APIs never expose private database files.
+`POST /v1/exports/snapshots` requires `Idempotency-Key` and a JSON request with:
+- `backup_id`: UUIDv7 created by IDIOS;
+- `barrier_id`: UUIDv7 shared by every product participating in this capture attempt;
+- `profile_id`: the exact owner profile selected by the coordinator;
+- `include_external_reference_ids`: optional explicit list of external-reference IDs the user selected for inclusion.
+
+The owner returns a durable Operation ID and, when ready, a snapshot ID. A ready snapshot reports `product_id`, `product_version`, `profile_id`, `snapshot_at`, `stream_epoch`, `watermark_sequence`, export-format version, export artifact size/SHA-256, reference-index size/SHA-256, content inventory summary, and snapshot expiry. The snapshot ID is not a bearer token; every status, artifact, reference-index, and release request is authenticated over private IPC and checked against the exact profile.
+
+The database view, managed-content inventory, outgoing reference index, owned-object inventory and retained tombstones MUST be derived from one owner-side consistency boundary. The owner pins the exact immutable managed-content generations or makes a stable copy before returning ready. It MUST NOT expose a moving export. `GET .../reference-index` streams the content-free [product-backup-reference-index.schema.json](../../schemas/product-backup-reference-index.schema.json) document captured at that same boundary. The export archive and reference index are each independently checksummed.
+
+### 6.2 Bounded cross-product capture
+
+IDIOS dispatches the three product prepare requests concurrently. The capture window is measured by IDIOS's monotonic clock from immediately before the first dispatch until the final required ready response is received. It MUST be no greater than 30,000 ms. This duration is a conservative upper bound on the skew between independent product capture points; `snapshot_at` values are descriptive UTC timestamps, not the clock used to calculate the bound.
+
+There is no distributed database transaction and no global write lock. Each product resumes normal writes immediately after its own immutable local snapshot and managed-content inventory are pinned. Later writes do not mutate that snapshot. Long-running Operations/Tasks are exported exactly as they stood at the captured event watermark; subsequent transitions belong to later state.
+
+All snapshots in one candidate use the same `backup_id` and `barrier_id`; a coordinator retry MUST use a new barrier ID and MUST NOT combine products from different attempts. If not all products are ready within 30 seconds, IDIOS releases the prepared snapshots and may retry once. If capture still fails, only a PARTIAL archive may be assembled from successful snapshots, and only after explicit user confirmation.
+
+### 6.3 Reference reconciliation and backup status
+
+Each product index contains the stable IDs/types/versions of objects included in its snapshot, cross-product references originating in its records, and retained content-free tombstones. It contains no object body, PDF bytes, raw path, credentials or secret. IDIOS compares outgoing references against the included target product/profile index from the same barrier; it MUST NOT perform later live lookups and claim that they describe the earlier snapshot.
+
+Target states are:
+- `present`: target object is in the captured owner index;
+- `version_changed`: target exists, but differs from the source's optional expected object version;
+- `known_deleted`: target is absent and an owner tombstone exists in the captured target index;
+- `unresolved`: target is absent and no retained tombstone proves its deletion;
+- `out_of_scope`: target profile was not part of this archive's selected profile set.
+
+IDIOS stores all results in `coordinator/reference-reconciliation.json`, validates it against [backup-reference-reconciliation.schema.json](../../schemas/backup-reference-reconciliation.schema.json), and includes its size/SHA-256 in the archive artifact inventory. A known-deleted reference is faithfully preserved and does not by itself make the archive PARTIAL. Version-changed is reported but remains resolvable. Any unresolved/out-of-scope reference makes the archive PARTIAL; dropping the source reference is forbidden.
+
+A COMPLETE archive requires all three complete product exports, all product-managed content, a capture window no greater than 30 seconds, valid snapshot reference indexes/report and zero unresolved/out-of-scope references. A PARTIAL archive lists every missing product, content item, or unresolved/out-of-scope reference. External references are a separate portability dimension: a COMPLETE archive may be `external-dependencies` when external files are omitted or unavailable, provided their status is listed. Missing product-managed bytes always make it PARTIAL.
+
+### 6.4 Restore and event continuity
+
+Restore validates all product exports, reference indexes, the capture metadata and reconciliation report before activation. Each owner imports only its own archive to a new staging profile. Known-deleted references remain stale/deleted and are not recreated. Unresolved references remain visible as unresolved; they are not silently dropped or followed by cascading deletion.
+
+The source `stream_epoch` and `watermark_sequence` describe the backup cut. An owner may preserve an active event cursor lineage only if it restores the matching event log and proves sequence continuity. Otherwise it rotates its event epoch on restore under ADR-0030 and consumers resynchronize. The backup coordinator does not assume that copying a watermark alone makes an event cursor valid.
+
+Restore is staged into new product profiles. IDIOS activates the integrated workspace only after every required product restore and final cross-product reference checks pass. The APIs never expose private database files.
+
 
 ## 7. Shelf v1 integration API
 
