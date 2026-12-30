@@ -27,6 +27,17 @@ All notable changes to this specification are recorded here.
 - Extended product runtime lock and product descriptor schemas and added integrated-ui-asset-manifest.schema.json.
 - CPD-009 is resolved as specification only; build packaging, actual browser/CSP/SRI, cache, update-skew and rollback conformance remain pending.
 
+## 2026-12-30 — CPD-011 / ADR-0035
+
+- Accepted multiple owner-managed profiles per product in v1; the IDIOS workspace is the IDIOS profile, while Shelf and Viraz keep independent UUIDv7 profile identities.
+- Defined explicit one-to-one integrated bindings: each IDIOS workspace may bind at most one Shelf and one Viraz profile; each external product profile may be bound to at most one workspace. Defaults never silently select an integrated profile.
+- Defined owner-side profile catalogs and lifecycle APIs for create, rename, set default, archive, restore, Trash/recovery and separately confirmed permanent purge.
+- Deleting an IDIOS workspace only detaches its Shelf/Viraz bindings; it never cascades into externally owned product data. Product profile deletion invalidates bindings and references rather than deleting data in other products.
+- Defined workspace switching, explicit standalone profile selection, per-profile runtime locking, initial provisioning and no-fallback behavior.
+- Defined restore into new owner-generated profile IDs and a source-to-target profile map so each owner rewrites only references in its own records.
+- Added product profile catalog/create, workspace binding and restore mapping schemas.
+- CPD-011 is resolved as specification only; multi-profile catalog, binding, deletion recovery, UI and restore remapping conformance remain pending.
+
 ## 2026-12-30 — CPD-010 / ADR-0034
 
 - Accepted bounded per-product point-in-time backup snapshots; the coordinator dispatches IDIOS/Shelf/Viraz concurrently and enforces a 30-second capture window, without claiming a global atomic instant or pausing all product writes.
