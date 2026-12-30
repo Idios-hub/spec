@@ -35,3 +35,5 @@ All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas
 | [product-profile-create-request.schema.json](product-profile-create-request.schema.json) | Normal or restore-staging product profile creation request | C-015 / ADR-0035 |
 | [workspace-product-profile-binding.schema.json](workspace-product-profile-binding.schema.json) | IDIOS-owned explicit binding from a workspace to an external product profile | C-015 / ADR-0035 |
 | [profile-restore-mapping.schema.json](profile-restore-mapping.schema.json) | Source-to-target profile identity mapping for staged workspace restore | C-015 / ADR-0035 |
+
+| [problem-details.schema.json](problem-details.schema.json) | Common RFC 9457 API error response with stable code, request ID, effect certainty and retry directive | ADR-0036 / C-012 |
