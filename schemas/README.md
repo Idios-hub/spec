@@ -30,3 +30,8 @@ All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas
 | [product-backup-snapshot-request.schema.json](product-backup-snapshot-request.schema.json) | Product-owned snapshot creation request bound to backup, barrier and exact profile IDs | ADR-0034 |
 | [product-backup-reference-index.schema.json](product-backup-reference-index.schema.json) | Snapshot-bound owned-object, outgoing-reference and tombstone inventory | ADR-0034 |
 | [backup-reference-reconciliation.schema.json](backup-reference-reconciliation.schema.json) | Coordinator report for present, changed, deleted, unresolved and out-of-scope references | ADR-0034 |
+
+| [product-profile-catalog.schema.json](product-profile-catalog.schema.json) | Owner-managed product profile catalog, optional default and profile lifecycle states | ADR-0035 |
+| [product-profile-create-request.schema.json](product-profile-create-request.schema.json) | Normal or restore-staging product profile creation request | ADR-0035 |
+| [workspace-product-profile-binding.schema.json](workspace-product-profile-binding.schema.json) | IDIOS-owned explicit binding from a workspace to an external product profile | ADR-0035 |
+| [profile-restore-mapping.schema.json](profile-restore-mapping.schema.json) | Source-to-target profile identity mapping for staged workspace restore | ADR-0035 |
