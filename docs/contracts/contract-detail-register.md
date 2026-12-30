@@ -3,7 +3,7 @@
 **Status:** OPEN — specification work  
 **Scope:** Fine-grained contract details for IDIOS, Shelf, and Viraz  
 **Owner:** IDIOS system specification; each product owns its own implementation contract  
-**Last reviewed:** 2026-12-30  
+**Last reviewed:** 2026-12-30
 **Tracking issue:** [spec #5 — Close P0 cross-product contract details before v1 wire freeze](https://github.com/Idios-hub/spec/issues/5)
 
 ## Purpose
@@ -30,7 +30,7 @@ This register does not authorize implementation. Rows may be resolved by an acce
 | CPD-006 | P0 | Event replay and resynchronization | **RESOLVED — ADR-0030 accepted.** Per-profile event sequence/epoch, opaque scope-bound cursors, at-least-once delivery, durable/ephemeral separation, snapshot watermark, staged snapshot installation, replay handoff, retention and restore behavior are normative. | IDIOS, Shelf, Viraz | Implement owner-specific event logs and snapshot APIs; prove crash-safe replay, scope enforcement, retention and recovery conformance. |
 | CPD-007 | P0 | Shelf document transfer | **RESOLVED — ADR-0031 accepted.** Immutable PDF byte-range reads and resumable, checksummed import sessions are normative. | Shelf, IDIOS, spec | Implement the import/read protocols and prove browser, crash-recovery, checksum, cleanup and proxy conformance; implementation remains pending. |
 | CPD-008 | P1 | Deep-link resolution | **RESOLVED — ADR-0032 accepted.** Canonical profile-bound Shelf URIs, one owner-side resolver, Shelf-owned OS scheme registration, IDIOS same-origin route, standalone browser route, and stale/unavailable behavior are normative. | Shelf, IDIOS, spec | Implement the resolver and per-shell dispatch; prove OS handler, malformed URI, multi-profile, deleted target, browser/PWA and same-origin conformance. |
-| CPD-009 | P1 | Integrated UI asset contract | The IDIOS same-origin asset prefixes and version pinning are described, but product UI manifest shape, content hash/integrity, cache invalidation, route ownership, CSP, and asset rollback semantics are incomplete. | IDIOS, Shelf, Viraz | Define signed/hashed UI asset manifest and compatibility fields, immutable asset URL strategy, cache policy, CSP/origin rules, deep-link route handoff, and rollback behavior. |
+| CPD-009 | P1 | Integrated UI asset contract | **RESOLVED — ADR-0033 accepted.** Optional per-product UI manifests, signed-lock/runtime-descriptor binding, complete asset hashes, immutable URLs, fixed route/API prefixes, cache, CSP, bootstrap and runtime/UI atomic rollback are normative. | IDIOS, Shelf, Viraz, spec | Publish manifests for UI-enabled builds and prove signature/hash, MIME/path, CSP, browser cache, route, update and rollback conformance; implementation remains pending. |
 | CPD-010 | P1 | Cross-product backup consistency | Product-owned immutable snapshots and a short barrier are specified, but snapshots are taken by independent owners. The contract does not state whether the backup represents one global instant or a bounded set of per-product instants, nor how references changing during the barrier are reported. | IDIOS, Shelf, Viraz | Define the consistency guarantee honestly (likely coordinated per-product point-in-time snapshots, not a distributed atomic transaction), record per-product snapshot times/IDs, and specify reference/tombstone reconciliation and partial status. |
 | CPD-011 | P1 | Product profile lifecycle | Initial single default profile per OS user is specified, but profile creation, selection, deletion, rename, migration, multiple profiles, and how IDIOS maps them to standalone launches remain incomplete. | IDIOS, Shelf, Viraz | Define the supported profile cardinality for the first release and stable mapping/creation/deletion rules. Do not silently use one product's profile ID as another product's ID. |
 | CPD-012 | P1 | Common HTTP/error and retry map | The baseline lists Problem Details, idempotency, and ETags, but endpoint-specific status codes, header requirements, key reuse behavior, and whether retries are safe are not fully enumerated. | All product API owners | Review and accept/revise operation-semantics.md; publish per-operation retryability and side-effect guarantees. |
@@ -153,6 +153,21 @@ Normative details: [ADR-0030](../decisions/ADR-0030-durable-event-cursors-and-re
 Normative details: [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md), [Product Integration Contract](product-integration.md), [shelf-document-import-request.schema.json](../../schemas/shelf-document-import-request.schema.json), and [shelf-document-import-session.schema.json](../../schemas/shelf-document-import-session.schema.json).
 
 **Conformance remains pending:** Shelf must prove interrupted upload/resume, duplicate/chunk-conflict handling, checksum mismatch rejection, crash recovery around commit, cleanup, PDF.js partial loading, exact HTTP headers and proxy streaming in actual browser builds. CPD-013 still owns global stream quotas/backpressure; CPD-012 owns the wider endpoint retry/error matrix.
+
+### CPD-009 — Accepted integrated UI asset delivery
+
+**Status: ACCEPTED — ADR-0033.** Integrated Web UI is optional per product release. When a product exposes one, its package contains a complete UI asset manifest, the signed product lock pins the manifest path/size/SHA-256/UI contract, and the runtime descriptor reports the exact same manifest digest and UI contract. IDIOS verifies the complete transitive asset closure before mounting the UI.
+
+- IDIOS owns the HTML shell, global navigation, same-origin route dispatch, session hand-off, CSP and asset-serving boundary.
+- Shelf owns `/shelf` and `/api/integrations/shelf/`; Viraz may own `/viraz` and `/api/integrations/viraz/` only when its release has an integrated UI manifest. Both load static assets under build- and SHA-256-addressed `/integrations/{product}/{build_id}/...` URLs.
+- The UI manifest declares product/build/contract identity, entrypoints, route/API prefixes, every transitive JS/CSS/worker/WASM/font/image/data asset, exact size, digest, MIME and role. Paths are safe and package-relative; no arbitrary URLs or HTML shell are accepted.
+- Asset responses use exact Content-Type/Length, strong SHA-256 ETag, `nosniff`, same-origin resource policy and private immutable no-transform caching. HTML/session bootstrap and API responses are no-store by default.
+- IDIOS emits a strict local-only CSP. UI manifests cannot expand CSP or authorize remote browser requests. Integrated bundles cannot register service workers. Provider/network interactions stay behind the owning backend.
+- Product runtime + descriptor + UI manifest + asset inventory are promoted/rolled back as one product integration generation. A mismatch disables only that UI surface; an independently healthy API/CLI runtime may remain available.
+
+Normative details: [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md), [Product Integration Contract §8.3](product-integration.md), and [integrated-ui-asset-manifest.schema.json](../../schemas/integrated-ui-asset-manifest.schema.json).
+
+**Conformance remains pending:** release packaging, signed-lock binding, asset graph completeness, digest/MIME/path denial, actual CSP and SRI browser checks, cache behavior, direct/reload route handling, update skew, stale-page invalidation and runtime/UI rollback must be demonstrated.
 
 ### CPD-008 — Accepted Shelf deep-link resolution
 
