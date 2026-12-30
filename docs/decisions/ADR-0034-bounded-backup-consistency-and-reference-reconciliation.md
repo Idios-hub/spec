@@ -41,7 +41,7 @@ There is **no claim of a globally atomic cross-product instant** and no distribu
 ### 1.3 Timeout and retries
 
 - The capture deadline is 30 seconds from the first prepare dispatch.
-- If all required products do not return ready by the deadline, or the coordinator measures a window above 30,000 ms, the attempt cannot be COMPLETE. The coordinator releases/aborts all acquired snapshots and may retry once with a new `barrier_id`; it MUST NOT combine snapshots from separate attempts into one candidate.
+- If all required products do not return ready by the deadline, the attempt cannot be COMPLETE. The coordinator closes the window at 30 seconds and may retry once with a new `barrier_id`. Before that retry starts, it releases all snapshots from the previous attempt. It MUST NOT combine snapshots from separate attempts into one candidate. Any product response received after the deadline is rejected and its snapshot is released.
 - A late response from an expired/aborted attempt is released and cannot be attached to a later backup attempt.
 - If retry also fails, only snapshots successfully prepared within that attempt may be used for a PARTIAL archive, and only after explicit user choice. Otherwise no integrated archive is published.
 - Product snapshot preparation and release are idempotent for a given backup/barrier/snapshot identity and follow ADR-0029 durable Operation semantics. A timeout does not imply the snapshot was not created; the coordinator queries owner status or safely releases the known snapshot before retrying.
@@ -137,7 +137,7 @@ The format remains a full backup; incremental/differential backup remains deferr
 - Each product restores only its own records and managed content into a new staging profile. IDIOS never writes another product's profile directly.
 - After all products are staged, IDIOS resolves references using restored owner APIs. A reference marked `known_deleted` remains a deleted/stale reference with its tombstone; it is not recreated. A reference marked `unresolved` or `out_of_scope` remains explicitly unresolved and is reported to the user; no cross-product cascade deletion occurs.
 - The archive's `stream_epoch`/watermark values describe the source snapshot only. A restore may reuse an event epoch/cursor lineage only when the owner proves that the matching event log and sequence continuity were restored consistently. Otherwise the owner rotates its stream epoch under ADR-0030 and all consumers resynchronize.
-- Activate the integrated workspace only after every required product restore and the final cross-product reference check pass. A PARTIAL archive requires explicit user choice and cannot silently overwrite the active workspace.
+- Activate the integrated workspace only after every required product restore and the final cross-product reference check pass. A PARTIAL archive requires explicit user choice for creation; in v1 it may be staged for inspection or extraction but MUST NOT be activated as a complete integrated workspace or overwrite the active workspace.
 
 ## 7. Consequences and conformance
 
