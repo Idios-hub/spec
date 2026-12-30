@@ -65,9 +65,8 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["collection", "domain"],
+        "required": ["collection"],
         "properties": {
-          "domain": { "enum": ["projects", "notes", "issues", "plans"] },
           "collection": { "enum": ["projects", "notes", "issues", "plans"] },
           "parent_resource_id": { "type": "string", "format": "uuid" }
         },
