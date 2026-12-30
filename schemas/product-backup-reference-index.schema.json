@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-backup-reference-index.schema.json",
+  "title": "Product-owned snapshot reference index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "product_id",
+    "profile_id",
+    "snapshot_id",
+    "stream_epoch",
+    "watermark_sequence",
+    "owned_objects",
+    "outgoing_references",
+    "tombstones"
+  ],
+  "properties": {
+    "format": {
+      "const": "org.idios.product-backup-reference-index"
+    },
+    "format_version": {
+      "const": "1.0.0"
+    },
+    "product_id": {
+      "enum": ["idios", "shelf", "viraz"]
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "stream_epoch": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "watermark_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "owned_objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object_type", "object_id", "object_version"],
+        "properties": {
+          "object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "object_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "outgoing_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_object_type",
+          "source_object_id",
+          "target_product_id",
+          "target_profile_id",
+          "target_object_type",
+          "target_object_id"
+        ],
+        "properties": {
+          "source_object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "source_object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "source_object_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target_product_id": {
+            "enum": ["idios", "shelf", "viraz"]
+          },
+          "target_profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "target_object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "target_object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "expected_target_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "tombstones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["object_type", "object_id", "deleted_at"],
+        "properties": {
+          "object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[12][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "final_object_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
