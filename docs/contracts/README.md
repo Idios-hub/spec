@@ -37,3 +37,7 @@ Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Vi
 - [Product Profile Catalog and Workspace Binding](product-integration.md) — owner-managed profile catalogs, lifecycle APIs, explicit IDIOS workspace bindings, and restore identity remapping (ADR-0035).
 
 - [Product Profile Management Contract](profile-management.md) — `idios.product-profiles` 1.0.0, owner-managed multi-profile catalogs, explicit IDIOS workspace bindings and restore identity remapping (ADR-0035).
+
+- [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md) — route-by-route mutation/read classification, required headers, Problem Details codes, idempotency and recovery (ADR-0036).
+- [Problem Details schema](../../schemas/problem-details.schema.json) — common RFC 9457 response envelope, effect certainty, and retry directive.
+- [ADR-0036: HTTP error taxonomy and endpoint retry guarantees](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md).
