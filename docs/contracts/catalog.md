@@ -2,7 +2,7 @@
 
 **Status:** ACCEPTED high-level inventory; selected v1 operation details remain proposed/open  
 **Scope:** IDIOS internal module and cross-repository interfaces  
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 This catalog identifies the accepted internal and cross-product contract boundaries required by the modular-monolith and repository baseline. Some contract documents contain normative architecture rules, while selected wire-level details remain proposed or open as identified in each row and in contract-detail-register.md. Implementation/conformance status is tracked separately from specification completeness.
 
