@@ -54,11 +54,11 @@ A stream consumes every applicable class and aggregate quota. For example, an ev
 | Upload receive buffer per chunk request | 64 KiB |
 | Aggregate upload receive buffers per profile | 512 KiB |
 
-The 2 MiB budget includes all application-level queued copies for streams handled by that process/profile, including copies held by an integration proxy. Each hop enforces its own budget. Kernel-managed socket buffers are outside this application-buffer counter, but implementations must still configure bounded OS/runtime transport buffers. Immutable snapshot pins and durable content stored on disk are not RAM stream buffers.
+The 2 MiB budget includes all application-level queued copies for inbound and outbound streams handled by that process/profile, including upload receive buffers and copies held by an integration proxy. Upload receive buffers are a sub-limit, not an additional allowance. Each hop enforces its own budget; when egress and upload contend for the aggregate budget, providers stop reading or reject new streams before unbounded memory is allocated. Kernel-managed socket buffers are outside this application-buffer counter, but implementations must still configure bounded OS/runtime transport buffers. Immutable snapshot pins and durable content stored on disk are not RAM stream buffers.
 
 High-water behavior begins at 75% of a stream queue's byte limit; the producer pauses or stops reading upstream. It resumes after the queue falls below 50%. The aggregate 2 MiB profile budget is always enforced even when individual streams remain below their own limits. No stream may allocate an unbounded queue to avoid a quota response or a disconnect.
 
-The durable-event queue and ephemeral queue share the 256 KiB per-stream egress budget: durable bytes are capped at 192 KiB, ephemeral bytes at 64 KiB, and framing/other application buffering must fit in the remaining aggregate budget. Ephemeral output is shed or coalesced before durable events. Durable events are never silently dropped, coalesced, or converted into ephemeral messages to satisfy a memory limit.
+The durable-event queue and ephemeral queue share the 256 KiB per-stream egress budget: durable bytes are capped at 192 KiB and ephemeral bytes at 64 KiB. Both counters include serialized event envelopes and framing, so their combined maximum is exactly the per-stream ceiling. Ephemeral output is shed or coalesced before durable events. Durable events are never silently dropped, coalesced, or converted into ephemeral messages to satisfy a memory limit.
 
 ## 3. Time bounds
 
