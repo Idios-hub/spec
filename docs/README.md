@@ -54,3 +54,5 @@ Open review queues: [Project/Issue details — Issue #1](https://github.com/Idio
 The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, provisional quantitative targets, and remaining implementation details separately.
 
 - [ADR-0025–0034: IPC trust, runtime fencing, workspace grants, host-operation registry, operation lifecycle, event resynchronization, Shelf document transfer, deep-link resolution, integrated UI assets, and backup consistency](decisions/README.md)
+
+- [Product Profile Management Contract](contracts/profile-management.md) — `idios.product-profiles` 1.0.0, independent product profile catalogs and IDIOS workspace bindings.
