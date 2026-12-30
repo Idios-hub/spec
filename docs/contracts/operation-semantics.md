@@ -5,7 +5,7 @@
 **Parent contract:** idios.product-integration 1.0.0  
 **Purpose:** Define common request, mutation, task, operation, cancellation, concurrency, error, and event behavior. This document does not define product-specific business operations.
 
-This document refines the already selected protocol baseline (HTTP/1.1 semantics over private OS IPC, JSON control messages, streamed binary content, SSE events, UUIDv7 identities, idempotency keys, ETags/If-Match, and RFC 9457 errors). The details below remain proposals until explicitly accepted.
+This document refines the selected protocol baseline (HTTP/1.1 semantics over private OS IPC, JSON control messages, streamed binary content, SSE events, UUIDv7 identities, idempotency keys, ETags/If-Match, and RFC 9457 errors). Operation/Task semantics are accepted by ADR-0029; durable event and resynchronization semantics are accepted by ADR-0030. Product-specific schemas and stream quotas remain separately tracked.
 
 ## 1. Terminology
 
@@ -163,35 +163,98 @@ A timeout/504 after dispatch does not mean failure. If an Operation ID is known,
 
 The common machine-readable representation is [operation-task-state.schema.json](../../schemas/operation-task-state.schema.json). The normative decision is [ADR-0029](../decisions/ADR-0029-durable-operation-and-task-outcome-semantics.md).
 
-## 7. Event stream semantics
+## 7. Event stream and resynchronization semantics — accepted by ADR-0030
 
-### 7.1 Durable events
+### 7.1 Durable event log and ordering
 
-Durable events represent committed state changes. They:
-- Are appended only after the owning transaction commits; an outbox is used when reliable publication must survive process failure.
-- Have an event ID/cursor, event type, schema version, timestamp, owner product/profile, and resource or operation correlation IDs.
-- Are ordered only within one product profile. There is no global total ordering across IDIOS, Shelf, and Viraz.
-- Are delivered at least once. Consumers must tolerate duplicates and process them idempotently.
-- Contain stable IDs and safe metadata, not unnecessary private content, PDF bytes, credentials, or secret values.
-- Are retained for the baseline seven-day window. An expired cursor returns HTTP 410 event_cursor_expired.
+Each product maintains an append-only durable event log per product profile. Every durable event receives a monotonically increasing 64-bit sequence within (product_id, profile_id, stream_epoch). Sequence allocation and the associated domain state change are committed atomically in the same local transaction or through a transactional outbox.
 
-The event ID is the resume cursor. It is opaque to consumers; consumers must not parse it or infer a cross-product order from it. A provider must not reuse an event ID within a profile.
+stream_epoch is a random UUID for one logical event-log lineage. It changes only when continuity cannot be proven, including destructive restore/rebuild or unrecoverable event-log loss. Routine restart and continuity-preserving compaction do not change it. Event ID is a globally unique UUIDv7 for deduplication and diagnostics. Ordered position is (stream_epoch, sequence), not timestamp or UUID order. There is no global order across products or profiles.
 
-### 7.2 Transient stream messages
+The provider commits the event/outbox record before publication. Delivery is at least once; consumers deduplicate by event ID and/or ordered position. A sequence gap within one epoch is a recovery signal: stop cursor advancement and replay/resynchronize rather than silently skipping.
 
-High-volume, non-durable output such as token/text deltas may be streamed without a durable event ID. Such messages:
-- Are not replayed after reconnect.
-- Must not be used as evidence that an operation or task reached a terminal state.
-- Must be followed by a durable task/operation state transition for completion, failure, or cancellation.
-- May be lost during disconnect; the consumer recovers authoritative state through the task/operation query API.
+### 7.2 Durable and ephemeral messages
 
-### 7.3 Consumer behavior
+Durable events represent committed owner-authoritative changes, including resource changes, operation/task transitions, grant/revocation changes, and relevant runtime lifecycle. They have durable IDs, epoch/sequence and replay semantics.
 
-A consumer stores the last successfully processed durable cursor and tolerates duplicate delivery. It processes events as invalidations/notifications, then reads authoritative resource state from the owning product.
+Ephemeral messages include token/text deltas, progress samples, transient diagnostics, typing indicators and other high-volume presentation output. They have no durable cursor, are not retained/replayed and may be dropped on disconnect. They MUST NOT imply a committed state transition. A durable Operation/Task event or authoritative query is required for completion evidence. A durable event type cannot be downgraded to ephemeral without a major contract change.
 
-If a cursor expires, the consumer discards any projection that cannot be proven complete and performs a full owner-authorized resynchronization from canonical query endpoints. A snapshot-consistent resynchronization protocol is still an open detail; see the Contract Detail Register.
+### 7.3 Envelope and privacy
 
-Events are not a second source of truth. A consumer must not reconstruct private owner records solely from event payloads.
+Every durable event contains event_id, event_type, event_schema_version, product_id, profile_id, stream_epoch, sequence and occurred_at, plus resource or operation/task correlation references where applicable. The common envelope is defined in [durable-event-envelope.schema.json](../../schemas/durable-event-envelope.schema.json).
+
+Payloads contain stable identifiers and minimal safe invalidation metadata, not full private resource bodies, PDF bytes, credentials, secret values or unrestricted filesystem paths. Event subscription is not a resource-read grant. Consumers treat events as invalidations and fetch authoritative state through the owner's normal authorized API.
+
+### 7.4 Opaque cursor semantics
+
+A cursor is an opaque provider-issued token representing product, profile, stream epoch, sequence, exact subscription-scope fingerprint and cursor format version. Consumers store and return the exact string; they MUST NOT parse, construct, edit or infer sequence from it.
+
+A cursor is valid only for the product/profile, epoch and exact subscription scope/filter for which it was issued. The baseline retention window is seven days from event commit time. If its epoch is no longer current, position has been pruned, scope differs or format is unsupported, the provider returns HTTP 410 with a stable code: event_cursor_expired, event_epoch_changed, event_scope_changed or event_cursor_unsupported. Malformed cursors return 400; unauthorized subscriptions return 403. Cursor errors never mutate domain state.
+
+A cursor returned with an event represents the position after that event. Heartbeats do not advance cursors. The provider may issue a cursor at the current high-watermark when no events are available.
+
+### 7.5 Snapshot-consistent resynchronization
+
+Each product exposes a snapshot-resynchronization API for owner-controlled collections the caller is authorized to project.
+
+1. Consumer requests a snapshot for a named, bounded set of collections and scope.
+2. Provider creates one consistent database read snapshot and captures the durable event high-watermark H and stream_epoch from the same consistency boundary.
+3. Provider returns snapshot_id, expiry, epoch, watermark H, an opaque watermark cursor C(H), and the first page. Subsequent pages use the snapshot ID and opaque page cursor. All pages belong to the same immutable view and have deterministic pagination.
+4. Consumer stages the complete projection locally. It does not expose a partial snapshot or overwrite its last known-good projection before all pages and completion metadata validate.
+5. After final-page completion proof, consumer atomically swaps the staged projection into active use and stores C(H) for the exact subscription scope.
+6. Consumer opens the event stream at C(H), processes every durable event after H, and continues into live delivery on that same stream. Changes committed while pages were read are therefore replayed; duplicates are deduplicated.
+
+The provider retains events after H for the snapshot-session lifetime plus the normal replay guarantee, or returns an explicit resync-expired response. If replay cannot complete because events were pruned, the consumer abandons the staged snapshot and starts a new one. It never treats the old snapshot as current.
+
+Snapshot pages are independently authorized under the current peer/session and resource scope. A snapshot ID is not a bearer grant. Revoked access terminates the snapshot.
+
+### 7.6 Snapshot lifecycle and bounds
+
+Snapshot sessions are read-only, immutable and profile-bound. Default lifetime is 30 minutes from creation; products may declare shorter limits. Explicit renewal before expiry does not change the captured watermark or data view. Providers enforce bounded page sizes, concurrent snapshots, total bytes and per-client/profile quotas; exact quotas belong to CPD-013.
+
+Expired, completed, cancelled or revoked sessions are eligible for cleanup. Cleanup never mutates source resources. A consumer abandoning a snapshot retains its previous projection and may retry. Snapshot consistency is per product/profile; there is no distributed atomic snapshot across IDIOS, Shelf and Viraz. Cross-product consumers record each product's independent epoch, watermark and snapshot time.
+
+### 7.7 Consumer processing and cursor advancement
+
+Consumers process events idempotently. The durable cursor advances only after invalidation handling and any required authoritative fetch/projection update has completed successfully. If processing fails, the consumer retains the previous cursor and retries with bounded backoff. It must not advance past the failed event.
+
+Consumers persist cursor and projection changes atomically where possible. Otherwise they save the cursor only after projection update and safely replay duplicates after a crash. A sequence gap, epoch change, scope mismatch or expired cursor triggers resynchronization. Event delivery is not an authorization cache; every resource read and mutation rechecks current authorization.
+
+### 7.8 Retention, compaction and restore
+
+The baseline durable event retention is seven days. The provider publishes its actual minimum guaranteed retention in product descriptor/capability metadata. Compaction may remove payloads only after the retention guarantee and while preserving a verifiable sequence floor and epoch continuity. A cursor before the retained floor returns 410.
+
+Event retention is independent of resource retention/deletion. A deleted resource may be represented by a minimal tombstone/invalidation event, never deleted private content. Restore/rebuild that cannot preserve a continuous event sequence creates a new stream epoch. Backup/restore must either restore event log and epoch consistently with owner data or deliberately rotate the epoch and require resynchronization.
+
+### 7.9 Logical endpoints and SSE behavior
+
+- POST /v1/sync/snapshots — create scoped consistent snapshot; return snapshot ID, epoch, watermark cursor, expiry and first page.
+- GET /v1/sync/snapshots/{snapshot_id}?page_cursor=... — fetch next immutable page.
+- DELETE /v1/sync/snapshots/{snapshot_id} — abandon a snapshot.
+- GET /v1/events?cursor=... — replay after the cursor and continue with live durable events.
+
+These are logical routes; product adapters may map them to product-specific prefixes without changing semantics. Exact collection names and page schemas are product-specific and declared by each owner.
+
+For SSE, each durable event's id: is its opaque cursor. Consumers reconnect using the exact last successfully processed cursor (Last-Event-ID or explicit cursor query). Ephemeral messages and heartbeats have no event ID and do not advance durable cursor state. A request without a cursor requires an explicit start policy (new subscription from now or snapshot-required); it must never silently replay unbounded history.
+
+### 7.10 Failure and recovery
+
+| Condition | Required behavior |
+|---|---|
+| Connection drops during replay | Reconnect from last successfully processed cursor; duplicates allowed |
+| Duplicate event | Deduplicate; never repeat non-idempotent consumer effects |
+| Sequence gap | Stop cursor advancement; replay or fresh snapshot |
+| Cursor older than retention | 410; run snapshot protocol |
+| Epoch changes after restore | 410; discard stale projection and take fresh snapshot |
+| Snapshot expires mid-pagination | Discard staged snapshot; retain last good projection; restart |
+| Authorization revoked mid-snapshot | Stop page access and discard incomplete snapshot |
+| Event log pruned before replay completes | Abandon snapshot and restart from a new watermark |
+| Consumer crashes after projection update before cursor save | Replay duplicate safely; projection update is idempotent |
+| Consumer crashes after cursor save before projection update | Forbidden by save ordering; cursor is saved after projection |
+| Provider crashes after domain commit | Transactional event/outbox ensures event is later published |
+| Event payload is insufficient for private update | Fetch resource through authorized owner API |
+
+There is no cross-product global event order, permanent event history, event-sourced domain model, or exactly-once delivery promise. Ephemeral output is never replayed.
 
 ## 8. Common Problem Details mapping
 
