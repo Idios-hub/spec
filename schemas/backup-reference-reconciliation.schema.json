@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/backup-reference-reconciliation.schema.json",
+  "title": "Cross-product backup reference reconciliation report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "format_version",
+    "backup_id",
+    "barrier_id",
+    "generated_at",
+    "summary",
+    "entries"
+  ],
+  "properties": {
+    "format": {
+      "const": "org.idios.backup-reference-reconciliation"
+    },
+    "format_version": {
+      "const": "1.0.0"
+    },
+    "backup_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "barrier_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_references",
+        "present_count",
+        "version_changed_count",
+        "known_deleted_count",
+        "unresolved_count",
+        "out_of_scope_count"
+      ],
+      "properties": {
+        "total_references": { "type": "integer", "minimum": 0 },
+        "present_count": { "type": "integer", "minimum": 0 },
+        "version_changed_count": { "type": "integer", "minimum": 0 },
+        "known_deleted_count": { "type": "integer", "minimum": 0 },
+        "unresolved_count": { "type": "integer", "minimum": 0 },
+        "out_of_scope_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_product_id",
+          "source_profile_id",
+          "source_object_type",
+          "source_object_id",
+          "target_product_id",
+          "target_profile_id",
+          "target_object_type",
+          "target_object_id",
+          "target_state"
+        ],
+        "properties": {
+          "source_product_id": { "enum": ["idios", "shelf", "viraz"] },
+          "source_profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "source_object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "source_object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "target_product_id": { "enum": ["idios", "shelf", "viraz"] },
+          "target_profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "target_object_type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "target_object_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "expected_target_version": { "type": "integer", "minimum": 1 },
+          "observed_target_version": { "type": "integer", "minimum": 1 },
+          "target_state": {
+            "enum": ["present", "version_changed", "known_deleted", "unresolved", "out_of_scope"]
+          },
+          "tombstone_deleted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
