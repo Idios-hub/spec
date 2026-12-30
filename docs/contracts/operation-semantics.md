@@ -177,7 +177,7 @@ All endpoints use the accepted status and code map, mandatory retry directives i
 - 429/503 are retryable only when rejected before admission and after Retry-After.
 - 500/502/504 may carry uncertain effect status; query/reconcile or replay the same key, never make a new attempt while outcome is unknown.
 
-The control-plane response budget is 15 seconds by default; synchronous mutations must return a receipt or durable 202 before the 30-second hard ceiling. Product stream/body timeouts and concurrency quotas remain under CPD-013.
+The control-plane response budget is 15 seconds by default; synchronous mutations must return a receipt or durable 202 before the 30-second hard ceiling. Product stream/body timeouts and concurrency quotas are normative under ADR-0037.
 
 The route-level declarations are in [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md). The machine-readable error response is [Problem Details](../../schemas/problem-details.schema.json). This section does not alter ADR-0029 operation/effect state transitions or ADR-0030 cursor semantics.
 
@@ -309,7 +309,7 @@ A 5xx response after dispatch must include a durable operation reference when kn
 The normative per-profile ceilings, effective-limit discovery response, timeout values, bounded queues, slow-consumer behavior, resume rules and disconnect semantics are defined in [Stream Resource Limits and Backpressure Policy](stream-resource-limits.md) and [ADR-0037](../decisions/ADR-0037-stream-backpressure-and-resource-quotas.md).
 
 The common v1 ceilings are:
-- Eight concurrent egress streams per profile, including at most four SSE streams, four document-content streams and two export-artifact/reference-index streams, subject to the aggregate cap.
+- Eight concurrent egress streams per profile, including at most four SSE streams, four document-content streams, two export-artifact/reference-index streams and two snapshot-page responses, subject to the aggregate cap.
 - Two active import sessions, eight concurrent upload chunk request bodies per profile, and four in-flight chunks per import.
 - Two active snapshot sessions, two concurrent page reads, and a 1 MiB maximum snapshot page.
 - A 256 KiB egress buffer per stream and a 2 MiB aggregate application/proxy stream-buffer budget per process/profile.
