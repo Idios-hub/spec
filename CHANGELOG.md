@@ -2,6 +2,15 @@
 
 All notable changes to this specification are recorded here.
 
+## 2026-12-30 — CPD-013 / ADR-0037
+
+- Accepted per-profile stream concurrency ceilings for SSE, Shelf PDF content, export artifacts, import sessions/chunk bodies and immutable snapshot paging.
+- Defined per-stream and aggregate application/proxy buffer ceilings, bounded durable/ephemeral queues, upload receive buffers, high/low water behavior, SSE heartbeat/lifetime, binary and upload idle/absolute timeouts, and snapshot renewal cap.
+- Defined slow-consumer behavior: pause upstream reads, disconnect stalled streams, preserve durable events and resume from the last successfully processed cursor; ephemeral tokens/progress may be coalesced or dropped.
+- Clarified that disconnect ends transport only and never implicitly cancels durable Operations/Tasks, import sessions or snapshots; partial unaccepted chunks retry with the same idempotency key.
+- Defined PDF and immutable backup artifact Range/ETag resume, 429 pre-admission quota behavior, effective-limit discovery through stream-limits-v1 and GET /.well-known/stream-limits.json, and bounded backpressure at each IDIOS proxy hop.
+- Added the Stream Resource Limits Policy and JSON Schema; aligned Operation/Event Semantics and Product Integration Contract. CPD-013 is resolved as specification only; runtime implementation and conformance remain pending.
+
 ## 2026-12-30 — CPD-007 / ADR-0031
 
 - Accepted Shelf's immutable PDF content-read contract: strong SHA-256 ETags, single byte ranges, 206/416 semantics, conditional requests, HEAD, bounded streaming, and IDIOS same-origin proxy behavior.
