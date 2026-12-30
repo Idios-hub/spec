@@ -20,6 +20,10 @@ Three independently releasable products must also ship as a coherent offline IDI
 9. If a staged runtime fails readiness, restore the previous runtime binary/manifest. Do not automatically reverse a destructive database migration; restore its pre-update snapshot or apply an owner-issued forward fix.
 10. A mismatched or unavailable optional runtime disables only its integration and does not block IDIOS startup or unrelated features.
 
+## Clarification — integrated UI asset generation (ADR-0033)
+
+When a product release contains an integrated browser UI, its UI manifest path/size/SHA-256 and `idios.integrated-ui` contract version are pinned by the signed product lock. The running product descriptor must report the same manifest digest. IDIOS verifies every asset before mounting the UI. The runtime binary, descriptor, manifest and asset set are promoted or rolled back together as one product integration generation. A product without a UI manifest remains API-only in the integrated browser. See [ADR-0033](ADR-0033-integrated-ui-asset-contract.md).
+
 ## Consequences
 
 - The integrated release is an explicit tested version set, not a collection of floating latest dependencies.
