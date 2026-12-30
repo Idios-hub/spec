@@ -24,6 +24,7 @@ This directory contains the normative specification, organized by subject.
 - [ADR-0010: Repository responsibilities and product boundaries](decisions/ADR-0010-repository-responsibilities.md)
 - [ADR-0012: Three first-party products — IDIOS, Viraz, and Shelf](decisions/ADR-0012-three-product-composition.md)
 - [Product Integration Contract](contracts/product-integration.md)
+- [IDIOS Host Operation Registry v1](contracts/host-operation-registry.md)
 - [Operation and Event Semantics — proposed detail baseline](contracts/operation-semantics.md)
 - [Cross-Product Contract Detail Register — open questions](contracts/contract-detail-register.md)
 - [Data Classification and Retention](contracts/data-classification.md)
@@ -46,3 +47,5 @@ This directory contains the normative specification, organized by subject.
 Open review queues: [Project/Issue details — Issue #1](https://github.com/Idios-hub/spec/issues/1) · [Top-level architecture decisions — Issue #2](https://github.com/Idios-hub/spec/issues/2) · [Cross-product contract details — Issue #5](https://github.com/Idios-hub/spec/issues/5)
 
 The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, provisional quantitative targets, and remaining implementation details separately.
+
+- [ADR-0025–0028: IPC trust, runtime fencing, workspace grants, and host-operation registry](decisions/README.md)
