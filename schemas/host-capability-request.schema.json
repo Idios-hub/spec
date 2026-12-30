@@ -4,32 +4,208 @@
   "title": "Viraz request for an IDIOS-registered host operation",
   "type": "object",
   "additionalProperties": false,
-  "required": ["request_id", "session_id", "task_id", "scope_handle", "operation", "operation_contract_version", "target", "arguments", "expires_at"],
+  "required": [
+    "request_id",
+    "session_id",
+    "task_id",
+    "scope_handle",
+    "operation",
+    "operation_contract_version",
+    "target",
+    "arguments",
+    "expires_at"
+  ],
   "properties": {
-    "request_id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", "description": "Caller-generated UUIDv7 for request correlation; not an authorization credential or idempotency key." },
-    "session_id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-    "task_id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-    "scope_handle": { "type": "string", "minLength": 43, "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$", "description": "Opaque random grant handle with at least 256 bits of entropy. IPC-only secret; never expose to browser JS, URLs, logs, or model context." },
-    "operation": { "type": "string", "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$" },
-    "operation_contract_version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$" },
+    "request_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Caller-generated UUIDv7 for request correlation; not an authorization credential or idempotency key."
+    },
+    "session_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "scope_handle": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Opaque random grant handle with at least 256 bits of entropy. IPC-only secret; never expose to browser JS, URLs, logs, or model context."
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$"
+    },
+    "operation_contract_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+    },
     "target": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "type"],
+      "required": [
+        "kind",
+        "type"
+      ],
       "properties": {
-        "kind": { "enum": ["workspace", "collection", "resource"] },
-        "type": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$" },
-        "id": { "type": "string", "format": "uuid", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
-        "version": { "type": "integer", "minimum": 1 }
+        "kind": {
+          "enum": [
+            "workspace",
+            "collection",
+            "resource"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parent_resource_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "description": "Exact parent resource for a nested collection, such as the project owning an issues collection."
+        }
       },
       "allOf": [
-        { "if": { "properties": { "kind": { "const": "resource" } }, "required": ["kind"] }, "then": { "required": ["id"] } },
-        { "if": { "properties": { "kind": { "const": "collection" } }, "required": ["kind"] }, "then": { "not": { "required": ["id"] } } },
-        { "if": { "properties": { "kind": { "const": "workspace" } }, "required": ["kind"] }, "then": { "not": { "anyOf": [{ "required": ["id"] }, { "required": ["version"] }] } } }
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resource"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "collection"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "id"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "workspace"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "required": [
+                    "version"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "collection"
+              },
+              "type": {
+                "const": "issues"
+              }
+            },
+            "required": [
+              "kind",
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "parent_resource_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "collection"
+              },
+              "type": {
+                "enum": [
+                  "projects",
+                  "notes",
+                  "plans"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "parent_resource_id"
+              ]
+            }
+          }
+        }
       ]
     },
-    "arguments": { "type": "object", "description": "Validated against the exact operation-specific request schema published by the IDIOS host registry." },
-    "expires_at": { "type": "string", "format": "date-time", "description": "Caller-requested deadline; IDIOS applies a stricter registry maximum and host-controlled monotonic deadline." }
+    "arguments": {
+      "type": "object",
+      "description": "Validated against the exact operation-specific request schema published by the IDIOS host registry."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Caller-requested deadline; IDIOS applies a stricter registry maximum and host-controlled monotonic deadline."
+    }
   },
   "$comment": "Risk, classification, approval, summary, and policy are authoritative IDIOS registry/resource properties and are deliberately absent from the caller envelope. Viraz policy decision assertions are separate ADR-0027 messages."
 }
