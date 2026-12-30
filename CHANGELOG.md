@@ -11,7 +11,7 @@ All notable changes to this specification are recorded here.
 - Defined OS-derived live peer-process verification for Linux, macOS and Windows and required descriptor/runtime-identity/health checks over the same authenticated IPC connection.
 - Defined exact-build standalone attachment, restart/generation fencing, legacy-lock migration-only behavior, and fail-closed product-local mismatch handling.
 - Added monotonic `lock_generation` anti-rollback: old signed locks cannot be replayed as a rollback; intentional binary rollback creates a new signed higher-generation lock that pins the previous known-good artifact.
-- Added runtime identity and detached lock signature schemas; aligned product integration, release/update policy, catalog/register, status and documentation indexes.
+- Added runtime identity, detached lock signature and persisted anti-rollback lock-state schemas; aligned product integration, release/update policy, catalog/register, status and documentation indexes.
 - CPD-014 is resolved as specification only. Release signing, installed-image verification, process inspection, PID-reuse handling, standalone attach and platform conformance remain pending.
 
 ## 2026-12-30 — CPD-013 / ADR-0037
