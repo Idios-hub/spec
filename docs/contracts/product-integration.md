@@ -243,11 +243,11 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 | POST | /v1/documents/{document_id}/open | Record/open a reading session and return a canonical Shelf deep link 
 | POST | /v1/deep-links/resolve | Resolve a canonical or supported legacy Shelf URI into an authorized typed navigation target |
 | GET | /v1/documents/{document_id}/progress | Current reading progress |
-| PUT | /v1/documents/{document_id}/progress | Replace progress using optimistic concurrency |
-| GET/POST | /v1/annotations | List/create annotations |
-| PATCH/DELETE | /v1/annotations/{annotation_id} | Update/delete an annotation |
-| GET/POST | /v1/bookmarks | List/create bookmarks |
-| GET/POST | /v1/quotes | List/create quotes |
+| PUT | /v1/documents/{document_id}/progress | Replace progress using Idempotency-Key and mandatory If-Match optimistic concurrency |
+| GET/POST | /v1/annotations | List annotations (read-only) / create annotation (Idempotency-Key) |
+| PATCH/DELETE | /v1/annotations/{annotation_id} | Update/delete annotation with Idempotency-Key and mandatory If-Match |
+| GET/POST | /v1/bookmarks | List bookmarks (read-only) / create bookmark (Idempotency-Key) |
+| GET/POST | /v1/quotes | List quotes (read-only) / create quote (Idempotency-Key) |
 | POST | /v1/search | Search Shelf-owned library and Reader records |
 | GET | /v1/events | Event stream for documents, annotations, quotes, bookmarks, progress and deletion |
 
@@ -255,9 +255,9 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 
 The `GET /v1/library` response includes `document_transfer` limits: `chunk_size_bytes=4194304`, `max_import_bytes` (effective per-profile policy), `max_parallel_chunks_per_import=4`, `session_idle_ttl_seconds=86400`, `session_max_ttl_seconds=259200`, `range_supported=true`, and `single_range_only=true`.
 
-Import creation requires `Idempotency-Key`. It returns a durable Shelf Operation ID and an import session. The session persists across Shelf runtime restarts. Chunks are zero-based, fixed-size except the final chunk, and use `Content-Range`, exact `Content-Length`, `Content-Type: application/octet-stream`, and a 64-character lowercase-hex `X-Chunk-SHA256`. The server verifies each chunk before recording it. Up to four chunks per import may be in flight. Status reports compressed received chunk-index ranges. The same accepted chunk is idempotent; different bytes at the same accepted index return 409. A dropped in-progress chunk is discarded and may be retried.
+Import creation requires `Idempotency-Key`. It returns a durable Shelf Operation ID and an import session. The session persists across Shelf runtime restarts. Chunks are zero-based, fixed-size except the final chunk, and use `Idempotency-Key`, `Content-Range`, exact `Content-Length`, `Content-Type: application/octet-stream`, and a 64-character lowercase-hex `X-Chunk-SHA256`. Each chunk key is bound to the exact import ID/index and byte digest; replaying the identical chunk is safe, but a different payload for an already accepted index returns 409 `chunk_conflict`. The server verifies each chunk before recording it. Up to four chunks per import may be in flight. Status reports compressed received chunk-index ranges. The same accepted chunk is idempotent; different bytes at the same accepted index return 409. A dropped in-progress chunk is discarded and may be retried.
 
-One import session represents one durable Operation from creation to terminal state. Chunk requests update that Operation's durable transfer progress; they do not create one Operation per chunk. Completion and cancellation are idempotent transitions on the same import/Operation identity. Shelf calculates whole-file SHA-256, compares an optional expected client hash, validates PDF structure, and atomically/recoverably commits bytes plus document metadata before assigning the visible UUIDv7 document ID. A failed/incomplete upload never appears as a complete Document. Staging expires 24 hours after the last newly accepted, verified chunk and no later than 72 hours after creation; status polling and duplicate-chunk retries do not extend the idle TTL. Expiry fails the import Operation with effect_status=none and triggers idempotent cleanup. An ambiguous post-crash commit remains outcome_unknown and is resolved on the same Operation, never by creating a second import.
+One import session represents one durable Operation from creation to terminal state. Chunk requests update that Operation's durable transfer progress; they do not create one Operation per chunk. Completion and cancellation require Idempotency-Key and are idempotent transitions on the same import/Operation identity. Shelf calculates whole-file SHA-256, compares an optional expected client hash, validates PDF structure, and atomically/recoverably commits bytes plus document metadata before assigning the visible UUIDv7 document ID. A failed/incomplete upload never appears as a complete Document. Staging expires 24 hours after the last newly accepted, verified chunk and no later than 72 hours after creation; status polling and duplicate-chunk retries do not extend the idle TTL. Expiry fails the import Operation with effect_status=none and triggers idempotent cleanup. An ambiguous post-crash commit remains outcome_unknown and is resolved on the same Operation, never by creating a second import.
 
 Content reads use a strong byte-derived ETag, `Accept-Ranges: bytes`, exact `Content-Length`, and `Content-Range` for 206 responses. A satisfiable single byte range returns 206; a valid unsatisfiable range returns 416 with `Content-Range: bytes */<total>`. Malformed or multi-range requests are ignored and served as a full 200 response. `If-Match`, `If-None-Match`, and strong-`If-Range` semantics are defined by ADR-0031. Shelf streams with bounded buffers and backpressure; the integrated IDIOS proxy preserves exact byte and validator semantics without full-document buffering or content transformation.
 
@@ -292,14 +292,14 @@ Viraz is the provider. IDIOS is an integrated consumer and UI host.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /v1/assistant/profile | Assistant identity and available interfaces |
-| POST | /v1/sessions | Create an assistant session |
+| POST | /v1/sessions | Create an assistant session with Idempotency-Key and durable Operation receipt |
 | GET | /v1/sessions/{session_id} | Read session state |
-| POST | /v1/sessions/{session_id}/turns | Submit a user turn and receive task/stream information |
+| POST | /v1/sessions/{session_id}/turns | Submit a user turn with Idempotency-Key and receive durable Task/Operation receipt |
 | GET | /v1/tasks/{task_id} | Query durable task state |
-| POST | /v1/tasks/{task_id}/cancel | Request cancellation |
+| POST | /v1/tasks/{task_id}/cancel | Request cancellation with Idempotency-Key |
 | GET | /v1/events | Session, task, approval and lifecycle events |
 
-Creating a Viraz session does not automatically grant workspace context. Its initial workspace context is empty. IDIOS may attach an explicit context-grant reference to the session only after a user-selected grant has been created by the IDIOS host.
+Creating a Viraz session is a durable side effect and requires Idempotency-Key; it returns a durable Operation receipt and the owner-generated session ID. Submitting a turn also requires Idempotency-Key and returns the same Task/turn receipt on replay. Cancellation requests require Idempotency-Key and remain cancellation requests, not proof of rollback. Creating a Viraz session does not automatically grant workspace context. Its initial workspace context is empty. IDIOS may attach an explicit context-grant reference to the session only after a user-selected grant has been created by the IDIOS host.
 
 ### 8.2 IDIOS-owned host-capability API
 
@@ -308,12 +308,12 @@ IDIOS is the provider and system of record for its own workspace resources. Vira
 | Method | Path | Purpose |
 |---|---|---|
 | GET | /v1/integrations/viraz/host/operations | List the closed, versioned IDIOS operation registry and enabled entries for this IDIOS build |
-| POST | /v1/integrations/viraz/host/scopes | Create a narrowly scoped grant after explicit owner selection/approval |
+| POST | /v1/integrations/viraz/host/scopes | Create a narrowly scoped grant after explicit owner selection/approval; requires Idempotency-Key |
 | GET | /v1/integrations/viraz/host/scopes/{scope_id} | Read grant state, effective scope, expiry and revocation status |
-| DELETE | /v1/integrations/viraz/host/scopes/{scope_id} | Revoke a grant |
-| POST | /v1/integrations/viraz/host/operations | Request one typed IDIOS operation using a valid grant |
+| DELETE | /v1/integrations/viraz/host/scopes/{scope_id} | Revoke a grant with Idempotency-Key |
+| POST | /v1/integrations/viraz/host/operations | Request one typed IDIOS operation using a valid grant and Idempotency-Key |
 | GET | /v1/integrations/viraz/host/operations/{operation_id} | Read durable operation state and result |
-| POST | /v1/integrations/viraz/host/operations/{operation_id}/cancel | Request cancellation where the operation supports it |
+| POST | /v1/integrations/viraz/host/operations/{operation_id}/cancel | Request cancellation with Idempotency-Key where supported |
 
 A scope grant is created by IDIOS, never by Nodecode or a model. It is bound to the authenticated Viraz product peer, the IDIOS workspace profile, the Viraz profile, one Viraz session, an explicit set of resource references and/or named collection scopes, exact operation IDs, and permitted data classifications, a policy/grant generation, and an expiry. Wildcard resource access is not a valid grant. A grant can be revoked before its expiry; revocation blocks new operations and cancels in-flight work where cancellation is still safe. The owner selects exact resources or named collection scopes and exact operation IDs; wildcard scopes are forbidden. Collection scopes are explicitly named and bounded, with issue collections restricted to one exact project. The opaque handle has at least 256 bits of entropy, is delivered only over private IPC, and is never exposed to browser JavaScript, URLs, model context, argv, Nodecode/Cells, or logs. The maximum absolute grant lifetime is 30 minutes with no silent renewal. Grants are invalidated by session termination, profile switch, runtime/policy generation change, owner revocation, or peer loss beyond the attachment lease. Grant and decision schema details are in [ADR-0027](../decisions/ADR-0027-session-bound-workspace-grants-and-operation-decisions.md).
 
