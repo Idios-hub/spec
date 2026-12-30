@@ -43,7 +43,7 @@ Every product that supports integrated profile management advertises `idios.prod
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | /v1/profiles | List profile IDs, display names, lifecycle states and optional default profile ID |
+| GET | /v1/profiles | List profile IDs, display names, lifecycle states and optional default profile ID; returns catalog ETag/revision |
 | POST | /v1/profiles | Create a new empty profile or a restore-staging profile; owner mints the UUIDv7 |
 | GET | /v1/profiles/{profile_id} | Read safe metadata for the exact owner profile |
 | PATCH | /v1/profiles/{profile_id} | Rename/update owner-managed profile metadata; requires If-Match |
@@ -53,7 +53,7 @@ Every product that supports integrated profile management advertises `idios.prod
 | DELETE | /v1/profiles/{profile_id} | Move the profile to owner-managed Trash (30-day default) |
 | DELETE | /v1/profiles/{profile_id}/permanent | Permanently purge only after separate explicit confirmation |
 
-Mutating profile requests use an Idempotency-Key and a durable owner-scoped Operation. Rename requires If-Match. The catalog has zero or one default profile; the default must be active. A first active profile becomes default unless the owner receives an explicit alternative. Deleting/archiving a default profile clears the default; no other profile is silently promoted. A product may have zero profiles, in which case it reports first-run/setup-required instead of silently recreating a deleted profile.
+Mutating profile requests use an Idempotency-Key and a durable owner-scoped Operation. Rename, default selection, archive, unarchive/recovery, Trash and purge require If-Match against the owner profile/catalog ETag as declared in the endpoint matrix. The profile metadata GET returns a strong ETag. The catalog has zero or one default profile; the default must be active. A first active profile becomes default unless the owner receives an explicit alternative. Deleting/archiving a default profile clears the default; no other profile is silently promoted. A product may have zero profiles, in which case it reports first-run/setup-required instead of silently recreating a deleted profile.
 
 Profile display names are labels only: 1–80 Unicode code points, nonempty, free of control characters, normalized to NFC and unique per product catalog after case folding. Names are not filesystem paths or cross-product identity. Rename never changes the UUIDv7.
 
@@ -65,9 +65,9 @@ IDIOS is the only owner of workspace-to-product-profile bindings. Its local bind
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | /v1/workspaces/{workspace_id}/profile-bindings | List exact Shelf/Viraz bindings for the IDIOS workspace |
-| PUT | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Bind an explicitly selected owner profile after owner-side existence/state validation |
-| DELETE | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Detach the mapping without deleting or changing the product profile |
+| GET | /v1/workspaces/{workspace_id}/profile-bindings | List exact Shelf/Viraz bindings for the IDIOS workspace; returns binding ETags/catalog revisions |
+| PUT | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Bind an explicitly selected owner profile (new binding requires Idempotency-Key + If-None-Match: *; replacement requires Idempotency-Key + If-Match) after owner-side existence/state validation |
+| DELETE | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Detach the mapping with Idempotency-Key + If-Match, without deleting or changing the product profile |
 
 A binding may be `bound`, `detached`, or `unavailable`. Absent binding means unconfigured. If a target is missing, archived, trashed, deleted or incompatible, IDIOS marks the persisted binding unavailable and reports why; it never falls back to default/last-used. Product runtime unavailability is a separate readiness state and does not by itself invalidate an otherwise verified profile binding. Detaching preserves the owner profile and allows the user to bind it to a different workspace after the prior active binding is released.
 
@@ -171,15 +171,15 @@ Every product exposes the same owner-controlled export/import lifecycle so IDIOS
 | Method | Path | Purpose |
 |---|---|---|
 | POST | /v1/exports/snapshots | Prepare one immutable product/profile snapshot for a backup ID and barrier ID; return snapshot ID, durable Operation ID, snapshot time, stream epoch/watermark, artifact inventory and reference-index digest |
-| GET | /v1/exports/snapshots/{snapshot_id} | Read authoritative snapshot state and exact capture metadata |
+| GET | /v1/exports/snapshots/{snapshot_id} | Read authoritative snapshot state and exact capture metadata; returns strong ETag for snapshot state |
 | GET | /v1/exports/snapshots/{snapshot_id}/artifact | Stream the product-owned export archive |
 | GET | /v1/exports/snapshots/{snapshot_id}/reference-index | Stream the immutable content-free object/reference/tombstone index captured with the export |
-| DELETE | /v1/exports/snapshots/{snapshot_id} | Abort/release a prepared snapshot and its pinned content generations |
-| POST | /v1/imports/validate | Validate a product-owned export archive and return compatibility/data preflight without writing |
+| DELETE | /v1/exports/snapshots/{snapshot_id} | Release a prepared snapshot and its pinned content generations with Idempotency-Key + If-Match; returns durable Operation receipt |
+| POST | /v1/imports/validate | Read-only validation of a product-owned export archive and compatibility/data preflight; no Idempotency-Key or Operation |
 | POST | /v1/imports/restore | Restore the export into a new staging profile; returns a durable restore task ID |
-| GET | /v1/imports/{restore_id} | Read restore validation/progress/final state |
-| POST | /v1/imports/{restore_id}/activate | Activate a successfully restored staging profile |
-| DELETE | /v1/imports/{restore_id} | Discard an unactivated staging restore after explicit confirmation |
+| GET | /v1/imports/{restore_id} | Read restore validation/progress/final state; returns strong ETag for staging/restore state |
+| POST | /v1/imports/{restore_id}/activate | Activate a successfully restored staging profile with Idempotency-Key + If-Match; returns durable Operation receipt |
+| DELETE | /v1/imports/{restore_id} | Discard an unactivated staging restore after explicit confirmation with Idempotency-Key + If-Match |
 
 ### 6.1 Snapshot preparation request and state
 
@@ -234,10 +234,10 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 | GET | /v1/library | Library profile, summary, and document-transfer capability limits |
 | GET | /v1/documents | Paginated document metadata |
 | POST | /v1/documents/imports | Create a durable resumable import session and its Shelf Operation |
-| GET | /v1/documents/imports/{import_id} | Read authoritative session state and received chunk ranges |
-| PUT | /v1/documents/imports/{import_id}/chunks/{index} | Stream one independently checksummed binary chunk |
-| POST | /v1/documents/imports/{import_id}/complete | Verify and commit the complete PDF into Shelf ownership |
-| DELETE | /v1/documents/imports/{import_id} | Cancel an uncommitted import and clean its staging data |
+| GET | /v1/documents/imports/{import_id} | Read authoritative session state and received chunk ranges; returns session ETag |
+| PUT | /v1/documents/imports/{import_id}/chunks/{index} | Stream one independently checksummed binary chunk with Idempotency-Key bound to exact import/index/body digest |
+| POST | /v1/documents/imports/{import_id}/complete | Verify and commit the complete PDF with Idempotency-Key + If-Match against import-session ETag |
+| DELETE | /v1/documents/imports/{import_id} | Cancel an uncommitted import with Idempotency-Key + If-Match and clean its staging data |
 | GET | /v1/documents/{document_id} | Document metadata and state |
 | GET/HEAD | /v1/documents/{document_id}/content | Stream full PDF or one HTTP byte range; HEAD returns metadata only |
 | POST | /v1/documents/{document_id}/open | Record/open a reading session and return a canonical Shelf deep link 
@@ -255,7 +255,7 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 
 The `GET /v1/library` response includes `document_transfer` limits: `chunk_size_bytes=4194304`, `max_import_bytes` (effective per-profile policy), `max_parallel_chunks_per_import=4`, `session_idle_ttl_seconds=86400`, `session_max_ttl_seconds=259200`, `range_supported=true`, and `single_range_only=true`.
 
-Import creation requires `Idempotency-Key`. It returns a durable Shelf Operation ID and an import session. The session persists across Shelf runtime restarts. Chunks are zero-based, fixed-size except the final chunk, and use `Idempotency-Key`, `Content-Range`, exact `Content-Length`, `Content-Type: application/octet-stream`, and a 64-character lowercase-hex `X-Chunk-SHA256`. Each chunk key is bound to the exact import ID/index and byte digest; replaying the identical chunk is safe, but a different payload for an already accepted index returns 409 `chunk_conflict`. The server verifies each chunk before recording it. Up to four chunks per import may be in flight. Status reports compressed received chunk-index ranges. The same accepted chunk is idempotent; different bytes at the same accepted index return 409. A dropped in-progress chunk is discarded and may be retried.
+Import creation requires `Idempotency-Key`. It returns a durable Shelf Operation ID and an import session. The session persists across Shelf runtime restarts. Chunks are zero-based, fixed-size except the final chunk, and use `Idempotency-Key`, `Content-Range`, exact `Content-Length`, `Content-Type: application/octet-stream`, and a 64-character lowercase-hex `X-Chunk-SHA256`. Each chunk key is bound to the exact import ID/index and byte digest; replaying the identical chunk is safe, but a different payload for an already accepted index returns 409 `chunk_conflict`. The server verifies each chunk before recording it. Up to four chunks per import may be in flight. Status reports compressed received chunk-index ranges. The same accepted chunk is idempotent; different bytes at the same accepted index return 409. A dropped, unaccepted in-progress chunk is discarded and may be retried.
 
 One import session represents one durable Operation from creation to terminal state. Chunk requests update that Operation's durable transfer progress; they do not create one Operation per chunk. Completion and cancellation require Idempotency-Key and are idempotent transitions on the same import/Operation identity. Shelf calculates whole-file SHA-256, compares an optional expected client hash, validates PDF structure, and atomically/recoverably commits bytes plus document metadata before assigning the visible UUIDv7 document ID. A failed/incomplete upload never appears as a complete Document. Staging expires 24 hours after the last newly accepted, verified chunk and no later than 72 hours after creation; status polling and duplicate-chunk retries do not extend the idle TTL. Expiry fails the import Operation with effect_status=none and triggers idempotent cleanup. An ambiguous post-crash commit remains outcome_unknown and is resolved on the same Operation, never by creating a second import.
 
