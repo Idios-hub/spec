@@ -16,6 +16,7 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [ADR-0034: Bounded backup consistency and reference reconciliation](../decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md).
 - [Product backup snapshot request schema](../../schemas/product-backup-snapshot-request.schema.json), [reference-index schema](../../schemas/product-backup-reference-index.schema.json), and [reference-reconciliation report schema](../../schemas/backup-reference-reconciliation.schema.json).
 - [Operation and Event Semantics](operation-semantics.md) — accepted common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
+- [Stream Resource Limits and Backpressure Policy](stream-resource-limits.md) — accepted per-profile quotas, queue/buffer ceilings, stream deadlines, slow-consumer behavior and resumable disconnect semantics (ADR-0037).
 - [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
 - [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md) — immutable PDF range reads and resumable verified imports.
@@ -41,3 +42,5 @@ Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Vi
 - [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md) — route-by-route mutation/read classification, required headers, Problem Details codes, idempotency and recovery (ADR-0036).
 - [Problem Details schema](../../schemas/problem-details.schema.json) — common RFC 9457 response envelope, effect certainty, and retry directive.
 - [ADR-0036: HTTP error taxonomy and endpoint retry guarantees](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md).
+- [ADR-0037: Stream backpressure and resource quotas](../decisions/ADR-0037-stream-backpressure-and-resource-quotas.md).
+- [Stream resource limits schema](../../schemas/stream-resource-limits.schema.json) — effective per-profile runtime limits exposed by streaming products.
