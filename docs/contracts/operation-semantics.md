@@ -44,7 +44,7 @@ For every endpoint declared retriable:
 1. The client generates a high-entropy key for one intended mutation and reuses it only for retries of that exact intent.
 2. The provider scopes the key to the authenticated local OS principal, exact product/profile, normalized method/route, and key value. The key is not tied to PID or process lifetime.
 3. After authentication, authorization, schema and conditional-header validation succeed, the provider durably stores a canonical request fingerprint with the key before dispatching a side effect. Pre-admission rejections create no Operation/effect and do not reserve the key.
-4. A repeated key with the same fingerprint returns the existing operation/task identity and the latest known result; it does not execute the side effect again.
+4. A repeated key with the same fingerprint returns the existing operation/task identity and latest known result only after the owner re-authenticates the local principal and re-authorizes access to that exact Operation/result; it does not execute the side effect again.
 5. A repeated key with a different fingerprint returns HTTP 409 with code idempotency_key_reused.
 6. The key record remains available for at least 24 hours after a terminal result. An active operation's key remains reserved until it reaches a terminal state; outcome_unknown keys remain reserved until owner reconciliation establishes a terminal state, plus the 24-hour minimum.
 7. An operation that is outcome_unknown retains its key reservation until reconciliation; expiry must not permit an unsafe duplicate side effect.
@@ -139,7 +139,7 @@ A Task result includes a bounded step summary and references to child Operations
 ### 5.5 Idempotency and retry safety
 
 - Every side-effecting command requires Idempotency-Key. The provider scopes it to authenticated OS principal, exact product/profile, normalized method/route, and key value; the canonical fingerprint binds the full semantic request. It is not scoped to PID or process lifetime.
-- Same key + same fingerprint returns the existing Operation/Task identity and current state; it never starts a duplicate effect.
+- Same key + same fingerprint returns the existing Operation/Task identity and current state after current read authorization succeeds; it never starts a duplicate effect. A replayed host-operation request does not re-execute the host action or consume a one-time Viraz decision assertion as new approval.
 - Same key + different fingerprint returns 409 idempotency_key_reused.
 - An outcome_unknown key remains reserved until reconciliation resolves the outcome. Expiry never permits a duplicate.
 - An active operation's key remains reserved until terminal state plus at least 24 hours.
