@@ -35,6 +35,7 @@ This directory contains the normative specification, organized by subject.
 - [ADR-0032: Canonical Shelf deep links and deterministic resolution](decisions/ADR-0032-shelf-deep-link-resolution.md)
 - [ADR-0033: Verified integrated UI assets, routing, cache, CSP, and rollback](decisions/ADR-0033-integrated-ui-asset-contract.md)
 - [ADR-0034: Bounded cross-product backup snapshots and reference reconciliation](decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md)
+- [ADR-0035: Product profile lifecycle and IDIOS workspace bindings](decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md)
 - [Provider Adapter Contract](contracts/provider-adapter.md)
 - [Integrated Backup Format v1](contracts/backup-format.md)
 - [ADR-0020: Local product integration contract](decisions/ADR-0020-product-integration-contract.md)
