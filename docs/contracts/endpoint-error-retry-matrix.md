@@ -3,15 +3,15 @@
 **Status:** Normative under [ADR-0036](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md)  
 **Applies to:** `idios.product-integration` 1.0.0 and `idios.product-profiles` 1.0.0
 
-This matrix is the endpoint-level retry declaration required by ADR-0036. `K` means Idempotency-Key; `M` means If-Match; `N` means If-None-Match: *. All mutations return an owner Operation receipt; a 202 response includes Location to the Operation/Task. GET/HEAD and explicitly read-only POST routes do not create Operations. Common HTTP codes are in [operation-semantics.md](operation-semantics.md); product-specific codes may extend the common taxonomy without changing common status meanings.
+This matrix is the endpoint-level retry declaration required by ADR-0036. `K` means Idempotency-Key (MUST); `M` means If-Match (MUST); `N` means If-None-Match: * (MUST). X-Request-ID is SHOULD for tracing unless an endpoint contract explicitly requires it. Last-Event-ID is required when resuming an existing event cursor; a new subscription must declare an explicit start policy. All mutations return an owner Operation receipt; a 202 response includes Location to the Operation/Task. GET/HEAD and explicitly read-only POST routes do not create Operations. Common HTTP codes are in [operation-semantics.md](operation-semantics.md); product-specific codes may extend the common taxonomy without changing common status meanings.
 
 ## 1. Profile catalog and lifecycle
 
 | Endpoint | Class | Required headers | Retry/recovery |
 |---|---|---|---|
-| GET /v1/profiles | Read-only catalog | X-Request-ID | Safe repeat; catalog_revision/ETag is authoritative. |
+| GET /v1/profiles | Read-only catalog | X-Request-ID (SHOULD) | Safe repeat; catalog_revision/ETag is authoritative. |
 | POST /v1/profiles | Create profile | K | Same key only; same key returns the owner-minted profile ID/Operation. |
-| GET /v1/profiles/{profile_id} | Read-only | X-Request-ID | Safe repeat; exact owner/profile only. |
+| GET /v1/profiles/{profile_id} | Read-only, returns strong ETag | X-Request-ID (SHOULD) | Safe repeat; exact owner/profile only. |
 | PATCH /v1/profiles/{profile_id} | Rename/update metadata | K + M | Same key; stale M → 412/refetch/merge/new key. |
 | PUT /v1/profiles/{profile_id}/default | Change default | K + M (catalog ETag) | Same key; stale catalog ETag → 412/refetch and explicit selection. |
 | POST /v1/profiles/{profile_id}/archive | Archive | K + M | Same key; profile busy/invalid state → 409. |
@@ -25,7 +25,7 @@ Owner profile catalog/list mutations and metadata carry ETag and monotonic catal
 
 | Endpoint | Class | Required headers | Retry/recovery |
 |---|---|---|---|
-| GET /v1/workspaces/{workspace_id}/profile-bindings | Read-only | X-Request-ID | Safe repeat; exact workspace. |
+| GET /v1/workspaces/{workspace_id}/profile-bindings | Read-only, returns binding ETags/catalog revisions | X-Request-ID (SHOULD) | Safe repeat; exact workspace. |
 | PUT /v1/workspaces/{workspace_id}/profile-bindings/{product_id} (new binding) | Create-only binding | K + N | Same key; existing/claimed target → 409 profile_binding_conflict. |
 | PUT /v1/workspaces/{workspace_id}/profile-bindings/{product_id} (replace) | Replace exact binding | K + M | Same key; stale M → 412/refetch; never detach/replace implicitly. |
 | DELETE /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Detach binding | K + M | Same key; already detached is an idempotent no-op receipt. External profile/data are preserved. |
@@ -37,13 +37,13 @@ Both uniqueness constraints are transactionally enforced by IDIOS. A profile cat
 | Endpoint | Class | Required headers | Retry/recovery |
 |---|---|---|---|
 | POST /v1/exports/snapshots | Prepare immutable snapshot | K | Same key returns same snapshot/Operation; never combine barrier IDs. |
-| GET /v1/exports/snapshots/{snapshot_id} | Read-only status | X-Request-ID | Safe repeat; authoritative owner state. |
+| GET /v1/exports/snapshots/{snapshot_id} | Read-only status, returns strong ETag | X-Request-ID (SHOULD) | Safe repeat; authoritative owner state. |
 | GET /v1/exports/snapshots/{snapshot_id}/artifact | Read-only binary stream | Range/If-Range as supported | Safe repeat; resume against immutable snapshot/ETag; expiry → 410. |
 | GET /v1/exports/snapshots/{snapshot_id}/reference-index | Read-only binary/JSON stream | Range only if declared | Safe repeat; exact immutable index digest. |
 | DELETE /v1/exports/snapshots/{snapshot_id} | Release snapshot | K + M | Same key; release idempotent; expired/deleted is terminal. |
 | POST /v1/imports/validate | Read-only validation | Content-Type/Accept | Safe repeat; MUST NOT allocate a profile or alter data. |
 | POST /v1/imports/restore | Restore into a new staging profile | K | Same key returns same restore Task/target staging IDs; never restore over active profile. |
-| GET /v1/imports/{restore_id} | Read-only restore status | X-Request-ID | Safe repeat. |
+| GET /v1/imports/{restore_id} | Read-only restore status, returns strong ETag | X-Request-ID (SHOULD) | Safe repeat. |
 | POST /v1/imports/{restore_id}/activate | Activate validated staged workspace | K + M | Same key; precondition/state conflict → 412/409, refetch and verify all products. |
 | DELETE /v1/imports/{restore_id} | Discard staging restore | K + M | Same key; does not delete source archive or active workspace. |
 
@@ -55,7 +55,7 @@ A restore command binds its fingerprint to the exact archive digest, source prof
 |---|---|---|---|
 | GET /v1/library; GET /v1/documents; GET /v1/documents/{document_id} | Read-only | X-Request-ID | Safe repeat. |
 | POST /v1/documents/imports | Create import/Operation | K | Same key returns same import_id and Operation. |
-| GET /v1/documents/imports/{import_id} | Read-only status | X-Request-ID | Safe repeat; verify accepted chunk ranges. |
+| GET /v1/documents/imports/{import_id} | Read-only status, returns import-session ETag | X-Request-ID (SHOULD) | Safe repeat; verify accepted chunk ranges. |
 | PUT /v1/documents/imports/{import_id}/chunks/{index} | Accept one chunk | K + Content-Range + X-Chunk-SHA256 + Content-Length | Retry exact bytes/index with same key; same accepted digest is idempotent; different digest at accepted index → 409 chunk_conflict. |
 | POST /v1/documents/imports/{import_id}/complete | Commit imported document | K + M (import-session ETag) | Same key returns original commit/document outcome; outcome_unknown must be reconciled, never create a second import. |
 | DELETE /v1/documents/imports/{import_id} | Cancel uncommitted import | K + M | Same key; committed import → 409/too_late or authoritative succeeded receipt. |
@@ -69,7 +69,7 @@ A restore command binds its fingerprint to the exact archive digest, source prof
 | POST /v1/annotations; POST /v1/bookmarks; POST /v1/quotes | Create resource | K | Same key returns same owner object/Operation. |
 | PATCH /v1/annotations/{annotation_id}; DELETE /v1/annotations/{annotation_id} | Update/delete annotation | K + M | Same key; stale M → 412/refetch; absent object follows 404/idempotent delete policy. |
 | POST /v1/search | Read-only search | Content-Type/Accept | Safe repeat; no Operation. |
-| GET /v1/events | Read-only durable/ephemeral stream | Last-Event-ID | Reconnect with exact opaque cursor; 410 → snapshot resync, never fabricate cursor. |
+| GET /v1/events | Read-only durable/ephemeral stream | Last-Event-ID when resuming | Reconnect with exact opaque cursor; 410 → snapshot resync, never fabricate cursor. |
 
 For document imports, the upload Operation exists from session creation through commit/cancel/failure. Chunk acceptance, completion and cancellation refer to that one Operation; they do not create independent document Operations. Binary body/stream timeout and slow-consumer limits remain bounded by the product stream contract/CPD-013.
 
@@ -83,7 +83,7 @@ For document imports, the upload Operation exists from session creation through 
 | POST /v1/sessions/{session_id}/turns | Submit turn/create Task | K | Same key returns same Task/turn receipt; never submit duplicate turn with a new key after timeout. |
 | GET /v1/tasks/{task_id} | Read-only | X-Request-ID | Safe repeat; query authoritative Task and child Operations. |
 | POST /v1/tasks/{task_id}/cancel | Request cancellation | K | Same key; cancellation status is not proof of rollback. |
-| GET /v1/events | Read-only stream | Last-Event-ID | Reconnect exact cursor; 410 → snapshot resync. |
+| GET /v1/events | Read-only stream | Last-Event-ID when resuming | Reconnect exact cursor; 410 → snapshot resync. |
 
 Provider calls/Nodecode handoff may have external uncertainty. A timed-out turn is queried/reconciled under the owning Viraz Task and child Operation states; no new turn is submitted until the original turn is resolved or the user explicitly starts a distinct new intent.
 
