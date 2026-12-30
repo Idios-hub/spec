@@ -47,6 +47,16 @@ Large files should be stored in product-managed content areas with stable opaque
 
 Indexes, thumbnails, extracted text, embeddings, and caches are derived data. They may be regenerated and must not be the only copy of user-authored information.
 
+## 4.1 Profile catalogs and workspace bindings
+
+Profiles are owner-managed isolation boundaries, not labels or filesystem folders. Each product keeps its own local profile catalog and may own multiple profiles. An IDIOS workspace is the IDIOS product profile itself (`workspace_id = idios.profile_id)); Shelf and Viraz profile IDs are independent owner-generated UUIDv7s. The identity key is always `(product_id, profile_id)`.
+
+IDIOS stores explicit bindings from one workspace to zero or one Shelf profile and zero or one Viraz profile. In v1, a Shelf/Viraz profile may be actively bound to only one IDIOS workspace. Standalone Shelf/Viraz clients may still attach to that exact same owner runtime. A default profile is only a standalone launch convenience, not an implicit binding. Additional workspaces require an explicit choice to create, attach an eligible unbound profile, or leave the integration unconfigured.
+
+Each owner handles its own create, rename, default selection, archive, Trash/recovery and permanent purge. Deleting an IDIOS workspace detaches its external bindings but never deletes Shelf/Viraz data. Product profile IDs remain stable through rename, archive/recovery and in-place migration. Backup restore allocates new target profile IDs and records an explicit source-to-target mapping; owner products rewrite only references inside their own records.
+
+The canonical rules are in [ADR-0035](../decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md) and [Product Integration Contract §§2.1–2.3](../contracts/product-integration.md). The product catalog, workspace binding and restore mapping are machine-readable under `schemas/`.
+
 ## 5. Cross-product references
 
 A cross-product reference should contain only the minimum needed to resolve and display the target, such as:
