@@ -41,7 +41,7 @@ There is **no claim of a globally atomic cross-product instant** and no distribu
 ### 1.3 Timeout and retries
 
 - The capture deadline is 30 seconds from the first prepare dispatch.
-- If all required products do not return ready by the deadline, the attempt cannot be COMPLETE. The coordinator closes the window at 30 seconds and may retry once with a new `barrier_id`. Before that retry starts, it releases all snapshots from the previous attempt. It MUST NOT combine snapshots from separate attempts into one candidate. Any product response received after the deadline is rejected and its snapshot is released.
+- If any required product is not ready by the deadline, or any required snapshot, export artifact, reference index, or checksum is missing/invalid, the attempt cannot be COMPLETE. The coordinator closes the window at 30 seconds and may retry once with a new `barrier_id`. Before that retry starts, it releases all snapshots from the previous attempt. It MUST NOT combine snapshots from separate attempts into one candidate. Any product response received after the deadline is rejected and its snapshot is released.
 - A late response from an expired/aborted attempt is released and cannot be attached to a later backup attempt.
 - If retry also fails, the coordinator may retain only snapshots that became ready within the retry's 30-second window for an explicitly requested PARTIAL archive. Missing products and unavailable/invalid reference indexes are included in the omissions and reconciliation report. If the user declines, all retained snapshots are released. Otherwise no integrated archive is published.
 - Product snapshot preparation and release are idempotent for a given backup/barrier/snapshot identity and follow ADR-0029 durable Operation semantics. A timeout does not imply the snapshot was not created; the coordinator queries owner status or safely releases the known snapshot before retrying.
@@ -89,7 +89,7 @@ After all available product indexes have been verified, IDIOS reconciles every o
 - Reconciliation uses only the captured product indexes; it MUST NOT resolve against live product APIs after snapshots were taken.
 - A known-deleted target is not an omission: its content-free tombstone and stale reference are part of the backup state. It does not by itself make the archive PARTIAL.
 - A version mismatch is reported but does not make an otherwise complete archive PARTIAL because the target object exists in the captured owner snapshot.
-- Any `unresolved` or `out_of_scope` reference makes the archive PARTIAL. The coordinator may abort and retry the whole capture once; it must not repair the report by silently dropping the source reference.
+- Any `unresolved` or `out_of_scope` reference makes the archive PARTIAL. The coordinator may abort and retry the whole capture once after an unresolved/out-of-scope reconciliation; it must not repair the report by silently dropping the source reference.
 - Product profiles not included in the selected workspace snapshot set are never searched or automatically added. CPD-011 owns the wider profile lifecycle and mapping rules.
 
 ### 3.3 Reconciliation report
