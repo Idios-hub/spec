@@ -246,9 +246,9 @@ Event retention is independent of resource retention/deletion. A deleted resourc
 
 ### 7.9 Logical endpoints and SSE behavior
 
-- POST /v1/sync/snapshots — create scoped consistent snapshot; return snapshot ID, epoch, watermark cursor, expiry and first page.
-- GET /v1/sync/snapshots/{snapshot_id}?page_cursor=... — fetch next immutable page.
-- DELETE /v1/sync/snapshots/{snapshot_id} — abandon a snapshot.
+- POST /v1/sync/snapshots — create a scoped immutable snapshot session; requires Idempotency-Key and returns snapshot ID, durable receipt, epoch, watermark cursor, expiry, and first page. Same-key/same-request returns the same snapshot session.
+- GET /v1/sync/snapshots/{snapshot_id}?page_cursor=... — read the next immutable page; safe to repeat and creates no Operation.
+- DELETE /v1/sync/snapshots/{snapshot_id} — abandon/release a snapshot session with Idempotency-Key; safe replay returns the same release receipt.
 - GET /v1/events?cursor=... — replay after the cursor and continue with live durable events.
 
 These are logical routes; product adapters may map them to product-specific prefixes without changing semantics. Exact collection names and page schemas are product-specific and declared by each owner.
