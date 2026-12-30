@@ -36,7 +36,7 @@ IDIOS remains a Go modular monolith. Viraz and Shelf are optional, separately su
 
 ### 2.1 Profile catalog, lifecycle and workspace bindings
 
-Every product exposes an owner-controlled profile catalog. The catalog is stored under the authenticated local OS principal, separate from the user-data store of any single profile, so it remains discoverable when a profile is archived, trashed or deleted. The catalog validates against [product-profile-catalog.schema.json](../../schemas/product-profile-catalog.schema.json); each newly created normal profile request validates against [product-profile-create-request.schema.json](../../schemas/product-profile-create-request.schema.json).
+Every product exposes an owner-controlled profile catalog. The catalog is stored under the authenticated local OS principal in the owner's launcher/supervisor control plane, separate from the user-data store of any single profile, so it remains discoverable before a profile runtime is attached and when a profile is archived, trashed or deleted. IDIOS uses one canonical SQLite workspace store per IDIOS profile; its existing database becomes the initial/default workspace store, and the user-level catalog/binding registry is a separate control store. The catalog validates against [product-profile-catalog.schema.json](../../schemas/product-profile-catalog.schema.json); each newly created normal profile request validates against [product-profile-create-request.schema.json](../../schemas/product-profile-create-request.schema.json).
 
 | Method | Path | Purpose |
 |---|---|---|
