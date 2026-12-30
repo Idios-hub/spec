@@ -27,6 +27,17 @@ All notable changes to this specification are recorded here.
 - Extended product runtime lock and product descriptor schemas and added integrated-ui-asset-manifest.schema.json.
 - CPD-009 is resolved as specification only; build packaging, actual browser/CSP/SRI, cache, update-skew and rollback conformance remain pending.
 
+## 2026-12-30 — CPD-012 / ADR-0036
+
+- Accepted common RFC 9457 Problem Details envelope with stable type/code/status, echoed request ID, redacted invalid parameters, effect certainty, optional Operation/Task IDs and mandatory retry directive.
+- Defined the complete HTTP status/error-code taxonomy, distinguishing pre-admission no-effect errors from post-dispatch/uncertain outcomes.
+- Required Idempotency-Key on every side-effecting command; scoped keys to OS principal + product/profile + normalized route, defined RFC 8785 JSON/binary digest fingerprinting, same-key replay, conflicting-key 409, unknown-key retention, and 24-hour minimum terminal retention.
+- Defined If-Match/If-None-Match behavior, 412/428 handling, Retry-After, bounded jitter/backoff, 202 Location/Operation polling, and 408/429/503 versus 500/502/504 guarantees.
+- Set default control-plane response budget to 15 seconds and hard synchronous ceiling to 30 seconds; streamed body/queue/backpressure limits remain CPD-013.
+- Added the route-by-route Endpoint Error and Retry Matrix covering profile lifecycle, workspace binding, backup/export/restore, Shelf Reader, Viraz assistant, IDIOS host-capability, runtime discovery and events.
+- Added Problem Details JSON Schema and aligned Operation semantics, Product Integration, contract register/catalog, status and documentation indexes.
+- CPD-012 is resolved as specification only; provider/consumer retry, idempotency, timeout, redaction and error conformance remains pending.
+
 ## 2026-12-30 — CPD-011 / ADR-0035
 
 - Accepted multiple owner-managed profiles per product in v1; the IDIOS workspace is the IDIOS profile, while Shelf and Viraz keep independent UUIDv7 profile identities.
