@@ -27,7 +27,7 @@ This register does not authorize implementation. Rows may be resolved by an acce
 | CPD-003 | P0 | Viraz workspace grant lifecycle | **RESOLVED — ADR-0027 accepted.** IDIOS-issued explicit session grant, one-time operation-bound Viraz decision assertion, independent IDIOS authorization and owner confirmation. | IDIOS, Viraz, spec | Implement the grant/challenge lifecycle and audit correlation; implementation/conformance remains pending. |
 | CPD-004 | P0 | Host operation registry | **RESOLVED — ADR-0028 accepted.** IDIOS exposes a closed, versioned allowlist with typed operation contracts; effective risk/classification/confirmation are host-derived. | IDIOS domains, Viraz, spec | Implement the registry and each enabled operation through its owning Application service; publish discovery and prove per-operation authorization/conformance. |
 | CPD-005 | P0 | Operation/task outcome model | **RESOLVED — ADR-0029 accepted.** Every side-effecting command has a durable Operation; Tasks are separate orchestration records; cancellation, partial effects, outcome_unknown, retry safety and reconciliation are normative. | All product API owners | Implement owner-scoped durable records, transitions, idempotency and reconciliation; conformance remains pending. |
-| CPD-006 | P0 | Event replay and resynchronization | SSE retention is seven days and expired cursors return 410, but there is no snapshot-consistent resync API or resume boundary. Product event streams also need a clear distinction between durable events and transient output deltas. | IDIOS, Shelf, Viraz | Define event sequence/cursor generation, at-least-once duplicate handling, durable versus ephemeral event classes, snapshot watermark, resync endpoint, and race-free recovery from an expired cursor. |
+| CPD-006 | P0 | Event replay and resynchronization | **RESOLVED — ADR-0030 accepted.** Per-profile event sequence/epoch, opaque scope-bound cursors, at-least-once delivery, durable/ephemeral separation, snapshot watermark, staged snapshot installation, replay handoff, retention and restore behavior are normative. | IDIOS, Shelf, Viraz | Implement owner-specific event logs and snapshot APIs; prove crash-safe replay, scope enforcement, retention and recovery conformance. |
 | CPD-007 | P0 | Shelf document transfer | The contract says content is streamed but does not define HTTP Range behavior, PDF.js partial reads, resumable import/upload, content integrity on interrupted transfers, or import idempotency. | Shelf, IDIOS | Define range responses (206/416), ETag/content length/content range behavior, import streaming protocol, chunk/whole-object checksums, cancellation, resume/retry, and cleanup of incomplete imports. |
 | CPD-008 | P1 | Deep-link resolution | shelf:// deep-link forms are named, but OS URI registration, IDIOS integrated URL fallback, unknown/deleted IDs, profile targeting, and browser behavior are not defined. | Shelf, IDIOS | Define one canonical object reference and deterministic resolution rules for standalone, integrated browser, installed desktop, and unsupported external browsers. |
 | CPD-009 | P1 | Integrated UI asset contract | The IDIOS same-origin asset prefixes and version pinning are described, but product UI manifest shape, content hash/integrity, cache invalidation, route ownership, CSP, and asset rollback semantics are incomplete. | IDIOS, Shelf, Viraz | Define signed/hashed UI asset manifest and compatibility fields, immutable asset URL strategy, cache policy, CSP/origin rules, deep-link route handoff, and rollback behavior. |
@@ -130,20 +130,15 @@ The remaining decision is the exact platform mechanism and failure recovery UX. 
 
 Schemas: [workspace-capability-grant](../../schemas/workspace-capability-grant.schema.json), [viraz-policy-decision-challenge](../../schemas/viraz-policy-decision-challenge.schema.json), and [viraz-policy-decision](../../schemas/viraz-policy-decision.schema.json). Full rationale: [ADR-0027](../decisions/ADR-0027-session-bound-workspace-grants-and-operation-decisions.md).
 
-### CPD-006 — Race-free event resynchronization
+### CPD-006 — Accepted durable event replay and snapshot resynchronization
 
-A practical proposal is a product-owned snapshot with a durable event watermark:
+**Status: ACCEPTED — ADR-0030.** Each product owns an append-only per-profile durable event log with monotonically increasing sequence numbers within a stream epoch. Cursors are opaque and bound to the exact product/profile/epoch/subscription scope. Delivery is at least once; consumers deduplicate and never skip sequence gaps. Durable state-change events are distinct from ephemeral token/progress output.
 
-1. The consumer requests a snapshot for a declared set of resource collections/filters.
-2. The owner creates a consistent snapshot and returns snapshot_id, profile_id, snapshot schema/version, generated_at, and event_cursor_watermark.
-3. The consumer pages through that immutable snapshot using an opaque snapshot cursor. Pages do not drift as live writes occur.
-4. After the snapshot is complete, the consumer opens the event stream with Last-Event-ID set to the returned watermark. The owner replays all retained durable events after that watermark.
-5. The consumer refreshes each affected canonical resource through owner query APIs and deduplicates events by cursor.
-6. If the watermark has expired before replay completes, the owner returns event_cursor_expired and the consumer restarts from a new snapshot.
+A product creates a consistent immutable snapshot and captures its event high-watermark from the same consistency boundary. Consumers stage all pages, atomically install the completed projection, then replay after the returned watermark and continue on the same event stream. This avoids both snapshot-before-subscribe and subscribe-before-snapshot races. Epoch changes or expired cursors require a fresh snapshot; no global ordering or cross-product atomic snapshot is implied.
 
-Durable state-change events and transient stream deltas remain separate. Transient deltas are not in the snapshot or replay log and cannot determine final task/operation state.
+Normative details: [ADR-0030](../decisions/ADR-0030-durable-event-cursors-and-resynchronization.md), [Operation and Event Semantics](operation-semantics.md), [durable-event-envelope.schema.json](../../schemas/durable-event-envelope.schema.json), and [resync-snapshot.schema.json](../../schemas/resync-snapshot.schema.json).
 
-This proposal avoids a race between “read all records” and “start listening for events.” The exact snapshot endpoint shape and collection inventory remain product-specific.
+**Conformance remains pending:** IDIOS, Shelf and Viraz must implement their own owner-scoped event logs/snapshot APIs and prove replay, retention, authorization and crash recovery. CPD-013 still owns exact stream quotas/backpressure; CPD-015 owns user-visible projection freshness.
 
 ### CPD-007 — PDF content transfer
 
