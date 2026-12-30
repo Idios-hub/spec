@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/runtime-identity.schema.json",
+  "title": "Authenticated product runtime identity response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "challenge",
+    "product_id",
+    "product_version",
+    "build_id",
+    "protocol_family",
+    "protocol_version",
+    "profile_id",
+    "runtime_generation",
+    "runtime_instance_id",
+    "platform",
+    "architecture",
+    "execution_model"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "challenge": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Exact 256-bit base64url challenge supplied in X-IDIOS-Discovery-Challenge; freshness echo only, not an identity signature."
+    },
+    "product_id": {
+      "enum": [
+        "shelf",
+        "viraz",
+        "idios"
+      ]
+    },
+    "product_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 128
+    },
+    "protocol_family": {
+      "const": "idios.product-integration"
+    },
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+    },
+    "profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "runtime_generation": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "description": "Unsigned 64-bit runtime generation encoded as a decimal string, avoiding JSON/JavaScript integer precision loss."
+    },
+    "runtime_instance_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "platform": {
+      "enum": [
+        "windows-x86_64",
+        "windows-aarch64",
+        "linux-x86_64",
+        "linux-aarch64",
+        "macos-x86_64",
+        "macos-aarch64"
+      ]
+    },
+    "architecture": {
+      "enum": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    "execution_model": {
+      "enum": [
+        "native_executable",
+        "managed_host"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "windows-x86_64",
+              "windows-aarch64"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "enum": [
+              "x86_64",
+              "aarch64"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution_model": {
+            "const": "native_executable"
+          }
+        }
+      },
+      "then": {}
+    }
+  ]
+}
