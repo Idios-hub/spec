@@ -138,7 +138,7 @@ A Task result includes a bounded step summary and references to child Operations
 
 ### 5.5 Idempotency and retry safety
 
-- Every side-effecting command requires Idempotency-Key. The provider binds it to peer, product profile, operation ID, and canonical request fingerprint.
+- Every side-effecting command requires Idempotency-Key. The provider scopes it to authenticated OS principal, exact product/profile, normalized method/route, and key value; the canonical fingerprint binds the full semantic request. It is not scoped to PID or process lifetime.
 - Same key + same fingerprint returns the existing Operation/Task identity and current state; it never starts a duplicate effect.
 - Same key + different fingerprint returns 409 idempotency_key_reused.
 - An outcome_unknown key remains reserved until reconciliation resolves the outcome. Expiry never permits a duplicate.
@@ -274,30 +274,35 @@ For SSE, each durable event's id: is its opaque cursor. Consumers reconnect usin
 
 There is no cross-product global event order, permanent event history, event-sourced domain model, or exactly-once delivery promise. Ephemeral output is never replayed.
 
-## 8. Common Problem Details mapping
+## 8. Common Problem Details mapping — accepted by ADR-0036
 
-The provider returns RFC 9457 Problem Details with a stable machine code and request ID. The following mapping is proposed as the common baseline; products may define more precise codes without changing the meanings.
+All API errors use RFC 9457 Problem Details with `Content-Type: application/problem+json`, stable `urn:idios:problem:{code}` type, stable machine `code`, actual HTTP `status`, echoed/generated `request_id`, and mandatory `retry.action`. Optional fields include redacted `invalid_params`, `effect_status`, `operation_id`, and `task_id`. The normative response schema is [problem-details.schema.json](../../schemas/problem-details.schema.json).
 
-| HTTP status | Common condition | Side effect |
-|---|---|---|
-| 400 | Malformed request or invalid framing | Not started |
-| 401 | IPC peer/session identity is not authenticated | Not started |
-| 403 | Authenticated peer lacks the required grant/permission | Not started |
-| 404 | Resource or operation does not exist in the owner's namespace | Not started |
-| 409 | Domain conflict, duplicate transition, or idempotency-key fingerprint mismatch | Not performed for this attempt |
-| 410 | Event cursor or grant has expired/revoked | Not performed for this attempt |
-| 412 | If-Match does not match the current resource version | Not performed |
-| 413 | Request exceeds the declared body/stream limit | Not started |
-| 415 | Unsupported content type or encoding | Not started |
-| 422 | Well-formed request fails operation-specific semantic validation | Not started |
-| 428 | Required If-Match precondition is missing | Not performed |
-| 429 | Rate or concurrency limit reached | Not started or explicitly queued by contract |
-| 500 | Provider internal failure; outcome must be stated | May be unknown |
-| 502 | Upstream product/provider returned invalid or unusable response | Depends on operation state |
-| 503 | Product/runtime unavailable, not ready, or incompatible | Not started unless an operation ID already exists |
-| 504 | Deadline exceeded; the client must query operation state | May be unknown |
+The accepted HTTP status/code/retry mapping is maintained in [ADR-0036](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md) and route by route in [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md). Common status semantics are:
 
-A Problem Details response must not expose stack traces, private paths, SQL, tokens, credentials, or internal IPC details. A 5xx response after dispatch must include a durable operation reference when one exists, or explicitly state that the outcome is unknown.
+| HTTP status | Common condition | Admission/effect guarantee |
+|---:|---|---|
+| 400 | Malformed request/header/query/cursor | Not admitted; no effect |
+| 401 | Required authenticated session absent/expired | Not admitted; no effect |
+| 403 | Authenticated principal lacks grant/permission/policy | Not admitted; no effect |
+| 404 | Resource/operation/profile absent or concealed | No effect for this request |
+| 405 | Method unsupported; include Allow | Not admitted |
+| 408 | Request body incomplete before admission | No Operation/effect |
+| 409 | Domain/state conflict or idempotency fingerprint mismatch | No new effect for the conflicting request |
+| 410 | Event cursor/snapshot expired or no longer valid | No domain mutation; resync/restart |
+| 412 | If-Match/If-None-Match condition false | No mutation |
+| 413 | Request exceeds declared body limit | Not admitted |
+| 415 | Unsupported media type/encoding | Not admitted |
+| 416 | Unsatisfiable byte range | Read-only; no mutation |
+| 422 | Schema/domain/state validation fails | Not admitted |
+| 428 | Required conditional precondition absent | Not admitted |
+| 429 | Rate/quota rejection | Not admitted; Retry-After when retry is possible |
+| 500 | Internal provider failure | Effect may be none, partial, or unknown; state must be explicit |
+| 502 | Dependency failure/invalid dependency response | Effect may be uncertain after dispatch |
+| 503 | Product/service unavailable before admission | No effect; Retry-After when recovery is expected |
+| 504 | Request/proxy deadline after dispatch may have occurred | Unknown unless owner evidence proves otherwise |
+
+A 5xx response after dispatch must include a durable operation reference when known or explicitly report uncertainty. Products may use more specific stable codes without changing common status semantics. Error details must not expose stack traces, private paths, SQL, tokens, credentials, or internal IPC details.
 
 ## 9. Backpressure and stream resource limits
 
@@ -321,8 +326,9 @@ The provider must not buffer an entire PDF, long transcript, or unbounded model 
 ## 11. Remaining open items
 
 The common Operation/Task state model, cancellation semantics, durable receipts, idempotency and reconciliation rules are accepted by ADR-0029. The following remain open under separate contract items:
-- Per-endpoint retryability details beyond the common idempotency baseline (CPD-012).
 - Product-specific stream concurrency/queue limits and slow-consumer policy (CPD-013).
+- Product discovery descriptor binding to installed executable/build and integrity (CPD-014).
+- Event-to-UI projection freshness and reconciliation cadence (CPD-015).
 - Product-specific operation schemas and conformance fixtures beyond the initial host-operation v1 catalogue.
 
 Track these in [Contract Detail Register](contract-detail-register.md).
