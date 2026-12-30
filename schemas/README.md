@@ -5,7 +5,9 @@ These schemas are normative machine-readable companions to the contracts and dec
 | Schema | Purpose | Contract |
 |---|---|---|
 | [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities, readiness and optional integrated UI manifest identity | idios.product-integration 1.0.0 / ADR-0033 |
-| [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts, IDIOS host contract pins, primary runtime contract pin, external-product additional contract pins, and optional UI manifest path/digest pin; schema 1.1 required for additional pins | ADR-0013 / ADR-0023 / ADR-0033 / ADR-0035 |
+| [runtime-identity.schema.json](runtime-identity.schema.json) | Challenge-bound product/profile/build/runtime-generation/process-instance identity response | idios.product-runtime-identity 1.0.0 / ADR-0038 |
+| [product-runtime-lock-signature.schema.json](product-runtime-lock-signature.schema.json) | Detached Ed25519 signature envelope binding a product lock's RFC 8785 canonical bytes to a trusted key ID and SHA-256 | ADR-0038 |
+| [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts, IDIOS host contract pins, primary runtime contract pin, external-product additional contract pins, optional UI manifest pin, signed-lock identity and exact launch executable/entrypoint pins; schema 1.2 required for runtime identity | ADR-0013 / ADR-0023 / ADR-0033 / ADR-0035 |
 | [integrated-ui-asset-manifest.schema.json](integrated-ui-asset-manifest.schema.json) | Product UI build identity, fixed route/API prefixes, entrypoints and complete hashed asset inventory | ADR-0033 |
 | [integrated-ui-runtime-descriptor.schema.json](integrated-ui-runtime-descriptor.schema.json) | Optional product-side discovery descriptor binding UI contract version and exact manifest digest to product/build identity | ADR-0033 |
 | [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
