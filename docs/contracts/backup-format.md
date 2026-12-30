@@ -84,10 +84,13 @@ Restore is always staged into new product profiles. For format 1.1.0, the coordi
 
 1. Verify archive format, path safety, duplicate paths, entry count/size limits and checksums.
 2. Validate every product export schema and compatibility range before modifying data.
-3. Ask each product to import its own artifact into a new staging profile.
-4. Verify product-owned reference-index and reconciliation-report artifacts. Keep known-deleted targets as deleted/stale references; do not recreate or cascade-delete them.
-5. Resolve present targets through their owner products, and report any unresolved/out-of-scope references and missing external files.
-6. Activate the new workspace only when every required product restore succeeds and the reference check passes. A PARTIAL archive may be staged for inspection/extraction after explicit user action but MUST NOT activate as a complete integrated workspace in v1. Otherwise retain the staged profile for diagnosis or discard it after explicit user action; never partially overwrite the current workspace.
+3. Allocate a new IDIOS workspace profile and ask each included product owner to allocate a new owner-generated `staging` profile. Collect every target profile ID before importing any product records.
+4. Build and persist the complete source-to-target mapping keyed by `(product_id, source_profile_id)`, including the IDIOS source workspace/profile ID to the new IDIOS workspace/profile ID mapping. The mapping validates against [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
+5. Pass the same complete mapping with each product's restore request. Each owner imports only its own artifact into its own staging profile and rewrites only the cross-product profile references inside records it owns that are covered by the mapping. References to profiles outside the restore set retain their original identities and remain explicitly external/unresolved.
+6. Verify product-owned reference-index and reconciliation-report artifacts. Keep known-deleted targets as deleted/stale references; do not recreate or cascade-delete them. Resolve present targets through their owner products, and report any unresolved/out-of-scope references and missing external files.
+7. Activate the new workspace only when every required product restore succeeds and the reference check passes. A PARTIAL archive may be staged for inspection/extraction after explicit user action but MUST NOT activate as a complete integrated workspace in v1. Otherwise retain the staged profile for diagnosis or discard it after explicit user action; never partially overwrite the current workspace.
+
+In-place schema migrations preserve existing profile IDs. Backup restore never reuses or overwrites the source/active profile IDs.
 
 ## 8. Resource and safety limits
 
