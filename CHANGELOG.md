@@ -78,3 +78,11 @@ All notable changes to this specification are recorded here.
 - Added the normative v1 operation catalogue, target/grant constraints, host-derived risk/classification/confirmation, bounded result rules, failure codes, audit fields, and explicit exclusions.
 - Added the host-operation descriptor schema and replaced caller-supplied risk/classification/summary hints in the host-capability request envelope with operation contract version and typed target.
 - Updated product integration, contract catalog, and CPD register. Implementation and conformance remain pending.
+
+
+## 2026-12-30 — CPD-005 / ADR-0029
+
+- Accepted the distinction between durable side-effect Operations and longer-running Tasks.
+- Defined operation/task states, partial effect certainty, cancellation semantics, safe retry/idempotency behavior, owner-controlled reconciliation, and restart rules.
+- Added the operation/task state schema and aligned Operation and Event Semantics and Product Integration Contract.
+- CPD-005 is resolved as specification only; implementation and recovery conformance remain pending.
