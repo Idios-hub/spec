@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/integrated-ui-runtime-descriptor.schema.json",
+  "title": "Product integrated UI runtime descriptor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_id",
+    "product_version",
+    "build_id",
+    "ui_contract_id",
+    "ui_contract_version",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "product_id": {
+      "enum": ["shelf", "viraz"]
+    },
+    "product_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 128
+    },
+    "ui_contract_id": {
+      "const": "idios.integrated-ui"
+    },
+    "ui_contract_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
