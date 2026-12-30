@@ -34,6 +34,10 @@ The optional `additional_contracts` field is defined in [product-runtime-manifes
 
 New integrated product lock manifests use schema 1.2.0 and are detached-signed over RFC 8785 canonical JSON with Ed25519. IDIOS verifies signatures only against the public keys embedded in its trusted release verifier. Each Shelf/Viraz lock entry pins the actual process executable and, for managed runtimes, the application entrypoint by exact package-relative path, size and SHA-256. The product descriptor shape remains unchanged; providers advertise `idios.product-runtime-identity` 1.0.0 and expose `GET /.well-known/runtime-identity.json` over private IPC. IDIOS obtains the live peer process ID from the OS, verifies its process image against the lock, and compares product/runtime identity responses on the same connection. Schema 1.0.0/1.1.0 locks remain parseable for migration but do not authorize a new integrated runtime attachment. See [ADR-0038](ADR-0038-product-runtime-identity-and-discovery-integrity.md) and [Runtime Identity Contract](../contracts/runtime-identity.md).
 
+## Clarification — lock generation and anti-rollback (ADR-0038)
+
+Schema 1.2.0 includes a monotonic unsigned-64-bit `lock_generation`, persisted in IDIOS installation control metadata together with the active lock digest. Replaying a lower lock generation or presenting a different lock digest with the same generation is rejected. A deliberate rollback does not replay the old signed manifest: it creates a fresh product lock, signed by the active trusted key, with a higher lock_generation that pins the previously known-good product artifacts and launch identities. Runtime release rollback remains side-by-side and product-local.
+
 ## Consequences
 
 - The integrated release is an explicit tested version set, not a collection of floating latest dependencies.
