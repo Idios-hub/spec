@@ -36,6 +36,7 @@ This directory contains the normative specification, organized by subject.
 - [ADR-0033: Verified integrated UI assets, routing, cache, CSP, and rollback](decisions/ADR-0033-integrated-ui-asset-contract.md)
 - [ADR-0034: Bounded cross-product backup snapshots and reference reconciliation](decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md)
 - [ADR-0035: Product profile lifecycle and IDIOS workspace bindings](decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md)
+- [ADR-0036: HTTP error taxonomy and endpoint retry guarantees](decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md)
 - [Provider Adapter Contract](contracts/provider-adapter.md)
 - [Integrated Backup Format v1](contracts/backup-format.md)
 - [ADR-0020: Local product integration contract](decisions/ADR-0020-product-integration-contract.md)
@@ -56,3 +57,5 @@ The specification is developed incrementally. Each document identifies accepted 
 - [ADR-0025–0034: IPC trust, runtime fencing, workspace grants, host-operation registry, operation lifecycle, event resynchronization, Shelf document transfer, deep-link resolution, integrated UI assets, and backup consistency](decisions/README.md)
 
 - [Product Profile Management Contract](contracts/profile-management.md) — `idios.product-profiles` 1.0.0, independent product profile catalogs and IDIOS workspace bindings.
+
+- [Endpoint Error and Retry Matrix](contracts/endpoint-error-retry-matrix.md) — normative route-by-route error, idempotency, precondition and retry guarantees.
