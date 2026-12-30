@@ -103,7 +103,7 @@ Backups are user-owned files outside the product's automatic cleanup. Each produ
 
 ## 10. Product API requirements
 
-Each product MUST implement the common snapshot and restore endpoints in the [Product Integration Contract](product-integration.md): prepare immutable snapshot, read snapshot state, stream the product export artifact and reference index, abort/release snapshot, validate product archive, restore into a new profile, inspect restore task, activate, and discard an unactivated staging profile. Snapshot state and reference index MUST be captured from the same database/event consistency boundary. Only the owner product reads or writes its own database/content store. Only the owner product reads or writes its own database/content store. IDIOS orchestrates the product APIs and assembles the top-level ZIP64 container.
+Each product MUST implement the common snapshot and restore endpoints in the [Product Integration Contract](product-integration.md): prepare immutable snapshot, read snapshot state, stream the product export artifact and reference index, abort/release snapshot, validate product archive, restore into a new profile, inspect restore task, activate, and discard an unactivated staging profile. Snapshot state and reference index MUST be captured from the same database/event consistency boundary. Only the owner product reads or writes its own database/content store. IDIOS orchestrates the product APIs and assembles the top-level ZIP64 container.
 
 ## 11. Reference schemas
 
