@@ -90,5 +90,138 @@
       ]
     }
   },
-  "allOf": []
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "windows-x86_64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "x86_64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "windows-aarch64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "aarch64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "linux-x86_64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "x86_64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "linux-aarch64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "aarch64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "macos-x86_64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "x86_64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "macos-aarch64"
+          }
+        },
+        "required": [
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "architecture": {
+            "const": "aarch64"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      }
+    }
+  ]
 }
