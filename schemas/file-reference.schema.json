@@ -107,7 +107,9 @@
     },
     "deep_link": {
       "type": "string",
-      "maxLength": 2048
+      "maxLength": 2048,
+      "description": "Canonical owner-resolved URI. For Shelf v1 it must use shelf://document|annotation|quote/... and include profile_id; it is navigation metadata, never an access grant. Full grammar and compatibility rules are in ADR-0032.",
+      "format": "uri"
     }
   },
   "allOf": [
