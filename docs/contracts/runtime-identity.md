@@ -83,7 +83,7 @@ The response contains the exact product ID/version/build ID, product-integration
 
 The challenge echo proves freshness of the response only. The host must decode it to exactly 32 bytes and compare the exact canonical base64url string; malformed, non-canonical or mismatched challenges are rejected. It is not a signature or evidence of executable identity. IDIOS obtains process identity independently from the OS and compares all returned claims to the signed lock and the existing `/.well-known/product.json` descriptor.
 
-The existing product descriptor schema and `GET /.well-known/product.json` shape remain unchanged. The product's `supported_contracts` MUST include `idios.product-runtime-identity` 1.0.0, and the same exact pair MUST be pinned in the IDIOS signed lock entry's `additional_contracts`. The IDIOS host itself pins/provides the contract in `host.supported_contracts`.
+The existing product descriptor schema and `GET /.well-known/product.json` shape remain unchanged. The product's `supported_contracts` MUST include `idios.product-runtime-identity` 1.0.0, and the same exact pair MUST be pinned in that product's entry in the IDIOS signed lock manifest's `additional_contracts`. The IDIOS host itself pins/provides the contract in `host.supported_contracts`.
 
 ## 5. Live IPC peer verification
 
