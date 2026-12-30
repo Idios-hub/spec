@@ -33,3 +33,5 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 ADR-0012 through ADR-0033 establish the accepted product, runtime, privacy, compatibility, Nodecode, release, transfer, routing and UI asset decisions. Exact operations and schemas in the Product Integration Contract are the implementation baseline; changes require a SemVer contract update and provider/consumer tests.
 
 Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Viraz Nodecode issues #21/#22. A contract being specified does not mean its runtime implementation is already complete.
+
+- [Product Profile Catalog and Workspace Binding](product-integration.md) — owner-managed profile catalogs, lifecycle APIs, explicit IDIOS workspace bindings, and restore identity remapping (ADR-0035).
