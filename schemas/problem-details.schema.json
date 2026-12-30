@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/problem-details.schema.json",
+  "title": "IDIOS RFC 9457 Problem Details",
+  "description": "Common cross-product HTTP error response. Product-specific extension members may be added, but common member meanings and status/retry semantics are fixed by ADR-0036.",
+  "type": "object",
+  "required": ["type", "title", "status", "code", "request_id", "retry"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "pattern": "^urn:idios:problem:[a-z][a-z0-9_]{1,63}$"
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
+    "detail": { "type": "string", "maxLength": 2048 },
+    "instance": { "type": "string", "format": "uri-reference" },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$",
+      "description": "Stable machine-readable code; common codes are listed in ADR-0036, product codes may be namespaced."
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "effect_status": { "enum": ["none", "partial", "committed", "unknown"] },
+    "operation_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "invalid_params": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" }
+        }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "enum": [
+            "never",
+            "retry_read",
+            "retry_same_key",
+            "wait_then_retry_same_key",
+            "query_operation",
+            "reconcile_operation",
+            "refetch_and_reissue",
+            "restart_snapshot"
+          ]
+        },
+        "retry_after_ms": { "type": "integer", "minimum": 0 },
+        "operation_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "action": { "const": "wait_then_retry_same_key" } }, "required": ["action"] },
+          "then": { "required": ["retry_after_ms"] }
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}
