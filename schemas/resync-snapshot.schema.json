@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/resync-snapshot.schema.json",
+  "title": "Snapshot-consistent resynchronization session",
+  "oneOf": [
+    {
+      "title": "Snapshot creation response",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "product_id",
+        "profile_id",
+        "stream_epoch",
+        "watermark_sequence",
+        "watermark_cursor",
+        "expires_at",
+        "items",
+        "next_page_cursor",
+        "complete"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "product_id": {
+          "enum": [
+            "idios",
+            "shelf",
+            "viraz"
+          ]
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "stream_epoch": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "watermark_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "watermark_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object"
+          }
+        },
+        "next_page_cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "title": "Snapshot page response",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_id",
+        "items",
+        "next_page_cursor",
+        "complete"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object"
+          }
+        },
+        "next_page_cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    }
+  ]
+}
