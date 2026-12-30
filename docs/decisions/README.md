@@ -38,5 +38,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0032: Canonical Shelf deep links and deterministic resolution](ADR-0032-shelf-deep-link-resolution.md)
 - [ADR-0033: Verified integrated UI assets, routing, cache, CSP, and rollback](ADR-0033-integrated-ui-asset-contract.md)
 - [ADR-0034: Bounded cross-product backup snapshots and reference reconciliation](ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md)
+- [ADR-0035: Product profile lifecycle and IDIOS workspace bindings](ADR-0035-product-profile-lifecycle-and-workspace-bindings.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
