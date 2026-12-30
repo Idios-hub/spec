@@ -72,7 +72,7 @@ Each product owns the following lifecycle operations for its profiles:
 - A product may have zero profiles after deletion of the last profile. It reports a first-run state; it does not silently create a replacement.
 - Deletion/archive of a profile with active runtime attachments, nonterminal work or pending writes is rejected with a stable conflict state or waits for an explicit safe drain. It never steals the runtime lock. A profile must be detached from active IDIOS work before it can be archived/deleted through that workspace's lifecycle UI.
 - The owner stops new mutations, revokes profile-bound sessions/grants, reconciles or drains nonterminal work under ADR-0029, closes stores under its per-profile lock, and only then archives/deletes the profile.
-- Owner deletion emits a durable profile-lifecycle invalidation/tombstone. Other products mark references/bindings unavailable; no cross-product cascade deletion occurs.
+- Owner profile lifecycle mutations increment the catalog revision and may emit a redacted invalidation notification containing only the profile ID/state/revision. Consumers re-query the owner catalog before use and mark references/bindings unavailable as appropriate; no cross-product cascade deletion occurs.
 - Deleting an IDIOS workspace deletes only IDIOS-owned data/profile state and detaches its Shelf/Viraz bindings. It MUST NOT delete those product profiles or their data. Removing linked Shelf/Viraz data requires a separate explicit owner-side deletion action for each selected product profile.
 - Renaming an IDIOS workspace changes only the IDIOS profile label. Shelf/Viraz profile names remain under their owners.
 
