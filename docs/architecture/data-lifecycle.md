@@ -39,7 +39,7 @@ Owns assistant identity, conversations/sessions, task lifecycle, durable assista
 
 ## 4. Storage topology
 
-**Accepted direction:** IDIOS uses its existing local SQLite database as the initial authoritative store for IDIOS-owned structured records. That does not make the IDIOS database the universal database for all three products.
+**Accepted direction:** IDIOS uses one canonical local SQLite workspace store per IDIOS profile. The existing database is retained as the initial/default workspace store; each additional workspace receives an independent database store. The IDIOS user-level profile catalog and workspace-to-product binding registry live in a separate control store. This does not make the IDIOS database the universal database for all three products.
 
 **Accepted by ADR-0015:** Shelf and Viraz run as separately supervised local product runtimes. They retain product-owned persistence boundaries and migrations. IDIOS must not load their private packages into its process or merge their schemas into IDIOS tables.
 
