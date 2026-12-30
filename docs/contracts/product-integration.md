@@ -74,7 +74,7 @@ Deleting an IDIOS workspace deletes only IDIOS-owned workspace data and detaches
 
 ### 2.3 Restore into new profile identities
 
-Restore never overwrites an active profile. IDIOS allocates its new workspace profile and asks each included external product owner to allocate a new `staging` profile, collecting all target IDs before any product imports records. It creates a source-to-target mapping keyed by `(product_id, source_profile_id)`, validated by [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
+Restore never overwrites an active profile. IDIOS allocates its new workspace profile and asks each included external product owner to allocate a new `staging` profile, collecting all target IDs before any product imports records. It creates a source-to-target mapping keyed by `(product_id, source_profile_id)`, including the IDIOS source workspace/profile to the new IDIOS workspace/profile, validated by [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
 
 Each product receives the complete mapping when importing its own artifact and rewrites only the cross-product profile references in records it owns. Object IDs may be preserved within the new profile when valid; profile IDs are new, owner-generated UUIDv7 values. References to profiles outside the restore set retain their original identities and remain explicitly external/unresolved. The owner reports its target staging profile ID and restore outcome; IDIOS records the new workspace ID and binding map. The target becomes attachable only after owner validation and final cross-product reference checks pass. In-place schema migration preserves the existing profile ID.
 
