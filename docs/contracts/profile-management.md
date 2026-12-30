@@ -73,7 +73,7 @@ A binding conforms to [workspace-product-profile-binding.schema.json](../../sche
 
 Changing a binding revokes workspace/session-bound Viraz grants, detaches the old workspace client, and resolves the new owner profile by exact ID. Already-admitted durable Operations continue or reconcile under ADR-0029. No action may fall back to default/last-used, same name, storage path or another product's profile ID.
 
-Deleting an IDIOS workspace detaches its external bindings but never cascades into Shelf/Viraz data. Deleting a Shelf/Viraz profile through its standalone product increments its catalog revision; IDIOS revalidates the binding and marks it unavailable without cascading deletion into IDIOS or the other product.
+Archiving an IDIOS workspace preserves its Shelf/Viraz bindings as reserved but disables integrated use while archived. Moving an IDIOS workspace to Trash detaches and releases those bindings; recovering the workspace does not silently reattach them and requires explicit rebinding. It never cascades into Shelf/Viraz data. Archiving or moving a Shelf/Viraz profile to Trash increments its catalog revision; IDIOS revalidates the binding and marks it unavailable but retains the binding reservation to that exact ID. Restoring that same owner profile may return the binding to `bound` after revalidation. Permanent purge leaves the binding unavailable until the user explicitly detaches/rebinds. No cascade deletion into IDIOS or the other product occurs.
 
 ## 5. Selection and runtime behavior
 
