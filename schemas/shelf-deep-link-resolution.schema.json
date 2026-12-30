@@ -20,9 +20,19 @@
     "source_availability"
   ],
   "properties": {
-    "profile_id": { "$ref": "#/$defs/uuid7" },
-    "resource_type": { "enum": ["document", "annotation", "quote"] },
-    "object_id": { "$ref": "#/$defs/uuid7" },
+    "profile_id": {
+      "$ref": "#/$defs/uuid7"
+    },
+    "resource_type": {
+      "enum": [
+        "document",
+        "annotation",
+        "quote"
+      ]
+    },
+    "object_id": {
+      "$ref": "#/$defs/uuid7"
+    },
     "canonical_uri": {
       "type": "string",
       "format": "uri",
@@ -40,28 +50,55 @@
         "anchor_state"
       ],
       "properties": {
-        "document_id": { "$ref": "#/$defs/uuid7" },
+        "document_id": {
+          "$ref": "#/$defs/uuid7"
+        },
         "page_index": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         },
         "focus_resource_type": {
-          "type": ["string", "null"],
-          "enum": ["annotation", "quote", null]
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "annotation",
+            "quote",
+            null
+          ]
         },
         "focus_object_id": {
           "oneOf": [
-            { "$ref": "#/$defs/uuid7" },
-            { "type": "null" }
+            {
+              "$ref": "#/$defs/uuid7"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "anchor_state": {
-          "enum": ["exact", "recovered", "unavailable"]
+          "enum": [
+            "not_applicable",
+            "exact",
+            "recovered",
+            "unavailable"
+          ]
         }
       }
     },
     "source_availability": {
-      "enum": ["available", "missing", "permission-denied", "offline", "unknown"]
+      "enum": [
+        "available",
+        "missing",
+        "permission-denied",
+        "offline",
+        "unknown"
+      ]
     }
   }
 }
