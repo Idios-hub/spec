@@ -347,13 +347,14 @@
         "unresolved_count",
         "out_of_scope_count",
         "report_path",
-        "report_sha256"
+        "report_sha256",
+        "unavailable_index_count"
       ],
       "properties": {
         "status": {
           "enum": [
             "verified",
-            "unresolved"
+            "incomplete"
           ]
         },
         "total_references": {
@@ -386,6 +387,10 @@
         "report_sha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "unavailable_index_count": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     }
@@ -531,6 +536,9 @@
                 "const": 0
               },
               "out_of_scope_count": {
+                "const": 0
+              },
+              "unavailable_index_count": {
                 "const": 0
               }
             }
