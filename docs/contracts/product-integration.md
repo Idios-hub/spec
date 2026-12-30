@@ -74,7 +74,7 @@ Deleting an IDIOS workspace deletes only IDIOS-owned workspace data and detaches
 
 ### 2.3 Restore into new profile identities
 
-Restore never overwrites an active profile. IDIOS first asks each included product owner to allocate a new `staging` profile, collecting all target IDs before any product imports records. It creates a source-to-target mapping keyed by `(product_id, source_profile_id)`, validated by [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
+Restore never overwrites an active profile. IDIOS allocates its new workspace profile and asks each included external product owner to allocate a new `staging` profile, collecting all target IDs before any product imports records. It creates a source-to-target mapping keyed by `(product_id, source_profile_id)`, validated by [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
 
 Each product receives the complete mapping when importing its own artifact and rewrites only the cross-product profile references in records it owns. Object IDs may be preserved within the new profile when valid; profile IDs are new, owner-generated UUIDv7 values. References to profiles outside the restore set retain their original identities and remain explicitly external/unresolved. The owner reports its target staging profile ID and restore outcome; IDIOS records the new workspace ID and binding map. The target becomes attachable only after owner validation and final cross-product reference checks pass. In-place schema migration preserves the existing profile ID.
 
@@ -131,7 +131,7 @@ Each runtime MUST serve:
 - GET /healthz
 - GET /readyz
 
-The product descriptor contains product_id (idios, shelf, or viraz), product_version (SemVer), build_id (immutable commit/build identifier), protocol_family (idios.product-integration), protocol_version (SemVer), supported_contracts, profile_id (stable opaque local profile ID), capabilities, and readiness (starting, ready, degraded, unavailable).
+The product descriptor contains product_id (idios, shelf, or viraz), product_version (SemVer), build_id (immutable commit/build identifier), protocol_family (idios.product-integration), protocol_version (SemVer), supported_contracts, profile_id (the exact immutable owner profile ID attached to this runtime, not a default/last-used selector or another product's ID), capabilities, and readiness (starting, ready, degraded, unavailable). For IDIOS, this profile ID is the workspace ID.
 
 When a product exposes an integrated browser UI, its `supported_contracts` array MUST include `idios.integrated-ui` at the supported SemVer. It then serves `GET /.well-known/integrated-ui.json` over the authenticated private IPC channel. This read-only response reports the product/build identity, UI contract ID/version and exact UI-manifest SHA-256. It is not a bearer grant and is never exposed directly to browser JavaScript. The response schema is [integrated-ui-runtime-descriptor.schema.json](../../schemas/integrated-ui-runtime-descriptor.schema.json). The endpoint is optional; a product without the advertised UI contract is API-only in IDIOS's integrated browser.
 
