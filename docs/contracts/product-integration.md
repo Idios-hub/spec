@@ -20,31 +20,64 @@ No product reads another product's private database, schema, files, credentials,
 
 IDIOS remains a Go modular monolith. Viraz and Shelf are optional, separately supervised local runtimes.
 
-- IDIOS starts or discovers Shelf and Viraz lazily when the user enters the integrated feature that needs them.
-- Standalone product and IDIOS integration attach to the same per-user product runtime and profile.
+- IDIOS starts or discovers Shelf and Viraz lazily when the selected workspace enters the integrated feature that needs them.
+- Standalone product and IDIOS integration attach to the same exact owner product profile/runtime. They do not create a second profile or database.
+- Each product owns a profile catalog and may have zero or more profiles. Multiple profiles are supported in v1. A catalog has at most one default profile; default means standalone launch convenience, not an implicitly active or integrated profile.
+- The IDIOS workspace ID is exactly the IDIOS product `profile_id`. Shelf and Viraz `profile_id` values are independent owner-generated UUIDv7 identities. The namespaced identity is `(product_id, profile_id)`; IDs must never be treated as interchangeable across products.
+- IDIOS persists an explicit binding from each workspace profile to zero or one Shelf profile and zero or one Viraz profile. A Shelf/Viraz profile may be actively bound to at most one IDIOS workspace in v1. A workspace can exist without either integration.
+- A binding identifies a profile; it is not an access grant. Owner authentication, profile ACL, current runtime generation, Viraz grants and IDIOS authorization remain separate checks.
+- During first-run/migration, IDIOS may bind the user's explicitly accepted initial workspace to the product's unique designated default profile. Creating any additional workspace requires an explicit per-product choice: create a new profile, attach an eligible unbound existing profile, or leave the product unbound. The default recommendation is a new isolated profile. No last-opened, same-name, path or implicit-default fallback is allowed.
 - At most one writable runtime exists for a local product profile. A kernel-managed exclusive OS lock held for the full writable lifetime is the sole ownership authority; the monotonic runtime generation fences stale sessions and operations. See [ADR-0026](../decisions/ADR-0026-single-writer-runtime-lock-and-generation-fencing.md).
 - Writable profiles are supported only on tested local filesystems. Linux/macOS use a stable lock file with non-blocking exclusive `flock`; Windows uses `LockFileEx` on a stable one-byte range. The lock file is never deleted/recreated for normal release; unsupported storage or lock semantics fail closed.
-- Each connected client holds a lease, renewed every 10 seconds and expiring after 30 seconds. Lease expiry removes the client attachment only; it never releases the OS lock or authorizes a second writer. When the last client releases its lease, the runtime may exit after five minutes idle. Active tasks, document streams, and pending writes prevent shutdown.
-- Every session, grant, admitted operation, and mutation is bound to product, profile, and active runtime generation. A replacement runtime increments generation under the lock, reconciles nonterminal work before readiness, and invalidates prior sessions/grants. A paused process that still holds the lock is not replaced on timeout; recovery is explicit stop/restart or OS-level termination.
-- Closing IDIOS must not terminate a runtime still used by the standalone product.
+- Each session, grant, admitted operation, and mutation is bound to product, exact profile, and active runtime generation. A replacement runtime increments generation under the lock, reconciles nonterminal work before readiness, and invalidates prior sessions/grants. A paused process that still holds the lock is not replaced on timeout; recovery is explicit stop/restart or OS-level termination.
+- Closing IDIOS must not terminate a runtime still used by a standalone client. Different product profiles may have separate runtime instances subject to resource limits; the lock is per profile, not global to a product.
 - IDIOS startup and non-integrated workflows do not wait for Shelf, Viraz, or Nodecode.
 - The browser never receives an IPC endpoint, handle, or child-process credential.
 
-### Process topology
+### 2.1 Profile catalog, lifecycle and workspace bindings
 
-~~~text
-IDIOS Launcher
-   └── IDIOS Host (Go modular monolith)
-         ├── IDIOS domains + IDIOS SQLite
-         ├── Web / API / CLI adapters
-         ├── product-runtime supervisor
-         └── same-origin UI/API proxy
-                ├── private OS IPC ── Shelf Runtime ── Shelf DB + content store
-                └── private OS IPC ── Viraz Runtime ── Viraz store
-                                                    └── restricted Nodecode worker
-~~~
+Every product exposes an owner-controlled profile catalog. The catalog is stored under the authenticated local OS principal, separate from the user-data store of any single profile, so it remains discoverable when a profile is archived, trashed or deleted. The catalog validates against [product-profile-catalog.schema.json](../../schemas/product-profile-catalog.schema.json); each newly created normal profile request validates against [product-profile-create-request.schema.json](../../schemas/product-profile-create-request.schema.json).
 
-The IDIOS host is the only LAN-facing server. Product IPC is local-only and is never exposed over LAN.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /v1/profiles | List profile IDs, display names, lifecycle states and optional default profile ID |
+| POST | /v1/profiles | Create a new empty profile or a restore-staging profile; owner mints the UUIDv7 |
+| GET | /v1/profiles/{profile_id} | Read safe metadata for the exact owner profile |
+| PATCH | /v1/profiles/{profile_id} | Rename/update owner-managed profile metadata; requires If-Match |
+| PUT | /v1/profiles/{profile_id}/default | Set the sole optional default profile |
+| POST | /v1/profiles/{profile_id}/archive | Make the profile read-only and unavailable for normal attachment |
+| POST | /v1/profiles/{profile_id}/restore | Unarchive or recover a trashed profile within retention |
+| DELETE | /v1/profiles/{profile_id} | Move the profile to owner-managed Trash (30-day default) |
+| DELETE | /v1/profiles/{profile_id}/permanent | Permanently purge only after separate explicit confirmation |
+
+Mutating profile requests use an Idempotency-Key and a durable owner-scoped Operation. Rename requires If-Match. The catalog has zero or one default profile; the default must be active. A first active profile becomes default unless the owner receives an explicit alternative. Deleting/archiving a default profile clears the default; no other profile is silently promoted. A product may have zero profiles, in which case it reports first-run/setup-required instead of silently recreating a deleted profile.
+
+Profile display names are labels only: 1–80 Unicode code points, nonempty, free of control characters, normalized to NFC and unique per product catalog after case folding. Names are not filesystem paths or cross-product identity. Rename never changes the UUIDv7.
+
+Profile lifecycle states are `active`, `archived`, `trashed`, and `staging`. Archive is reversible and read-only; Trash is reversible for 30 days by default; permanent purge is separate and owner-confirmed. A profile with active runtime attachments, nonterminal work or pending writes cannot be silently stopped or removed. The owner returns a stable conflict or performs an explicitly requested safe drain under ADR-0029 while retaining the per-profile OS lock. No timeout or profile switch permits lock stealing.
+
+### 2.2 IDIOS workspace binding contract
+
+IDIOS is the only owner of workspace-to-product-profile bindings. Its local binding record validates against [workspace-product-profile-binding.schema.json](../../schemas/workspace-product-profile-binding.schema.json). A workspace has at most one non-detached binding per external product. A product profile can have at most one active/unavailable binding across IDIOS workspaces in v1. IDIOS enforces both uniqueness constraints transactionally.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /v1/workspaces/{workspace_id}/profile-bindings | List exact Shelf/Viraz bindings for the IDIOS workspace |
+| PUT | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Bind an explicitly selected owner profile after owner-side existence/state validation |
+| DELETE | /v1/workspaces/{workspace_id}/profile-bindings/{product_id} | Detach the mapping without deleting or changing the product profile |
+
+A binding may be `bound`, `detached`, or `unavailable`. Absent binding means unconfigured. If a target is missing, archived, deleted or incompatible, IDIOS marks the persisted binding unavailable and reports why; it never falls back to default/last-used. Detaching preserves the owner profile and allows the user to bind it to a different workspace after the prior active binding is released.
+
+Changing a workspace binding revokes workspace/session-bound Viraz grants, closes the old workspace's client attachments and resolves the newly selected owner profile by its exact ID. Already-admitted durable Operations continue or reconcile under ADR-0029; a binding change does not replay or repeat a non-idempotent side effect.
+
+Deleting an IDIOS workspace deletes only IDIOS-owned workspace data and detaches its external bindings. It does not delete Shelf/Viraz profiles. Deletion of external product data is a separate owner-side action with its own confirmation. An external profile may also be deleted through its standalone product; the owner emits a profile-lifecycle invalidation and IDIOS marks the matching binding unavailable without cascading deletion elsewhere.
+
+### 2.3 Restore into new profile identities
+
+Restore never overwrites an active profile. IDIOS first asks each included product owner to allocate a new `staging` profile, collecting all target IDs before any product imports records. It creates a source-to-target mapping keyed by `(product_id, source_profile_id)`, validated by [profile-restore-mapping.schema.json](../../schemas/profile-restore-mapping.schema.json).
+
+Each product receives the complete mapping when importing its own artifact and rewrites only the cross-product profile references in records it owns. Object IDs may be preserved within the new profile when valid; profile IDs are new, owner-generated UUIDv7 values. References to profiles outside the restore set retain their original identities and remain explicitly external/unresolved. The owner reports its target staging profile ID and restore outcome; IDIOS records the new workspace ID and binding map. The target becomes attachable only after owner validation and final cross-product reference checks pass. In-place schema migration preserves the existing profile ID.
+
 
 ## 3. IPC transport
 
