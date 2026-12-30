@@ -73,7 +73,7 @@ A binding may be `bound`, `detached`, or `unavailable`. Absent binding means unc
 
 Changing a workspace binding revokes workspace/session-bound Viraz grants, closes the old workspace's client attachments and resolves the newly selected owner profile by its exact ID. Already-admitted durable Operations continue or reconcile under ADR-0029; a binding change does not replay or repeat a non-idempotent side effect.
 
-Deleting an IDIOS workspace deletes only IDIOS-owned workspace data and detaches its external bindings. It does not delete Shelf/Viraz profiles. Deletion of external product data is a separate owner-side action with its own confirmation. An external profile may also be archived/trashed/deleted through its standalone product; the owner increments its catalog revision and may emit a redacted profile-lifecycle invalidation. IDIOS re-queries the exact owner catalog, marks the matching binding unavailable when appropriate, and never cascades deletion elsewhere.
+Archiving an IDIOS workspace preserves its Shelf/Viraz binding reservations but disables integrated use while archived. Moving an IDIOS workspace to Trash detaches and releases its external bindings; recovering it requires explicit rebinding and never silently reuses the old selection. It does not delete Shelf/Viraz profiles. Deletion of external product data is a separate owner-side action with its own confirmation. An external profile may also be archived/trashed/deleted through its standalone product; the owner increments its catalog revision and may emit a redacted profile-lifecycle invalidation. IDIOS re-queries the exact owner catalog, marks the matching binding unavailable when appropriate, and never cascades deletion elsewhere.
 
 ### 2.3 Restore into new profile identities
 
