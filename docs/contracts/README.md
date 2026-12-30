@@ -18,6 +18,7 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Operation and Event Semantics](operation-semantics.md) — accepted common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
 - [Stream Resource Limits and Backpressure Policy](stream-resource-limits.md) — accepted per-profile quotas, queue/buffer ceilings, stream deadlines, slow-consumer behavior and resumable disconnect semantics (ADR-0037).
 - [Product Runtime Identity and Discovery Integrity](runtime-identity.md) — signed product lock, exact launch-image pins, OS-derived live peer verification, and same-connection runtime identity (ADR-0038).
+- [Product runtime lock state schema](../../schemas/product-runtime-lock-state.schema.json) — private installation metadata used for monotonic anti-rollback and active-lock digest binding.
 - [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
 - [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md) — immutable PDF range reads and resumable verified imports.
