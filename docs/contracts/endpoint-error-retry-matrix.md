@@ -105,6 +105,17 @@ Provider calls/Nodecode handoff may have external uncertainty. A timed-out turn 
 |---|---|---|---|
 | GET /.well-known/product.json; GET /.well-known/integrated-ui.json; GET /healthz; GET /readyz | Read-only | X-Request-ID | Safe repeat with bounded backoff. Runtime readiness is not profile binding authority. |
 
+### 7.1 Event snapshot resynchronization (all products)
+
+| Endpoint | Class | Required headers | Retry/recovery |
+|---|---|---|---|
+| POST /v1/sync/snapshots | Create immutable snapshot session/read view | K | Same key returns same snapshot ID, stream epoch and watermark; never create a second snapshot for a lost response. |
+| GET /v1/sync/snapshots/{snapshot_id}?page_cursor=... | Read immutable snapshot page | X-Request-ID (SHOULD) | Safe repeat for exact page cursor; page/snapshot expiry → 410 and restart snapshot. |
+| DELETE /v1/sync/snapshots/{snapshot_id} | Release/abandon snapshot session | K | Same key returns same release result; no source resource mutation. |
+| GET /v1/events?cursor=... | Read durable event replay/live stream | Last-Event-ID when resuming | Reconnect with the exact last successfully processed opaque cursor; 410 → new snapshot/resync, never fabricate or advance a cursor. |
+
+Snapshot creation/release are control-resource mutations and use durable owner receipts; reading a page/event stream is read-only. Page cursors remain opaque and bound to the exact product/profile/epoch/scope.
+
 ## 8. Endpoint-specific Problem Details codes
 
 These are the expected owner-visible error codes in addition to the generic transport/authentication errors in ADR-0036. A provider may add a more specific code, but MUST preserve the listed HTTP status class and retry/effect semantics. A code is emitted only when its condition applies; it is not an exhaustive list of every generic 401/403/429/500 response.
