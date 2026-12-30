@@ -32,5 +32,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0026: Single-writer runtime ownership and generation fencing](ADR-0026-single-writer-runtime-lock-and-generation-fencing.md)
 - [ADR-0027: Session-bound workspace grants and per-operation Viraz decisions](ADR-0027-session-bound-workspace-grants-and-operation-decisions.md)
 - [ADR-0028: Bounded IDIOS host-operation registry](ADR-0028-idios-host-operation-registry.md)
+- [ADR-0029: Durable Operation and Task outcome semantics](ADR-0029-durable-operation-and-task-outcome-semantics.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
