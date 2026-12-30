@@ -54,6 +54,29 @@
             "macos-x86_64",
             "macos-aarch64"
           ]
+        },
+        "supported_contracts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contract_id",
+              "contract_version"
+            ],
+            "properties": {
+              "contract_id": {
+                "type": "string",
+                "minLength": 3
+              },
+              "contract_version": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+              }
+            }
+          },
+          "description": "Exact public contract IDs/versions provided by the IDIOS host itself. This is separate from the external products array."
         }
       }
     },
@@ -393,6 +416,13 @@
                 ]
               }
             }
+          },
+          "host": {
+            "not": {
+              "required": [
+                "supported_contracts"
+              ]
+            }
           }
         }
       }
@@ -415,6 +445,35 @@
         },
         "required": [
           "products"
+        ]
+      },
+      "then": {
+        "properties": {
+          "manifest_version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "manifest_version"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "host": {
+            "properties": {
+              "supported_contracts": {
+                "minItems": 1
+              }
+            },
+            "required": [
+              "supported_contracts"
+            ]
+          }
+        },
+        "required": [
+          "host"
         ]
       },
       "then": {
