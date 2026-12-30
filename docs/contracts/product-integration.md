@@ -94,10 +94,11 @@ No secret, session credential, or capability token may be placed in a URL, query
 Each runtime MUST serve:
 
 - GET /.well-known/product.json
+- GET /.well-known/integrated-ui.json (optional; required when the product descriptor advertises the `idios.integrated-ui` contract)
 - GET /healthz
 - GET /readyz
 
-The product descriptor contains product_id (idios, shelf, or viraz), product_version (SemVer), build_id (immutable commit/build identifier), protocol_family (idios.product-integration), protocol_version (SemVer), supported_contracts, profile_id (stable opaque local profile ID), capabilities, and readiness (starting, ready, degraded, unavailable).
+The product descriptor contains product_id (idios, shelf, or viraz), product_version (SemVer), build_id (immutable commit/build identifier), protocol_family (idios.product-integration), protocol_version (SemVer), supported_contracts, profile_id (stable opaque local profile ID), capabilities, and readiness (starting, ready, degraded, unavailable).\n\nWhen a product exposes an integrated browser UI, its `supported_contracts` array MUST include `idios.integrated-ui` at the supported SemVer. It then serves `GET /.well-known/integrated-ui.json` over the authenticated private IPC channel. This read-only response reports the product/build identity, UI contract ID/version and exact UI-manifest SHA-256. It is not a bearer grant and is never exposed directly to browser JavaScript. The response schema is [integrated-ui-runtime-descriptor.schema.json](../../schemas/integrated-ui-runtime-descriptor.schema.json). The endpoint is optional; a product without the advertised UI contract is API-only in IDIOS's integrated browser.
 
 IDIOS checks the descriptor before enabling a product integration. An unknown required major version, invalid product identity, missing capability, or failed integrity check disables only that integration and reports why. There is no silent protocol downgrade.
 
@@ -262,11 +263,11 @@ The canonical contract is [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-c
 
 #### Manifest and exact build identity
 
-Each UI-enabled product artifact contains `ui-manifest.json`. The IDIOS signed product lock pins its package-relative path, byte size, SHA-256, `idios.integrated-ui` contract ID and contract version. The authenticated product descriptor advertises the same UI contract version and exact manifest SHA-256. The UI manifest also identifies product ID/version/build ID, product-integration contract version, fixed route/API prefixes, entrypoints, every transitive asset, and the fixed host security profile.
+Each UI-enabled product artifact contains `ui-manifest.json`. The IDIOS signed product lock pins its package-relative path, byte size, SHA-256, `idios.integrated-ui` contract ID and contract version. The product descriptor advertises `idios.integrated-ui` in `supported_contracts`; the optional `/.well-known/integrated-ui.json` response supplies the exact UI contract version and manifest SHA-256. The UI manifest also identifies product ID/version/build ID, product-integration contract version, fixed route/API prefixes, entrypoints, every transitive asset, and the fixed host security profile.
 
-Before an integrated UI is enabled, IDIOS verifies the signed release lock, exact product artifact digest, UI-manifest digest, product/build/contract equality with the running descriptor, every asset's byte size/SHA-256, safe package-relative paths, allowed MIME types, complete asset graph and entrypoint references. The lock is the trust root; a live product descriptor or manifest cannot self-authorize a bundle. IDIOS computes browser Subresource Integrity metadata from the verified bytes for module/style entrypoints and serves only declared assets.
+Before an integrated UI is enabled, IDIOS verifies the signed release lock, exact product artifact digest, UI-manifest digest, product/build/contract equality with both runtime descriptors, every asset's byte size/SHA-256, safe package-relative paths, allowed MIME types, complete asset graph and entrypoint references. The lock is the trust root; a live product descriptor or manifest cannot self-authorize a bundle. IDIOS computes browser Subresource Integrity metadata from the verified bytes for module/style entrypoints and serves only declared assets.
 
-A missing manifest means no integrated UI. A missing/mismatched descriptor field, manifest, entrypoint, or asset disables the affected product UI with a safe `integration_ui_unavailable` or `integration_ui_integrity_failed` state. No floating `latest` asset, partial build, or unpinned fallback is loaded. A valid product runtime/API may remain available to non-UI clients when only its UI surface is disabled.
+A missing manifest means no integrated UI. A missing/mismatched advertised UI contract, UI runtime descriptor, manifest, entrypoint, or asset disables the affected product UI with a safe `integration_ui_unavailable` or `integration_ui_integrity_failed` state. No floating `latest` asset, partial build, or unpinned fallback is loaded. A valid product runtime/API may remain available to non-UI clients when only its UI surface is disabled.
 
 #### Asset URLs, headers, cache and CSP
 
