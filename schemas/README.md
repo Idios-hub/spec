@@ -4,8 +4,9 @@ These schemas are normative machine-readable companions to the contracts and dec
 
 | Schema | Purpose | Contract |
 |---|---|---|
-| [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities and readiness | idios.product-integration 1.0.0 |
-| [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts and compatibility lock | ADR-0013 / ADR-0023 |
+| [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities, readiness and optional integrated UI manifest identity | idios.product-integration 1.0.0 / ADR-0033 |
+| [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts, compatibility lock and optional UI manifest path/digest pin | ADR-0013 / ADR-0023 / ADR-0033 |
+| [integrated-ui-asset-manifest.schema.json](integrated-ui-asset-manifest.schema.json) | Product UI build identity, fixed route/API prefixes, entrypoints and complete hashed asset inventory | ADR-0033 |
 | [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
 | [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request envelope for one registered IDIOS operation and typed target; caller risk/classification hints are excluded | ADR-0028 |
 | [host-operation-descriptor.schema.json](host-operation-descriptor.schema.json) | Versioned IDIOS registry entry with policy, target, idempotency, cancellation and audit metadata | ADR-0028 |
