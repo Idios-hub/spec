@@ -303,9 +303,8 @@ The provider must not buffer an entire PDF, long transcript, or unbounded model 
 ## 11. Remaining open items
 
 The common Operation/Task state model, cancellation semantics, durable receipts, idempotency and reconciliation rules are accepted by ADR-0029. The following remain open under separate contract items:
-- Product-specific stream concurrency/queue limits and slow-consumer policy (CPD-013).
 - Per-endpoint retryability details beyond the common idempotency baseline (CPD-012).
-- Stream concurrency/queue limits by product and platform (CPD-013).
+- Product-specific stream concurrency/queue limits and slow-consumer policy (CPD-013).
 - Product-specific operation schemas and conformance fixtures beyond the initial host-operation v1 catalogue.
 
 Track these in [Contract Detail Register](contract-detail-register.md).
