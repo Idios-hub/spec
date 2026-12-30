@@ -8,13 +8,16 @@
     "manifest_version",
     "host",
     "installation_profile",
-    "products"
+    "products",
+    "lock_id",
+    "issued_at"
   ],
   "properties": {
     "manifest_version": {
       "enum": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ]
     },
     "installation_profile": {
@@ -218,6 +221,131 @@
               }
             },
             "description": "Additional public product contracts advertised in the runtime descriptor. Use this for idios.product-profiles 1.0.0 while contract_id/contract_version continue to pin the required idios.product-integration contract."
+          },
+          "launch_identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "execution_model",
+              "executable"
+            ],
+            "properties": {
+              "execution_model": {
+                "enum": [
+                  "native_executable",
+                  "managed_host"
+                ]
+              },
+              "executable": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "size_bytes",
+                  "sha256"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              },
+              "application_entrypoint": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "size_bytes",
+                  "sha256"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "description": "Required for managed_host; identifies the exact product application entrypoint within the verified artifact root."
+              },
+              "platform_signing": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "signer_identity"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "authenticode_publisher",
+                      "apple_team_id_and_designated_requirement"
+                    ]
+                  },
+                  "signer_identity": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                },
+                "description": "Optional additional platform-native signer constraint. Exact executable SHA-256 remains mandatory whether or not this is present."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "execution_model": {
+                      "const": "managed_host"
+                    }
+                  },
+                  "required": [
+                    "execution_model"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "application_entrypoint"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "execution_model": {
+                      "const": "native_executable"
+                    }
+                  },
+                  "required": [
+                    "execution_model"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "application_entrypoint"
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -260,6 +388,17 @@
           "type": "string"
         }
       }
+    },
+    "lock_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUIDv7 identity of this signed product lock generation."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC release signing time; informational and signature-covered, not a local expiry/anti-rollback mechanism."
     }
   },
   "allOf": [
@@ -424,6 +563,34 @@
               ]
             }
           }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "lock_id"
+              ]
+            },
+            {
+              "required": [
+                "issued_at"
+              ]
+            },
+            {
+              "properties": {
+                "products": {
+                  "items": {
+                    "required": [
+                      "launch_identity"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "products"
+              ]
+            }
+          ]
         }
       }
     },
@@ -450,7 +617,10 @@
       "then": {
         "properties": {
           "manifest_version": {
-            "const": "1.1.0"
+            "enum": [
+              "1.1.0",
+              "1.2.0"
+            ]
           }
         },
         "required": [
@@ -479,12 +649,128 @@
       "then": {
         "properties": {
           "manifest_version": {
+            "enum": [
+              "1.1.0",
+              "1.2.0"
+            ]
+          }
+        },
+        "required": [
+          "manifest_version"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "manifest_version": {
             "const": "1.1.0"
           }
         },
         "required": [
           "manifest_version"
         ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "lock_id"
+              ]
+            },
+            {
+              "required": [
+                "issued_at"
+              ]
+            },
+            {
+              "properties": {
+                "products": {
+                  "items": {
+                    "required": [
+                      "launch_identity"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "products"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "manifest_version": {
+            "const": "1.2.0"
+          }
+        },
+        "required": [
+          "manifest_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "lock_id",
+          "issued_at"
+        ],
+        "properties": {
+          "host": {
+            "required": [
+              "supported_contracts"
+            ],
+            "properties": {
+              "supported_contracts": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "contract_id": {
+                      "const": "idios.product-runtime-identity"
+                    },
+                    "contract_version": {
+                      "const": "1.0.0"
+                    }
+                  },
+                  "required": [
+                    "contract_id",
+                    "contract_version"
+                  ]
+                }
+              }
+            }
+          },
+          "products": {
+            "items": {
+              "required": [
+                "launch_identity",
+                "additional_contracts"
+              ],
+              "properties": {
+                "additional_contracts": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "contract_id": {
+                        "const": "idios.product-runtime-identity"
+                      },
+                      "contract_version": {
+                        "const": "1.0.0"
+                      }
+                    },
+                    "required": [
+                      "contract_id",
+                      "contract_version"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]
