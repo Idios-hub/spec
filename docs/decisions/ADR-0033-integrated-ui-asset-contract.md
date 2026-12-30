@@ -55,17 +55,18 @@ The manifest is generated from the final release build, not authored as an indep
 
 ## 3. Integrity and trust chain
 
-Three records must agree before the host exposes an integrated UI:
+Four records must agree before the host exposes an integrated UI:
 
-1. **Signed product lock manifest:** IDIOS release metadata pins the UI manifest's package-relative path, byte size, SHA-256, UI contract ID and UI contract version for that exact product build.
-2. **Product runtime descriptor:** the authenticated product descriptor advertises `integrated_ui` with the same UI contract ID/version and exact UI-manifest SHA-256.
-3. **Product UI asset manifest:** its product ID, product version, build ID, product-integration contract version, UI contract version, route/API prefixes and asset inventory match the signed lock and the running product descriptor.
+1. **Signed product lock manifest:** schema version 1.1.0 pins the UI manifest's package-relative path, byte size, SHA-256, UI contract ID and UI contract version for that exact product build. Schema version 1.0.0 remains valid for API-only product bundles and MUST NOT contain the new UI-manifest field.
+2. **Product runtime descriptor:** the existing `supported_contracts` array advertises `idios.integrated-ui` at the exact supported version. This is an additive use of an existing descriptor field; the `idios.product-integration` 1.0.0 descriptor schema is not changed.
+3. **Integrated UI runtime descriptor:** when `idios.integrated-ui` is advertised, the product serves `GET /.well-known/integrated-ui.json` over private IPC. The response follows [integrated-ui-runtime-descriptor.schema.json](../../schemas/integrated-ui-runtime-descriptor.schema.json) and reports the exact product ID/version/build ID, UI contract ID/version and manifest SHA-256.
+4. **Product UI asset manifest:** its product ID, product version, build ID, product-integration contract version, UI contract version, route/API prefixes and asset inventory match the signed lock and both runtime descriptors.
 
-The signed release lock and product artifact provenance establish the trust root. The UI manifest digest is bound by the lock; each asset digest is then verified against bytes extracted from that exact product artifact. A runtime descriptor or UI manifest received from a running process is not self-authenticating and cannot override the signed lock.
+The signed release lock and product artifact provenance establish the trust root. The UI manifest digest is bound by the lock; each asset digest is then verified against bytes extracted from that exact product artifact. The two runtime descriptors are authenticated-peer metadata, not signatures; neither can override the signed lock.
 
 Before activation, the IDIOS host verifies the release signature/provenance where provided, artifact digest, manifest digest, every declared asset's size/digest, MIME allowlist, safe paths, entrypoint references, contract compatibility, and exact build identity. The host may compute browser Subresource Integrity values from verified asset bytes for script/style entrypoints. Dynamic module/chunk URLs are content-addressed and served only from the verified package inventory.
 
-If the product lock contains no UI manifest, the product has no integrated UI surface in that release. If one of the three records is missing or disagrees, the affected product UI is not mounted. IDIOS reports `integration_ui_unavailable` or `integration_ui_integrity_failed` with a safe diagnostic; it does not fetch an unpinned latest bundle or fall back to another build. The product's non-UI API/runtime may remain available if its separate health and compatibility checks pass.
+If the product lock contains no UI manifest, the product has no integrated UI surface in that release. If any required record is missing or disagrees, the affected product UI is not mounted. IDIOS reports `integration_ui_unavailable` or `integration_ui_integrity_failed` with a safe diagnostic; it does not fetch an unpinned latest bundle or fall back to another build. The product's non-UI API/runtime may remain available if its separate health and compatibility checks pass.
 
 ## 4. Asset URL and HTTP response contract
 
