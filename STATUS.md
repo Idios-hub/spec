@@ -80,3 +80,7 @@ The top-level delegated system-architecture choices are recorded in ADR-0014 thr
 - **ADR-0028 — Accepted:** IDIOS v1 uses a closed, typed, versioned host-operation allowlist; IDIOS derives effective risk/classification/confirmation and invokes only owning domain Application services.
 - CPD-001 through CPD-004 are resolved as specification decisions. Platform proofs, implementation, and runtime conformance are not implied.
 - CPD-005 through CPD-007 remain P0 contract work; P1 details CPD-008 through CPD-015 remain open.
+
+
+- **ADR-0029 — Accepted:** every side-effecting command returns a durable owner-scoped Operation; long-running orchestration uses a separate Task. Cancellation, partial effects, outcome_unknown, idempotency and owner-controlled reconciliation have normative semantics. CPD-005 is resolved as specification; implementation/conformance pending.
+- CPD-001 through CPD-005 are now resolved as specification decisions. CPD-006 and CPD-007 remain P0 contract work.
