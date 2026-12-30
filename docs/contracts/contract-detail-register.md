@@ -138,7 +138,7 @@ A product creates a consistent immutable snapshot and captures its event high-wa
 
 Normative details: [ADR-0030](../decisions/ADR-0030-durable-event-cursors-and-resynchronization.md), [Operation and Event Semantics](operation-semantics.md), [durable-event-envelope.schema.json](../../schemas/durable-event-envelope.schema.json), and [resync-snapshot.schema.json](../../schemas/resync-snapshot.schema.json).
 
-**Conformance remains pending:** IDIOS, Shelf and Viraz must implement their own owner-scoped event logs/snapshot APIs and prove replay, retention, authorization and crash recovery. CPD-013 still owns exact stream quotas/backpressure; CPD-015 owns user-visible projection freshness.
+**Conformance remains pending:** IDIOS, Shelf and Viraz must implement their own owner-scoped event logs/snapshot APIs and prove replay, retention, authorization and crash recovery. ADR-0037 now owns accepted stream quotas/backpressure; runtime implementation and conformance remain pending. CPD-015 owns user-visible projection freshness.
 
 ### CPD-007 — Accepted Shelf PDF content transfer
 
@@ -152,7 +152,7 @@ Normative details: [ADR-0030](../decisions/ADR-0030-durable-event-cursors-and-re
 
 Normative details: [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md), [Product Integration Contract](product-integration.md), [shelf-document-import-request.schema.json](../../schemas/shelf-document-import-request.schema.json), and [shelf-document-import-session.schema.json](../../schemas/shelf-document-import-session.schema.json).
 
-**Conformance remains pending:** Shelf must prove interrupted upload/resume, duplicate/chunk-conflict handling, checksum mismatch rejection, crash recovery around commit, cleanup, PDF.js partial loading, exact HTTP headers and proxy streaming in actual browser builds. CPD-013 still owns global stream quotas/backpressure; CPD-012 owns the wider endpoint retry/error matrix.
+**Conformance remains pending:** Shelf must prove interrupted upload/resume, duplicate/chunk-conflict handling, checksum mismatch rejection, crash recovery around commit, cleanup, PDF.js partial loading, exact HTTP headers and proxy streaming in actual browser builds. ADR-0037 now defines global stream quota ceilings and per-owner enforcement; runtime implementation and conformance remain pending. CPD-012 owns the wider endpoint retry/error matrix.
 
 ### CPD-010 — Accepted bounded cross-product backup consistency
 
@@ -193,7 +193,7 @@ Normative details: [ADR-0035](../decisions/ADR-0035-product-profile-lifecycle-an
 - Every side-effecting command requires Idempotency-Key. The key is scoped to authenticated OS principal + exact product/profile + normalized method/route; fingerprint includes semantic headers and canonical request/body digest. Same key/same fingerprint returns the original Operation/Task; same key/different fingerprint returns 409. Active/unknown keys remain reserved; terminal keys are retained for at least 24 hours.
 - Pre-admission validation, authentication, authorization and conditional failures create no Operation/effect. Missing If-Match returns 428; stale If-Match returns 412 and requires refetch/merge/new key. Create-only routes use If-None-Match: *.
 - 408 is only an incomplete pre-admission request with proven no effect. 429/503 are pre-admission and carry Retry-After when retry is expected. 500/502/504 may be post-dispatch/uncertain and require operation query/reconciliation or same-key receipt recovery. No new key while effect is partial/unknown.
-- Default control-plane response budget is 15 seconds; synchronous blocking may not exceed 30 seconds. Long-running commands durably admit and return 202 + Location. Stream/body quotas remain CPD-013.
+- Default control-plane response budget is 15 seconds; synchronous blocking may not exceed 30 seconds. Long-running commands durably admit and return 202 + Location. Stream/body quotas are accepted under ADR-0037.
 - The complete endpoint table covers profile catalog/lifecycle, workspace bindings, backup/export/restore, Shelf Reader, Viraz assistant, IDIOS host-capability, runtime discovery and events.
 
 Normative details: [ADR-0036](../decisions/ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md), [Operation and Event Semantics](operation-semantics.md), [Endpoint Error and Retry Matrix](endpoint-error-retry-matrix.md), and [problem-details.schema.json](../../schemas/problem-details.schema.json).
