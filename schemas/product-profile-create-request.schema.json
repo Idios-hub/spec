@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-profile-create-request.schema.json",
+  "title": "Product-owned profile creation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["display_name", "purpose"],
+  "properties": {
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "purpose": { "enum": ["normal", "restore_staging"] },
+    "make_default": { "type": "boolean" },
+    "restored_from_profile_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "purpose": { "const": "normal" } },
+        "required": ["purpose"]
+      },
+      "then": { "not": { "required": ["restored_from_profile_id"] } }
+    },
+    {
+      "if": {
+        "properties": { "purpose": { "const": "restore_staging" } },
+        "required": ["purpose"]
+      },
+      "then": {
+        "required": ["restored_from_profile_id"],
+        "properties": { "make_default": { "const": false } }
+      }
+    }
+  ]
+}
