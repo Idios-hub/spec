@@ -144,10 +144,12 @@
                 "pattern": "^[a-f0-9]{64}$"
               },
               "signature": {
-                "type": "string"
+                "type": "string",
+                "description": "Optional supplementary artifact-signature metadata. It does not replace the mandatory detached product-runtime-manifest.sig.json signature over the canonical whole manifest and is not independently a trust root."
               },
               "signer": {
-                "type": "string"
+                "type": "string",
+                "description": "Optional supplementary artifact signer label. This self-reported string is not a trusted key identity; trust is established only by the detached product-lock signature and any separately pinned platform_signing requirement."
               }
             }
           },
