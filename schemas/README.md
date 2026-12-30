@@ -20,5 +20,7 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [file-reference.schema.json](file-reference.schema.json) | Managed, external, and remote file/document references with owner and classification | C-004 / file-reference.md |
 | [shelf-document-import-request.schema.json](shelf-document-import-request.schema.json) | Shelf PDF import intent with safe display name, exact size, media type and optional expected SHA-256 | ADR-0031 |
 | [shelf-document-import-session.schema.json](shelf-document-import-session.schema.json) | Durable Shelf import session state, verified chunk ranges, Operation ID and committed document identity | ADR-0031 |
+| [shelf-deep-link-resolve-request.schema.json](shelf-deep-link-resolve-request.schema.json) | Strictly parsed canonical or supported legacy Shelf URI for owner-side resolution | ADR-0032 |
+| [shelf-deep-link-resolution.schema.json](shelf-deep-link-resolution.schema.json) | Authorized typed navigation target with profile/object identity, anchor state, and source availability | ADR-0032 |
 
 All schemas use JSON Schema Draft 2020-12. Implementations MUST validate schemas in CI and publish representative valid/invalid fixtures. JSON Schema validation does not replace authorization, file safety, signature, checksum, or semantic validation.
