@@ -7,8 +7,10 @@ These schemas are normative machine-readable companions to the contracts and dec
 | [product-descriptor.schema.json](product-descriptor.schema.json) | Product runtime identity, build, protocol, profile, capabilities and readiness | idios.product-integration 1.0.0 |
 | [product-runtime-manifest.schema.json](product-runtime-manifest.schema.json) | Exact integrated product artifacts and compatibility lock | ADR-0013 / ADR-0023 |
 | [cross-product-reference.schema.json](cross-product-reference.schema.json) | Stable reference to an object owned by another product; not an access grant | C-004 |
-| [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request envelope for one exact IDIOS operation/resource; HTTP Idempotency-Key is carried in the header, not duplicated in the JSON body | C-007 |
-| [workspace-capability-grant.schema.json](workspace-capability-grant.schema.json) | IDIOS-issued exact-resource, exact-operation, session-bound workspace access grant | ADR-0027 |
+| [host-capability-request.schema.json](host-capability-request.schema.json) | Viraz request envelope for one registered IDIOS operation and typed target; caller risk/classification hints are excluded | ADR-0028 |
+| [host-operation-descriptor.schema.json](host-operation-descriptor.schema.json) | Versioned IDIOS registry entry with policy, target, idempotency, cancellation and audit metadata | ADR-0028 |
+| [host-operation-payloads.schema.json](host-operation-payloads.schema.json) | Typed v1 request variants and result envelopes for the initial host-operation allowlist | ADR-0028 |
+| [workspace-capability-grant.schema.json](workspace-capability-grant.schema.json) | IDIOS-issued session-bound grant for exact resources and explicitly selected named collection scopes; exact operations only | ADR-0027 |
 | [viraz-policy-decision-challenge.schema.json](viraz-policy-decision-challenge.schema.json) | One-time IDIOS challenge with a 256-bit nonce bound to a single operation request | ADR-0027 |
 | [viraz-policy-decision.schema.json](viraz-policy-decision.schema.json) | Viraz allow/deny assertion bound to the exact challenge and canonical operation request | ADR-0027 |
 | [workspace-backup-manifest.schema.json](workspace-backup-manifest.schema.json) | .idiosbackup v1 product snapshots, artifacts, dependencies and omissions | C-009 / ADR-0017 |
