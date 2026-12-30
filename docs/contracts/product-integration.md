@@ -244,16 +244,68 @@ IDIOS never gives Viraz direct database access, a raw workspace directory, or am
 
 ### 8.3 Integrated UI asset delivery
 
-The standalone products own their own UI source and build output. In an integrated IDIOS desktop session:
+The standalone products own their UI source and build outputs. An integrated browser UI is optional per product release: Shelf provides its integrated Reader surface; Viraz may provide an integrated assistant surface when that surface is included in the selected release. A product without an integrated UI manifest remains API-only; IDIOS does not infer a UI from files found in an installation directory.
 
-- Shelf's integrated Reader assets are served under the IDIOS same-origin prefix /integrations/shelf/.
-- Viraz's integrated assistant UI/assets are served under /integrations/viraz/ when a Viraz UI surface is requested.
-- IDIOS owns global navigation, workspace context selection, host-session hand-off and same-origin routing; the product provider owns feature routes, state and interaction behavior.
-- IDIOS's proxy preserves streaming, cancellation, cache validators and content types. It strips hop-by-hop headers and never forwards IPC addresses or OS handles to the browser.
-- Product UIs receive an explicit, short-lived integration session descriptor through a server-mediated hand-off, not through URL credentials or local storage.
-- Static assets are pinned to the exact product build in the IDIOS lock manifest. A product version mismatch does not load an unpinned UI bundle.
+The canonical contract is [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md) and [integrated-ui-asset-manifest.schema.json](../../schemas/integrated-ui-asset-manifest.schema.json).
 
-This avoids private UI package imports while retaining one coherent browser origin and shared desktop navigation.
+#### Product and route ownership
+
+| Product | UI routes | API proxy | Static asset prefix |
+|---|---|---|---|
+| Shelf | `/shelf` | `/api/integrations/shelf/` | `/integrations/shelf/{build_id}/sha256/{digest}/` |
+| Viraz | `/viraz` | `/api/integrations/viraz/` | `/integrations/viraz/{build_id}/sha256/{digest}/` |
+
+- IDIOS owns the HTML shell, global navigation, authentication, workspace/profile selection, cross-product navigation, host routes, same-origin routing, and security headers.
+- A product owns only its fixed feature route subtree and its mountable module/stylesheet entrypoints. Product UI never supplies a top-level HTML document or replaces the host shell.
+- Product routes are reserved by the host and may not overlap one another or IDIOS-reserved routes. Direct navigation/reload returns the IDIOS shell and revalidates the selected product build.
+- The API prefixes above are same-origin host routes. The host checks browser session, Host/Origin and CSRF requirements, then proxies authorized requests over private OS IPC. Browser code never sees IPC addresses, socket/pipe handles, OS peer credentials, or reusable product tokens.
+
+#### Manifest and exact build identity
+
+Each UI-enabled product artifact contains `ui-manifest.json`. The IDIOS signed product lock pins its package-relative path, byte size, SHA-256, `idios.integrated-ui` contract ID and contract version. The authenticated product descriptor advertises the same UI contract version and exact manifest SHA-256. The UI manifest also identifies product ID/version/build ID, product-integration contract version, fixed route/API prefixes, entrypoints, every transitive asset, and the fixed host security profile.
+
+Before an integrated UI is enabled, IDIOS verifies the signed release lock, exact product artifact digest, UI-manifest digest, product/build/contract equality with the running descriptor, every asset's byte size/SHA-256, safe package-relative paths, allowed MIME types, complete asset graph and entrypoint references. The lock is the trust root; a live product descriptor or manifest cannot self-authorize a bundle. IDIOS computes browser Subresource Integrity metadata from the verified bytes for module/style entrypoints and serves only declared assets.
+
+A missing manifest means no integrated UI. A missing/mismatched descriptor field, manifest, entrypoint, or asset disables the affected product UI with a safe `integration_ui_unavailable` or `integration_ui_integrity_failed` state. No floating `latest` asset, partial build, or unpinned fallback is loaded. A valid product runtime/API may remain available to non-UI clients when only its UI surface is disabled.
+
+#### Asset URLs, headers, cache and CSP
+
+The host constructs immutable asset URLs as:
+
+`/integrations/{product_id}/{build_id}/sha256/{asset_sha256}/{asset_path}`
+
+Successful asset responses include the manifest-declared Content-Type, exact Content-Length, strong digest ETag, `X-Content-Type-Options: nosniff`, `Cross-Origin-Resource-Policy: same-origin`, and `Cache-Control: private, max-age=31536000, immutable, no-transform`. The host never dynamically transforms an asset after integrity verification. A changed byte sequence must have a new digest URL. Old assets remain available while referenced by an active or rollback-eligible release or live UI session.
+
+The IDIOS host emits the final enforced CSP; product manifests cannot add arbitrary sources or directives. The v1 policy is:
+
+`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`
+
+No remote UI scripts, styles, fonts, images, frames or browser-side provider calls are permitted. No `unsafe-inline`, `unsafe-eval`, wildcard origin, data-script, plugin object or third-party iframe is permitted. Browser provider access is mediated by the owning backend/provider adapter. Local PDF.js workers must be declared assets or host-approved blob workers. A future requirement for another CSP source needs a separate security decision.
+
+Integrated bundles may not ship/register a service worker. The IDIOS host does not emit `Service-Worker-Allowed` for integrated assets. Standalone Shelf PWA remains on its own origin and is governed by Shelf's standalone web contract.
+
+| Resource | Cache behavior |
+|---|---|
+| Hashed, verified static assets | `private, max-age=31536000, immutable, no-transform` |
+| IDIOS HTML shell and product mount bootstrap | `no-store` |
+| UI manifest, runtime descriptor, and integration-session descriptor | `no-store` |
+| Product API responses | `no-store` by default |
+
+An authenticated host-mediated session descriptor may expose non-secret presentation context such as product/build ID, selected profile ID, locale and enabled UI capabilities. It contains no grant handle, IPC credential, provider secret, raw path or workspace authorization token. It is not a bearer credential and is held in page memory only—not in URLs, localStorage, sessionStorage, IndexedDB, service-worker cache or logs. API authorization is rechecked by the host on every request.
+
+#### Update and rollback
+
+A product runtime and its integrated UI manifest/assets are one release unit for that product. Shelf and Viraz can still be updated independently of each other.
+
+- Install a new build side-by-side; never overwrite active asset files.
+- Verify lock, artifact, manifest, descriptor, assets and contract compatibility before exposure.
+- Health-check the staged runtime and verify UI entrypoint/route readiness.
+- Atomically promote the runtime, descriptor, UI manifest and asset set as one product integration generation.
+- Existing pages bound to the old generation receive `409 integration_build_changed` on their next proxied interaction, discard in-memory bootstrap context, and reload through the IDIOS shell.
+- If checks fail, keep or restore the previous runtime+UI generation together. Never pair a new runtime with old UI assets or old runtime with new UI assets.
+- Keep the previous complete generation until the release/rollback policy makes it ineligible. A Shelf update failure does not roll back an independent Viraz generation, or vice versa.
+
+This retains one coherent IDIOS origin without private UI package imports or version-skew between runtime and browser assets.
 
 ## 9. Identity and profile mapping
 
