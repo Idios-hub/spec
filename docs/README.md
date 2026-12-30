@@ -33,6 +33,7 @@ This directory contains the normative specification, organized by subject.
 - [File and Document Reference Contract](contracts/file-reference.md)
 - [ADR-0031: Shelf document transfer and resumable import](decisions/ADR-0031-shelf-document-transfer.md)
 - [ADR-0032: Canonical Shelf deep links and deterministic resolution](decisions/ADR-0032-shelf-deep-link-resolution.md)
+- [ADR-0033: Verified integrated UI assets, routing, cache, CSP, and rollback](decisions/ADR-0033-integrated-ui-asset-contract.md)
 - [Provider Adapter Contract](contracts/provider-adapter.md)
 - [Integrated Backup Format v1](contracts/backup-format.md)
 - [ADR-0020: Local product integration contract](decisions/ADR-0020-product-integration-contract.md)
@@ -50,4 +51,4 @@ Open review queues: [Project/Issue details — Issue #1](https://github.com/Idio
 
 The specification is developed incrementally. Each document identifies accepted target decisions, verified implementation facts, provisional quantitative targets, and remaining implementation details separately.
 
-- [ADR-0025–0032: IPC trust, runtime fencing, workspace grants, host-operation registry, operation lifecycle, event resynchronization, Shelf document transfer, and deep-link resolution](decisions/README.md)
+- [ADR-0025–0033: IPC trust, runtime fencing, workspace grants, host-operation registry, operation lifecycle, event resynchronization, Shelf document transfer, deep-link resolution, and integrated UI assets](decisions/README.md)
