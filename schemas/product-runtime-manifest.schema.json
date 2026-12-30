@@ -8,9 +8,7 @@
     "manifest_version",
     "host",
     "installation_profile",
-    "products",
-    "lock_id",
-    "issued_at"
+    "products"
   ],
   "properties": {
     "manifest_version": {
