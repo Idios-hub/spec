@@ -136,15 +136,19 @@ Restore is staged into new product profiles. The owner product validates and imp
 
 ## 7. Shelf v1 integration API
 
-Shelf is the provider. IDIOS is a consumer and same-owner host.
+Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-owner host.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | /v1/library | Library profile and summary |
+| GET | /v1/library | Library profile, summary, and document-transfer capability limits |
 | GET | /v1/documents | Paginated document metadata |
-| POST | /v1/documents/import | Import/copy a document into Shelf-managed content |
+| POST | /v1/documents/imports | Create a durable resumable import session and its Shelf Operation |
+| GET | /v1/documents/imports/{import_id} | Read authoritative session state and received chunk ranges |
+| PUT | /v1/documents/imports/{import_id}/chunks/{index} | Stream one independently checksummed binary chunk |
+| POST | /v1/documents/imports/{import_id}/complete | Verify and commit the complete PDF into Shelf ownership |
+| DELETE | /v1/documents/imports/{import_id} | Cancel an uncommitted import and clean its staging data |
 | GET | /v1/documents/{document_id} | Document metadata and state |
-| GET | /v1/documents/{document_id}/content | Stream source PDF bytes |
+| GET/HEAD | /v1/documents/{document_id}/content | Stream full PDF or one HTTP byte range; HEAD returns metadata only |
 | POST | /v1/documents/{document_id}/open | Record/open a reading session and return a Shelf deep link |
 | GET | /v1/documents/{document_id}/progress | Current reading progress |
 | PUT | /v1/documents/{document_id}/progress | Replace progress using optimistic concurrency |
@@ -155,9 +159,23 @@ Shelf is the provider. IDIOS is a consumer and same-owner host.
 | POST | /v1/search | Search Shelf-owned library and Reader records |
 | GET | /v1/events | Event stream for documents, annotations, quotes, bookmarks, progress and deletion |
 
+### 7.1 Document transfer
+
+The `GET /v1/library` response includes `document_transfer` limits: `chunk_size_bytes=4194304`, `max_import_bytes` (effective per-profile policy), `max_parallel_chunks_per_import=4`, `session_idle_ttl_seconds=86400`, `session_max_ttl_seconds=259200`, `range_supported=true`, and `single_range_only=true`.
+
+Import creation requires `Idempotency-Key`. It returns a durable Shelf Operation ID and an import session. The session persists across Shelf runtime restarts. Chunks are zero-based, fixed-size except the final chunk, and use `Content-Range`, exact `Content-Length`, `Content-Type: application/octet-stream`, and a 64-character lowercase-hex `X-Chunk-SHA256`. The server verifies each chunk before recording it. Up to four chunks per import may be in flight. Status reports compressed received chunk-index ranges. The same accepted chunk is idempotent; different bytes at the same accepted index return 409. A dropped in-progress chunk is discarded and may be retried.
+
+One import session represents one durable Operation from creation to terminal state. Chunk requests update that Operation's durable transfer progress; they do not create one Operation per chunk. Completion and cancellation are idempotent transitions on the same import/Operation identity. Shelf calculates whole-file SHA-256, compares an optional expected client hash, validates PDF structure, and atomically/recoverably commits bytes plus document metadata before assigning the visible UUIDv7 document ID. A failed/incomplete upload never appears as a complete Document. Staging expires after 24 hours idle and 72 hours absolute and is removed through idempotent cleanup.
+
+Content reads use a strong byte-derived ETag, `Accept-Ranges: bytes`, exact `Content-Length`, and `Content-Range` for 206 responses. A satisfiable single byte range returns 206; a valid unsatisfiable range returns 416 with `Content-Range: bytes */<total>`. Malformed or multi-range requests are ignored and served as a full 200 response. `If-Match`, `If-None-Match`, and strong-`If-Range` semantics are defined by ADR-0031. Shelf streams with bounded buffers and backpressure; the integrated IDIOS proxy preserves exact byte and validator semantics without full-document buffering or content transformation.
+
+Document bytes are immutable after commit. Replacing the content creates a new document ID rather than changing the bytes behind existing references or ETags. Identical hashes do not merge distinct import intents, although Shelf may deduplicate physical storage internally. The import request/session machine-readable forms are [shelf-document-import-request.schema.json](../../schemas/shelf-document-import-request.schema.json) and [shelf-document-import-session.schema.json](../../schemas/shelf-document-import-session.schema.json). Full normative behavior is in [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md).
+
+### 7.2 Shelf identities and events
+
 Page indexes are zero-based. Document, annotation, bookmark, quote, and reading-session IDs are stable UUIDv7 identifiers. Deep links use shelf://document/{uuid}?page={zero_based_page}, shelf://annotation/{uuid}, and shelf://quote/{uuid}.
 
-Shelf events include document.created, document.updated, document.deleted, annotation.created, annotation.updated, annotation.deleted, bookmark.changed, quote.changed, and reading_progress.changed. Events contain IDs and version markers, not PDF bytes or full private note text.
+Shelf events include document.created, document.updated, document.deleted, annotation.created, annotation.updated, annotation.deleted, bookmark.changed, quote.changed, and reading_progress.changed. Events contain IDs and version markers, not PDF bytes or full private note text. Import progress may be ephemeral; document.created is emitted only after the canonical document commit succeeds.
 
 An imported source is managed by Shelf. An external source remains external and may become unavailable. Deleting a Shelf record does not delete an external file. IDIOS stores only a cross-product reference and an optional non-authoritative display snapshot.
 
