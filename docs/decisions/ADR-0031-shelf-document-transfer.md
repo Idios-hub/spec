@@ -108,7 +108,7 @@ The request declares:
 
 Shelf rejects zero-length files, files above `max_import_bytes`, unsupported media types, invalid metadata, and requests outside the authorized import scope before allocating staging storage. The returned session uses `shelf-document-import-session.schema.json` and includes its UUIDv7 `import_id`, computed chunk count, fixed chunk size, received ranges, state and expiry.
 
-Same Idempotency-Key plus the same canonical request fingerprint returns the same session and current state. Reuse with different parameters returns 409. A key remains reserved while its session is active and for at least 24 hours after the session becomes terminal. The import ID is not a bearer token; every request must authenticate the current OS peer/session and pass current Shelf authorization.
+Same Idempotency-Key plus the same canonical request fingerprint returns the same session, its existing durable Operation ID, and current state. Reuse with different parameters returns 409. The import session is one owner-scoped durable Operation (`shelf.document.import`) from creation through terminal state; its initial state is running with effect_status=none. A key remains reserved while its session is active and for at least 24 hours after the session becomes terminal. The import ID is not a bearer token; every request must authenticate the current OS peer/session and pass current Shelf authorization.
 
 ### 3.3 Upload chunks
 
@@ -122,7 +122,7 @@ Same Idempotency-Key plus the same canonical request fingerprint returns the sam
 
 Chunk indexes are zero-based. The first byte is `index × chunk_size_bytes`; each non-final chunk is exactly 4,194,304 bytes and the final chunk contains the remaining bytes. The index, Content-Range, Content-Length, declared total, and actual received byte count must agree exactly. Up to four chunks for one import may be in flight concurrently.
 
-Shelf streams each request to a private per-import staging object, computes SHA-256 while receiving, and marks the chunk received only after length and checksum verification plus durable staging. A failed/interrupted chunk is not acknowledged as received. The server MUST NOT buffer the full import or require multipart/base64 JSON.
+Shelf streams each request to a private per-import staging object, computes SHA-256 while receiving, and marks the chunk received only after length and checksum verification plus durable staging. A failed/interrupted chunk is not acknowledged as received. The server MUST NOT buffer the full import or require multipart/base64 JSON. The tuple (import_id, chunk index, byte length, digest) is the chunk's idempotency identity; chunk writes update the one import Operation's durable progress and do not create one Operation per chunk.
 
 - A new valid chunk returns 204.
 - Repeating a previously accepted chunk with the same index, length and digest is idempotent and returns 204.
@@ -142,7 +142,7 @@ If a crash occurs between writing a staged chunk and recording its receipt, reco
 
 ### 3.5 Complete and publish the document
 
-`POST /v1/documents/imports/{import_id}/complete` requires its own `Idempotency-Key` and creates the canonical document commit.
+`POST /v1/documents/imports/{import_id}/complete` advances the existing import Operation into verification and canonical document commit. The import_id/Operation identity is the stable retry identity for this transition.
 
 1. Shelf verifies every expected chunk exists and the total byte count equals `expected_size_bytes`. Missing chunks return 409 `import_incomplete` with the missing ranges; no document is created.
 2. Shelf assembles/streams the chunks into a private final staging object while computing the authoritative full-object SHA-256. It compares `expected_sha256` when supplied.
@@ -150,14 +150,14 @@ If a crash occurs between writing a staged chunk and recording its receipt, reco
 4. Shelf durably records commit intent, places the verified immutable bytes in its managed content store, and commits the document metadata/identity through a recoverable transaction/journal boundary. Recovery must either finish the same commit or remove an unreferenced staging/blob artifact; it must never expose a document record whose bytes are unavailable or unverified.
 5. Only after the owner confirms the document commit does the session become `committed` and expose its new `document_id`, authoritative SHA-256, size and media type.
 
-Completion is a side-effecting Shelf command and MUST return the durable Operation receipt required by ADR-0029. It returns 202 while verification/commit is pending, or a confirmed terminal result when the commit has already completed. Retries with the same completion Idempotency-Key return the same Operation and never create a second Document. A repeated completion after commit returns the original document identity.
+The session's durable Operation ID is created and returned at import-session creation, and remains the receipt for every chunk, completion, cancellation and terminal result. Completion returns 202 while verification/commit is pending, or a confirmed terminal result when the commit has already completed. Repeated completion for the same import returns the same Operation and never creates a second Document. A repeated completion after commit returns the original document identity.
 
 A failed checksum or PDF validation leaves no canonical document. The session becomes failed, exposes a stable failure code without private paths/content, and its staging data is removed according to the cleanup policy. A corrected file requires a new import session; accepted chunks are not overwritten in place.
 
 ### 3.6 Cancel, disconnect, expiry and cleanup
 
 - `DELETE /v1/documents/imports/{import_id}` cancels a receiving session idempotently and schedules deletion of its partial staging data. Repeating cancellation is safe.
-- During verification/commit, cancellation follows ADR-0029: it is a request, not proof of rollback. If cancellation wins before the atomic document-commit point, the Operation becomes cancelled with no document. If commit already won, cancellation returns 409 `import_already_committed` and the committed document reference.
+- During verification/commit, cancellation follows ADR-0029 on the same import Operation: it is a request, not proof of rollback. If cancellation wins before the atomic document-commit point, the Operation becomes cancelled with no document. If commit already won, cancellation returns 409 `import_already_committed` and the committed document reference.
 - Cancelling or disconnecting an individual chunk request does not cancel the whole import session. A client disconnect after completion dispatches must query/retry the same completion intent and must never create a new import blindly.
 - An inactive session expires after 24 hours without a successful session operation; every session expires no later than 72 hours after creation. Expiry is terminal, rejects further chunks/completion with 410, and schedules private staging cleanup.
 - Cleanup is idempotent, crash-recoverable and bounded. It removes only Shelf-owned temporary data for the exact import ID; it never deletes a committed document or external source file. Cleanup failures are reported as maintenance state and retried; they do not make a partial import visible.
