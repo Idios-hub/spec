@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/host-operation-descriptor.schema.json",
+  "title": "IDIOS host operation registry entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation_id",
+    "contract_version",
+    "enabled",
+    "target_kinds",
+    "request_schema",
+    "result_schema",
+    "classification_policy",
+    "risk_policy",
+    "confirmation_policy",
+    "idempotency",
+    "cancellation",
+    "audit_category"
+  ],
+  "properties": {
+    "operation_id": {
+      "type": "string",
+      "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
+    },
+    "enabled": { "type": "boolean" },
+    "target_kinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["workspace", "collection", "resource"] }
+    },
+    "request_schema": { "type": "string", "format": "uri-reference" },
+    "result_schema": { "type": "string", "format": "uri-reference" },
+    "classification_policy": {
+      "enum": ["resource_derived", "private_default", "sensitive_review_required"]
+    },
+    "risk_policy": {
+      "enum": ["low", "medium", "high", "resource_derived"]
+    },
+    "confirmation_policy": {
+      "enum": ["never_for_private", "always", "when_sensitive", "policy_derived"]
+    },
+    "idempotency": {
+      "enum": ["read_only", "required_key", "provider_defined"]
+    },
+    "cancellation": {
+      "enum": ["not_applicable", "before_commit_only", "cooperative", "not_cancellable"]
+    },
+    "audit_category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "maximum_request_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8388608
+    },
+    "maximum_result_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8388608
+    },
+    "maximum_duration_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300000
+    },
+    "deprecated": { "type": "boolean", "default": false },
+    "replacement_operation_id": {
+      "type": "string",
+      "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$"
+    }
+  }
+}
