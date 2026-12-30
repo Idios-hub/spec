@@ -2,6 +2,17 @@
 
 All notable changes to this specification are recorded here.
 
+## 2026-12-30 — CPD-014 / ADR-0038
+
+- Accepted the `idios.product-runtime-identity` 1.0.0 contract and signed product lock schema 1.2.0 for new integrated Shelf/Viraz runtime admission.
+- Defined Ed25519 detached signatures over RFC 8785 canonical lock JSON, with trust keys embedded in the installed IDIOS release verifier and no self-supplied key fallback.
+- Added exact product executable and managed application-entrypoint path/size/SHA-256 pins to the signed runtime lock, plus optional pinned platform signer identity.
+- Added private-IPC-only `GET /.well-known/runtime-identity.json`, a 256-bit discovery challenge, runtime-instance UUIDv7 and decimal-string runtime generation; preserved the existing `product.json` schema and base integration contract version.
+- Defined OS-derived live peer-process verification for Linux, macOS and Windows and required descriptor/runtime-identity/health checks over the same authenticated IPC connection.
+- Defined exact-build standalone attachment, restart/generation fencing, legacy-lock migration-only behavior, and fail-closed product-local mismatch handling.
+- Added runtime identity and detached lock signature schemas; aligned product integration, release/update policy, catalog/register, status and documentation indexes.
+- CPD-014 is resolved as specification only. Release signing, installed-image verification, process inspection, PID-reuse handling, standalone attach and platform conformance remain pending.
+
 ## 2026-12-30 — CPD-013 / ADR-0037
 
 - Accepted per-profile stream concurrency ceilings for SSE, Shelf PDF content, export artifacts, import sessions/chunk bodies and immutable snapshot paging.
