@@ -49,7 +49,7 @@ Indexes, thumbnails, extracted text, embeddings, and caches are derived data. Th
 
 ## 4.1 Profile catalogs and workspace bindings
 
-Profiles are owner-managed isolation boundaries, not labels or filesystem folders. Each product keeps its own local profile catalog and may own multiple profiles. An IDIOS workspace is the IDIOS product profile itself (`workspace_id = idios.profile_id)); Shelf and Viraz profile IDs are independent owner-generated UUIDv7s. The identity key is always `(product_id, profile_id)`.
+Profiles are owner-managed isolation boundaries, not labels or filesystem folders. Each product keeps its own local profile catalog in a user-level control plane separate from the per-profile data stores, and may own multiple profiles. IDIOS has one canonical SQLite workspace store per IDIOS profile; the existing database is retained as the initial/default workspace store and the control store separately holds the catalog and cross-product bindings. An IDIOS workspace is the IDIOS product profile itself (`workspace_id = idios.profile_id)); Shelf and Viraz profile IDs are independent owner-generated UUIDv7s. The identity key is always `(product_id, profile_id)`.
 
 IDIOS stores explicit bindings from one workspace to zero or one Shelf profile and zero or one Viraz profile. In v1, a Shelf/Viraz profile may be actively bound to only one IDIOS workspace. Standalone Shelf/Viraz clients may still attach to that exact same owner runtime. A default profile is only a standalone launch convenience, not an implicit binding. Additional workspaces require an explicit choice to create, attach an eligible unbound profile, or leave the integration unconfigured.
 
