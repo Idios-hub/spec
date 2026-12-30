@@ -10,21 +10,23 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Internal Domain and Persistence Boundaries](internal-boundaries.md) — typed module APIs, ownership of tables/migrations, SQLite transaction rules, files and domain events.
 - [File and Document Reference Contract](file-reference.md) — managed/external/remote identities, safe locators, content integrity, export and deletion semantics.
 - [Provider Adapter Contract](provider-adapter.md) — provider discovery, execution, streaming, cancellation, limits, disclosures and secret handling.
-- [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, error behavior, and conformance.
+- [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, integrated UI asset delivery, error behavior, and conformance.
 - [Data Classification and Retention](data-classification.md) — PUBLIC/PRIVATE/SENSITIVE/SECRET policy, AI disclosure, encryption, permissions, retention, and cross-product deletion.
 - [Integrated Backup Format v1](backup-format.md) — ZIP64 .idiosbackup, manifest, two-phase snapshot barrier, age encryption, and staged restore.
-- [Operation and Event Semantics](operation-semantics.md) — proposed common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
+- [Operation and Event Semantics](operation-semantics.md) — accepted common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
 - [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
-- [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md)
-- [Shelf deep-link resolution decision](../decisions/ADR-0032-shelf-deep-link-resolution.md) — canonical profile-bound URIs, OS scheme registration, same-origin integration route, browser/PWA fallback, and stale target handling.
-- [Shelf deep-link resolver schemas](../../schemas/shelf-deep-link-resolve-request.schema.json) and [resolved navigation target schema](../../schemas/shelf-deep-link-resolution.schema.json). — byte-range reads, resumable import, integrity, cancellation and staging cleanup.
+- [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md) — immutable PDF range reads and resumable verified imports.
+- [Shelf deep-link resolution decision](../decisions/ADR-0032-shelf-deep-link-resolution.md)
+- [Integrated UI asset delivery decision](../decisions/ADR-0033-integrated-ui-asset-contract.md) — manifest integrity chain, content-addressed assets, route/API ownership, cache policy, CSP and coupled update/rollback.
+- [Integrated UI asset manifest schema](../../schemas/integrated-ui-asset-manifest.schema.json). — canonical profile-bound URIs, OS scheme registration, same-origin integration route, browser/PWA fallback, and stale target handling.
+- [Shelf deep-link resolver schemas](../../schemas/shelf-deep-link-resolve-request.schema.json) and [resolved navigation target schema](../../schemas/shelf-deep-link-resolution.schema.json).
 - [Shelf import request schema](../../schemas/shelf-document-import-request.schema.json) and [session schema](../../schemas/shelf-document-import-session.schema.json).
 - [File reference schema](../../schemas/file-reference.schema.json) — product-owned file/document object and source-kind metadata.
 - [Machine-readable schemas](../../schemas/README.md) — Draft 2020-12 schemas for product discovery, compatibility manifests, cross-product references, host capability requests, and backups.
 
 ## Normative relationship
 
-ADR-0012 through ADR-0023 establish the accepted product, runtime, privacy, compatibility, Nodecode, and release decisions. Exact operations and schemas in the Product Integration Contract are the implementation baseline; changes require a SemVer contract update and provider/consumer tests.
+ADR-0012 through ADR-0033 establish the accepted product, runtime, privacy, compatibility, Nodecode, release, transfer, routing and UI asset decisions. Exact operations and schemas in the Product Integration Contract are the implementation baseline; changes require a SemVer contract update and provider/consumer tests.
 
 Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Viraz Nodecode issues #21/#22. A contract being specified does not mean its runtime implementation is already complete.
