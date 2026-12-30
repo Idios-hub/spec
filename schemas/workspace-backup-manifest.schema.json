@@ -22,7 +22,10 @@
       "const": "org.idios.workspace-backup"
     },
     "format_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "backup_id": {
       "type": "string",
@@ -127,6 +130,23 @@
           "record_count": {
             "type": "integer",
             "minimum": 0
+          },
+          "profile_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "stream_epoch": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "watermark_sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reference_index_path": {
+            "type": "string",
+            "pattern": "^products/(idios|shelf|viraz)/reference-index[.]json$"
           }
         }
       },
@@ -273,6 +293,98 @@
           "type": "string"
         }
       }
+    },
+    "consistency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "barrier_id",
+        "capture_window_started_at",
+        "capture_window_completed_at",
+        "capture_window_duration_ms",
+        "global_atomic_snapshot"
+      ],
+      "properties": {
+        "model": {
+          "const": "bounded-per-product-point-in-time"
+        },
+        "barrier_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "capture_window_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capture_window_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capture_window_duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "global_atomic_snapshot": {
+          "const": false
+        }
+      }
+    },
+    "reference_reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "total_references",
+        "present_count",
+        "version_changed_count",
+        "known_deleted_count",
+        "unresolved_count",
+        "out_of_scope_count",
+        "report_path",
+        "report_sha256"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "unresolved"
+          ]
+        },
+        "total_references": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "present_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "version_changed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_deleted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out_of_scope_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "report_path": {
+          "const": "coordinator/reference-reconciliation.json"
+        },
+        "report_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
     }
   },
   "allOf": [
@@ -350,6 +462,86 @@
             "maxContains": 1
           }
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format_version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "format_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "consistency",
+          "reference_reconciliation"
+        ],
+        "properties": {
+          "products": {
+            "items": {
+              "required": [
+                "profile_id",
+                "stream_epoch",
+                "watermark_sequence",
+                "reference_index_path"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "complete",
+                    "partial"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format_version": {
+            "const": "1.1.0"
+          },
+          "status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "format_version",
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reference_reconciliation": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              },
+              "unresolved_count": {
+                "const": 0
+              },
+              "out_of_scope_count": {
+                "const": 0
+              }
+            }
+          },
+          "products": {
+            "items": {
+              "properties": {
+                "status": {
+                  "const": "complete"
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]
