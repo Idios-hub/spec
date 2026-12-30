@@ -71,7 +71,7 @@ A restore command binds its fingerprint to the exact archive digest, source prof
 | POST /v1/search | Read-only search | Content-Type/Accept | Safe repeat; no Operation. |
 | GET /v1/events | Read-only durable/ephemeral stream | Last-Event-ID when resuming | Reconnect with exact opaque cursor; 410 → snapshot resync, never fabricate cursor. |
 
-For document imports, the upload Operation exists from session creation through commit/cancel/failure. Chunk acceptance, completion and cancellation refer to that one Operation; they do not create independent document Operations. Binary body/stream timeout and slow-consumer limits follow the accepted [ADR-0037](ADR-0037-stream-backpressure-and-resource-quotas.md) and [Stream Resource Limits Policy](stream-resource-limits.md).
+For document imports, the upload Operation exists from session creation through commit/cancel/failure. Chunk acceptance, completion and cancellation refer to that one Operation; they do not create independent document Operations. Binary body/stream timeout and slow-consumer limits follow the accepted [ADR-0037](../decisions/ADR-0037-stream-backpressure-and-resource-quotas.md) and [Stream Resource Limits Policy](stream-resource-limits.md).
 
 ## 5. Viraz assistant API
 
