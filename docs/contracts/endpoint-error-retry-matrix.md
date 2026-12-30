@@ -103,7 +103,8 @@ Provider calls/Nodecode handoff may have external uncertainty. A timed-out turn 
 
 | Endpoint | Class | Required headers | Retry/recovery |
 |---|---|---|---|
-| GET /.well-known/product.json; GET /.well-known/integrated-ui.json; GET /healthz; GET /readyz | Read-only | X-Request-ID | Safe repeat with bounded backoff. Runtime readiness is not profile binding authority. |
+| GET /.well-known/product.json; GET /.well-known/integrated-ui.json; GET /healthz; GET /readyz | Read-only | X-Request-ID (SHOULD) | Safe repeat with bounded backoff. Runtime readiness is not profile binding authority. |
+| GET /integrations/{product_id}/{build_id}/sha256/{digest}/{asset_path} | Read-only immutable content-addressed integrated UI asset | X-Request-ID (SHOULD) | Safe repeat/cache by digest; build mismatch → 409 integration_build_changed and reload through IDIOS shell; unavailable/failed integrity → typed safe-disable response, never load unverified bytes. |
 
 ## 8. Event snapshot resynchronization (all products)
 
@@ -139,7 +140,7 @@ These are the expected owner-visible error codes in addition to the generic tran
 | Viraz events | 400 `invalid_cursor`; 403 `access_denied`; 410 `event_cursor_expired`, `event_epoch_changed`, `event_scope_changed`, `event_cursor_unsupported` |
 | IDIOS host scope create/read/revoke | 401 `authentication_required`; 403 `access_denied`, `policy_denied`, `grant_expired`, `grant_revoked`; 404 `scope_not_found`; 409 `scope_state_conflict`; 422 `invalid_scope_request` |
 | IDIOS host operation registry/execute/read/cancel | 400 `malformed_request`; 401 `authentication_required`; 403 `access_denied`, `grant_expired`, `grant_revoked`, `policy_denied`; 404 `operation_not_found`, `resource_not_found`; 409 `idempotency_key_reused`, `operation_state_conflict`, `decision_replay`, `challenge_mismatch`; 412 `precondition_failed`; 422 `unsupported_operation`, `validation_failed`; 428 `precondition_required`; 504 `request_deadline_exceeded` |
-| Product discovery/health/readiness | 404 `resource_not_found`; 429 `rate_limited`; 503 `product_unavailable`, `temporarily_unavailable`; incompatible descriptor/build/UI state is typed by the affected integration and never silently downgraded. |
+| Product discovery/health/readiness and integrated UI assets | 404 `resource_not_found`, `asset_not_found`; 409 `integration_build_changed`; 429 `rate_limited`; 502 `integration_ui_integrity_failed`; 503 `product_unavailable`, `integration_ui_unavailable`, `temporarily_unavailable`; incompatible descriptor/build/UI state is typed by the affected integration and never silently downgraded. |
 
 For a status code with multiple codes, the owner MUST choose the most specific stable code. Do not overload `resource_not_found` if a more precise code is safe to disclose; cross-profile/unauthorized existence remains concealed where the security policy requires it.
 
