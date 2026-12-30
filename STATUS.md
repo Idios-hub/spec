@@ -58,7 +58,7 @@ The top-level architecture decision queue is complete and closed in [Issue #2](h
 
 ## Current authorized work stage
 
-**Specification and architecture only — detailed cross-product contract audit.** Current work is limited to clarifying ownership, API direction, IPC trust, grants, operation semantics, event recovery, data lifecycle, and repository guidance in this specification repository. Do not start product implementation, runtime development, implementation tests, or coding PRs until the owner explicitly changes this authorization.
+**Specification and architecture only — detailed cross-product contract audit.** Current work is limited to clarifying ownership, API direction, IPC trust, grants, operation semantics, event recovery/resynchronization, Shelf document transfer, data lifecycle, and repository guidance in this specification repository. Do not start product implementation, runtime development, implementation tests, or coding PRs until the owner explicitly changes this authorization.
 
 The [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md) and [spec Issue #4](https://github.com/Idios-hub/spec/issues/4) remain the future delivery sequence and dependency map. Their Phase 1 implementation wave is planned work, not the currently authorized work mode. The Nodecode isolation gate remains mandatory before real model-driven sessions or host automation.
 
