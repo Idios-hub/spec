@@ -149,7 +149,7 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 | DELETE | /v1/documents/imports/{import_id} | Cancel an uncommitted import and clean its staging data |
 | GET | /v1/documents/{document_id} | Document metadata and state |
 | GET/HEAD | /v1/documents/{document_id}/content | Stream full PDF or one HTTP byte range; HEAD returns metadata only |
-| POST | /v1/documents/{document_id}/open | Record/open a reading session and return a Shelf deep link |
+| POST | /v1/documents/{document_id}/open | Record/open a reading session and return a canonical Shelf deep link |\n| POST | /v1/deep-links/resolve | Resolve a canonical or supported legacy Shelf URI into an authorized typed navigation target |
 | GET | /v1/documents/{document_id}/progress | Current reading progress |
 | PUT | /v1/documents/{document_id}/progress | Replace progress using optimistic concurrency |
 | GET/POST | /v1/annotations | List/create annotations |
@@ -173,7 +173,17 @@ Document bytes are immutable after commit. Replacing the content creates a new d
 
 ### 7.2 Shelf identities and events
 
-Page indexes are zero-based. Document, annotation, bookmark, quote, and reading-session IDs are stable UUIDv7 identifiers. Deep links use shelf://document/{uuid}?page={zero_based_page}, shelf://annotation/{uuid}, and shelf://quote/{uuid}.
+Page indexes are zero-based. Document, annotation, bookmark, quote, and reading-session IDs are stable UUIDv7 identifiers.
+
+Canonical v1 deep links bind every object to its Shelf profile:
+- `shelf://document/{document_id}?profile_id={profile_id}&page={zero_based_page}`
+- `shelf://document/{document_id}?profile_id={profile_id}` (saved reading position)
+- `shelf://annotation/{annotation_id}?profile_id={profile_id}`
+- `shelf://quote/{quote_id}?profile_id={profile_id}`
+
+Shelf owns the `shelf://` OS URI scheme. The integrated IDIOS UI uses same-origin routes (`/shelf/open/{document|annotation|quote}/{object_id}?profile_id=...`) and resolves through the Shelf API over private IPC; it does not register a competing OS handler. Standalone Shelf web/PWA uses relative `/open/{document|annotation|quote}/{object_id}` routes on its own origin. All three entry points use the same owner resolver. Legacy links without `profile_id` resolve automatically only when exactly one accessible Shelf profile exists; otherwise the user must select explicitly. See [ADR-0032](../decisions/ADR-0032-shelf-deep-link-resolution.md).
+
+The resolver route is read-only and returns a typed target, not a redirect URL or access token. Document links open at the supplied zero-based page, otherwise saved progress/page zero. Annotation and quote links open their Shelf-owned parent document and focus the owner's stored anchor. Missing external sources remain resolvable metadata with a repair/permission state; deleted resources return a stale/deleted result; unavailable Shelf runtime is retryable and is never misreported as deletion. A reference, URI, profile ID, or object ID never grants access.
 
 Shelf events include document.created, document.updated, document.deleted, annotation.created, annotation.updated, annotation.deleted, bookmark.changed, quote.changed, and reading_progress.changed. Events contain IDs and version markers, not PDF bytes or full private note text. Import progress may be ephemeral; document.created is emitted only after the canonical document commit succeeds.
 
