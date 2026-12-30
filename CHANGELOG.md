@@ -33,10 +33,11 @@ All notable changes to this specification are recorded here.
 - Defined explicit one-to-one integrated bindings: each IDIOS workspace may bind at most one Shelf and one Viraz profile; each external product profile may be bound to at most one workspace. Defaults never silently select an integrated profile.
 - Defined owner-side profile catalogs and lifecycle APIs for create, rename, set default, archive, restore, Trash/recovery and separately confirmed permanent purge.
 - Deleting an IDIOS workspace only detaches its Shelf/Viraz bindings; it never cascades into externally owned product data. Product profile deletion invalidates bindings and references rather than deleting data in other products.
-- Defined workspace switching, explicit standalone profile selection, per-profile runtime locking, initial provisioning and no-fallback behavior.
+- Defined workspace switching, explicit standalone profile selection, per-profile runtime locking, initial provisioning and no-fallback behavior. Each IDIOS workspace has an independent SQLite store; the existing database remains the initial/default workspace, while the user-level catalog/binding registry lives in a separate control store.
 - Defined restore into new owner-generated profile IDs and a source-to-target profile map so each owner rewrites only references in its own records.
-- Added product profile catalog/create, workspace binding and restore mapping schemas.
+- Added a separately versioned `idios.product-profiles` 1.0.0 contract and product profile catalog/create, workspace binding and restore mapping schemas.
 - CPD-011 is resolved as specification only; multi-profile catalog, binding, deletion recovery, UI and restore remapping conformance remain pending.
+- Extended the signed product lock schema to pin additional public contract IDs/versions separately from the primary runtime contract; additional pins require manifest schema 1.1.0.
 
 ## 2026-12-30 — CPD-010 / ADR-0034
 
