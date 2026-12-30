@@ -148,7 +148,7 @@ The database view, managed-content inventory, outgoing reference index, owned-ob
 
 ### 6.2 Bounded cross-product capture
 
-IDIOS dispatches the three product prepare requests concurrently. The capture window is measured by IDIOS's monotonic clock from immediately before the first dispatch until the final required ready response is received. It MUST be no greater than 30,000 ms. This duration is a conservative upper bound on the skew between independent product capture points; `snapshot_at` values are descriptive UTC timestamps, not the clock used to calculate the bound.
+IDIOS dispatches the three product prepare requests concurrently. The capture window is measured by IDIOS's monotonic clock from immediately before the first dispatch until all required products are ready or the 30-second deadline closes the attempt. It MUST be no greater than 30,000 ms. For a PARTIAL candidate, it ends at the attempt closure/deadline and includes only snapshots ready before closure. This duration is a conservative upper bound on the skew between independent product capture points; `snapshot_at` values are descriptive UTC timestamps, not the clock used to calculate the bound.
 
 There is no distributed database transaction and no global write lock. Each product resumes normal writes immediately after its own immutable local snapshot and managed-content inventory are pinned. Later writes do not mutate that snapshot. Long-running Operations/Tasks are exported exactly as they stood at the captured event watermark; subsequent transitions belong to later state.
 
