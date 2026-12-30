@@ -68,6 +68,10 @@ Before activation, the IDIOS host verifies the release signature/provenance wher
 
 If the product lock contains no UI manifest, the product has no integrated UI surface in that release. If any required record is missing or disagrees, the affected product UI is not mounted. IDIOS reports `integration_ui_unavailable` or `integration_ui_integrity_failed` with a safe diagnostic; it does not fetch an unpinned latest bundle or fall back to another build. The product's non-UI API/runtime may remain available if its separate health and compatibility checks pass.
 
+### Current product lock schema
+
+The original UI pinning decision introduced product lock schema 1.1.0. New integrated Shelf/Viraz runtime admissions now use schema 1.2.0 under [ADR-0038](ADR-0038-product-runtime-identity-and-discovery-integrity.md). Schema 1.2.0 is a strict additive superset for these release fields: it preserves the schema 1.1.0 UI manifest and `additional_contracts` pins and adds signed lock identity, monotonic `lock_generation`, exact launch-image pins and the `idios.product-runtime-identity` contract. The UI manifest/asset integrity rules in this ADR are unchanged. Schema 1.1.0 remains readable for compatibility/migration but cannot authorize a new integrated runtime attachment under CPD-014.
+
 ## 4. Asset URL and HTTP response contract
 
 Every asset is exposed only through the IDIOS host using a build- and digest-addressed URL:
