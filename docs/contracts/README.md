@@ -12,7 +12,8 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Provider Adapter Contract](provider-adapter.md) — provider discovery, execution, streaming, cancellation, limits, disclosures and secret handling.
 - [Product Integration Contract](product-integration.md) — local process composition, HTTP semantics over OS IPC, peer authentication, discovery, runtime leases, Shelf API, Viraz API, events, integrated UI asset delivery, error behavior, and conformance.
 - [Data Classification and Retention](data-classification.md) — PUBLIC/PRIVATE/SENSITIVE/SECRET policy, AI disclosure, encryption, permissions, retention, and cross-product deletion.
-- [Integrated Backup Format v1](backup-format.md) — ZIP64 .idiosbackup, manifest, two-phase snapshot barrier, age encryption, and staged restore.
+- [Integrated Backup Format v1.1](backup-format.md) — ZIP64 .idiosbackup, bounded per-product snapshot window, reference/tombstone reconciliation, age encryption, and staged restore.
+- [ADR-0034: Bounded backup consistency and reference reconciliation](../decisions/ADR-0034-bounded-backup-consistency-and-reference-reconciliation.md).
 - [Operation and Event Semantics](operation-semantics.md) — accepted common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
 - [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
