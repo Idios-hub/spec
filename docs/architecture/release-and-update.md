@@ -53,7 +53,7 @@ The manifest is generated during release. Schema 1.2.0 is required for new integ
 5. Run the owner product's migrations. IDIOS never executes Shelf or Viraz private migrations.
 6. Start the staged runtime only from its absolute locked executable path (no shell/PATH lookup), verify the actual connected IPC peer process image and OS-observed managed-host application entrypoint against the signed lock, compare same-connection product/runtime-identity descriptors, then perform health/readiness, UI route/entrypoint and data-integrity checks; atomically promote the runtime plus descriptor/UI manifest/assets only after every required check succeeds.
 7. Keep the previous binary and manifest until the updated runtime has completed a successful launch and integrity check.
-8. If launch/health, UI integrity or route validation fails, restore the previous complete product generation (runtime, descriptor, UI manifest and assets). Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
+8. If launch/health, UI integrity or route validation fails, restore the previous complete product generation (runtime, descriptor, UI manifest and assets) through a newly signed higher-lock_generation manifest that pins those previous artifacts; do not replay the older signed manifest. Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
 9. Report update progress, failure, and rollback accurately. Never claim success on download completion alone.
 
 ## 5. Data and rollback
