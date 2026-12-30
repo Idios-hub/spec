@@ -20,6 +20,7 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Shelf deep-link resolution decision](../decisions/ADR-0032-shelf-deep-link-resolution.md) — canonical profile-bound URIs, OS scheme registration, same-origin integration route, browser/PWA fallback, and stale target handling.
 - [Integrated UI asset delivery decision](../decisions/ADR-0033-integrated-ui-asset-contract.md) — manifest integrity chain, content-addressed assets, route/API ownership, cache policy, CSP and coupled update/rollback.
 - [Integrated UI asset manifest schema](../../schemas/integrated-ui-asset-manifest.schema.json) — product/build identity, entrypoints, route/API prefixes and complete hashed asset inventory.
+- [Integrated UI runtime descriptor schema](../../schemas/integrated-ui-runtime-descriptor.schema.json) — product/build identity, optional UI contract discovery and exact manifest hash.
 - [Shelf deep-link resolver schemas](../../schemas/shelf-deep-link-resolve-request.schema.json) and [resolved navigation target schema](../../schemas/shelf-deep-link-resolution.schema.json).
 - [Shelf import request schema](../../schemas/shelf-document-import-request.schema.json) and [session schema](../../schemas/shelf-document-import-session.schema.json).
 - [File reference schema](../../schemas/file-reference.schema.json) — product-owned file/document object and source-kind metadata.
