@@ -24,6 +24,12 @@ Three independently releasable products must also ship as a coherent offline IDI
 
 When a product release contains an integrated browser UI, its UI manifest path/size/SHA-256 and `idios.integrated-ui` contract version are pinned by the signed product lock. The running product descriptor must report the same manifest digest. IDIOS verifies every asset before mounting the UI. The runtime binary, descriptor, manifest and asset set are promoted or rolled back together as one product integration generation. A product without a UI manifest remains API-only in the integrated browser. See [ADR-0033](ADR-0033-integrated-ui-asset-contract.md).
 
+## Clarification — additional product contract pins (ADR-0035)
+
+The primary `contract_id`/`contract_version` pair in each product lock entry continues to pin `idios.product-integration` 1.0.0. A product may advertise additional independently versioned public contracts in its descriptor `supported_contracts`; the signed lock records those in `additional_contracts` as exact `contract_id`/`contract_version` pairs. When Shelf or Viraz advertises `idios.product-profiles` 1.0.0, the IDIOS lock MUST pin that exact additional contract. IDIOS enables profile catalog/binding/multi-profile restore operations only when the descriptor and signed lock agree and the version falls within the tested compatibility range. A mismatch disables profile-management operations without silently changing the selected profile or disabling unrelated core/runtime features where they remain compatible.
+
+The optional `additional_contracts` field is defined in [product-runtime-manifest.schema.json](../../schemas/product-runtime-manifest.schema.json). The profile contract and its lifecycle are normative in [ADR-0035](ADR-0035-product-profile-lifecycle-and-workspace-bindings.md) and [Product Profile Management](../contracts/profile-management.md).
+
 ## Consequences
 
 - The integrated release is an explicit tested version set, not a collection of floating latest dependencies.
