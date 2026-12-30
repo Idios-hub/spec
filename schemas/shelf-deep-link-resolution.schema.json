@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/shelf-deep-link-resolution.schema.json",
+  "title": "Resolved Shelf deep-link navigation target",
+  "$defs": {
+    "uuid7": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "resource_type",
+    "object_id",
+    "canonical_uri",
+    "target",
+    "source_availability"
+  ],
+  "properties": {
+    "profile_id": { "$ref": "#/$defs/uuid7" },
+    "resource_type": { "enum": ["document", "annotation", "quote"] },
+    "object_id": { "$ref": "#/$defs/uuid7" },
+    "canonical_uri": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^shelf://"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "page_index",
+        "focus_resource_type",
+        "focus_object_id",
+        "anchor_state"
+      ],
+      "properties": {
+        "document_id": { "$ref": "#/$defs/uuid7" },
+        "page_index": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "focus_resource_type": {
+          "type": ["string", "null"],
+          "enum": ["annotation", "quote", null]
+        },
+        "focus_object_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/uuid7" },
+            { "type": "null" }
+          ]
+        },
+        "anchor_state": {
+          "enum": ["exact", "recovered", "unavailable"]
+        }
+      }
+    },
+    "source_availability": {
+      "enum": ["available", "missing", "permission-denied", "offline", "unknown"]
+    }
+  }
+}
