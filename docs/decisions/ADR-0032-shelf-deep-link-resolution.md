@@ -160,6 +160,14 @@ The resolver returns 404 for unknown or inaccessible object identities so caller
 | Require a public HTTPS resolver service | Rejected for v1 | IDIOS/Shelf remain local-first and have no public resolver origin or required cloud service. |
 | Let the browser connect directly to Shelf IPC | Rejected | Violates the accepted IDIOS same-origin proxy boundary. |
 
+## Platform references
+
+These references identify the supported OS registration model; they do not imply that packaged Shelf builds have been tested or registered yet.
+
+- **Windows:** [Microsoft — Handle URI activation](https://learn.microsoft.com/en-us/windows/apps/develop/launch/handle-uri-activation) describes packaged URI-scheme activation and distinguishes packaged from unpackaged registration. The exact mechanism depends on Shelf's selected package model.
+- **macOS:** [Apple — Defining a custom URL scheme for your app](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app) documents custom scheme registration and warns that URI parameters must be validated and that custom schemes are not exclusive to one application.
+- **Linux:** [GNOME — Integrating with GNOME](https://developer.gnome.org/documentation/guidelines/maintainer/integrating.html) describes declaring URI handlers using `x-scheme-handler/*` in the desktop file; [Debian Policy — URI scheme handlers](https://www.debian.org/doc/debian-policy/ch-opersys.html) specifies the corresponding desktop-entry MIME type convention.
+
 ## Consequences
 
 - All first-party clients share one canonical owner-side identity and resolution path.
