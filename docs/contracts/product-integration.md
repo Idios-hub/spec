@@ -149,7 +149,8 @@ Shelf is the provider and sole owner. IDIOS is an integrated consumer and same-o
 | DELETE | /v1/documents/imports/{import_id} | Cancel an uncommitted import and clean its staging data |
 | GET | /v1/documents/{document_id} | Document metadata and state |
 | GET/HEAD | /v1/documents/{document_id}/content | Stream full PDF or one HTTP byte range; HEAD returns metadata only |
-| POST | /v1/documents/{document_id}/open | Record/open a reading session and return a canonical Shelf deep link |\n| POST | /v1/deep-links/resolve | Resolve a canonical or supported legacy Shelf URI into an authorized typed navigation target |
+| POST | /v1/documents/{document_id}/open | Record/open a reading session and return a canonical Shelf deep link 
+| POST | /v1/deep-links/resolve | Resolve a canonical or supported legacy Shelf URI into an authorized typed navigation target |
 | GET | /v1/documents/{document_id}/progress | Current reading progress |
 | PUT | /v1/documents/{document_id}/progress | Replace progress using optimistic concurrency |
 | GET/POST | /v1/annotations | List/create annotations |
