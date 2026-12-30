@@ -4,7 +4,7 @@
 - **Date:** 2026-12-30
 - **Decision owner:** IDIOS system specification; each product owns its own profile catalog and data
 - **Related:** ADR-0012, ADR-0015, ADR-0016, ADR-0017, ADR-0021, ADR-0026, ADR-0027, ADR-0030, ADR-0032, ADR-0034; CPD-011
-- **Contracts:** `idios.product-integration` 1.0.0
+- **Contracts:** `idios.product-integration` 1.0.0; `idios.product-profiles` 1.0.0
 
 ## Context
 
@@ -87,7 +87,7 @@ Each product owns the following lifecycle operations for its profiles:
 
 ## 7. Owner API and persistence contract
 
-Each product exposes the following owner-side profile catalog operations through its local launcher/supervisor control plane over authenticated private IPC. The catalog control surface is independent of any currently attached profile runtime, holds no user-content authority for another profile, and does not expose database paths or credentials. Profile-specific data mutations remain in the selected owner's Application services:
+Each product advertises `idios.product-profiles` 1.0.0 in its descriptor `supported_contracts` and exposes the following owner-side profile catalog operations through its local launcher/supervisor control plane over authenticated private IPC. The catalog control surface is independent of any currently attached profile runtime, holds no user-content authority for another profile, and does not expose database paths or credentials. Profile-specific data mutations remain in the selected owner's Application services:
 
 | Method | Path | Purpose |
 |---|---|---|
