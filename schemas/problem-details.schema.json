@@ -145,9 +145,87 @@
               "retry_after_ms"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "query_operation",
+                  "reconcile_operation"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "operation_id"
+                ]
+              },
+              {
+                "required": [
+                  "task_id"
+                ]
+              }
+            ]
+          }
         }
       ]
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              500,
+              502,
+              504
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "effect_status"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              408,
+              429,
+              503
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "effect_status"
+        ],
+        "properties": {
+          "effect_status": {
+            "const": "none"
+          }
+        }
+      }
+    }
+  ]
 }
