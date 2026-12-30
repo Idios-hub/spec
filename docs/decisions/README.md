@@ -41,5 +41,6 @@ This section records the reasoning behind substantive product and architecture c
 - [ADR-0035: Product profile lifecycle and IDIOS workspace bindings](ADR-0035-product-profile-lifecycle-and-workspace-bindings.md)
 - [ADR-0036: HTTP error taxonomy and endpoint retry guarantees](ADR-0036-http-error-taxonomy-and-endpoint-retry-guarantees.md)
 - [ADR-0037: Stream backpressure and bounded resource quotas](ADR-0037-stream-backpressure-and-resource-quotas.md)
+- [ADR-0038: Product runtime identity and discovery integrity](ADR-0038-product-runtime-identity-and-discovery-integrity.md)
 
 Unresolved questions remain explicitly OPEN; they are not silently converted into requirements. The open review queues are [spec Issue #1](https://github.com/Idios-hub/spec/issues/1) for Project/Issue details and [spec Issue #2](https://github.com/Idios-hub/spec/issues/2) for system architecture and repository boundaries.
