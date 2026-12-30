@@ -26,6 +26,7 @@ This contract does not alter ADR-0025. The selected IPC trust principal remains 
 
 New integrated product lock manifests use schema version **1.2.0**. The manifest contains:
 - a UUIDv7 `lock_id`;
+- `lock_generation`, a monotonically increasing unsigned 64-bit generation of the active IDIOS installation lock;
 - `issued_at` as a UTC RFC 3339 timestamp;
 - the exact IDIOS host version/build/platform;
 - exact Shelf/Viraz product versions, build IDs, artifact paths/sizes/SHA-256 digests and contract pins;
@@ -41,7 +42,7 @@ The release signing procedure is fixed:
 4. Sign `UTF8("IDIOS-PRODUCT-LOCK/v1\\n") || canonical_manifest_bytes` using Ed25519 as specified by [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032.html).
 5. Store algorithm, key_id, canonical-manifest SHA-256 and the base64url Ed25519 signature in the detached signature file.
 
-The trust store is embedded in the installed IDIOS host/release verifier and is covered by the host installation's own trusted release/package mechanism. The verifier MUST NOT accept a public key supplied only by the manifest or its adjacent signature file. Key rotation is staged by a new trusted IDIOS release that contains both the active and next key IDs; revocation is distributed through a trusted IDIOS release. Runtime key retrieval from the network is not required and is not permitted as a fallback.
+The trust store is embedded in the installed IDIOS host/release verifier and is covered by the host installation's own trusted release/package mechanism. The verifier MUST NOT accept a public key supplied only by the manifest or its adjacent signature file. Key rotation is staged by a new trusted IDIOS release that contains both the active and next key IDs; revocation is distributed through a trusted IDIOS release. Runtime key retrieval from the network is not required and is not permitted as a fallback. The installation control plane persists the highest accepted `lock_generation` and the digest of the active lock. It rejects a lower generation and rejects a different lock digest reusing the active generation. A promotion or rollback MUST produce a newly signed manifest with a strictly greater lock_generation; rollback may point to a previously installed product artifact/build, but may not replay the older signed lock itself. This provides lock anti-rollback without forbidding intentional product-binary rollback.
 
 A valid signature over a manifest does not prove that the running product process is the pinned binary. It establishes the release-lock root; process-image matching is a separate mandatory step below.
 
@@ -58,9 +59,9 @@ Every external product entry in a 1.2.0 lock contains `launch_identity`:
 - `execution_model=native_executable`: the executable itself is the product runtime image.
 - `execution_model=managed_host`: the OS process image is a bundled managed host (for example, an embedded language runtime) and the product application entrypoint is separately pinned.
 
-In both modes, `executable` contains a safe package-relative path, exact byte size and SHA-256. For `managed_host`, `application_entrypoint` contains the same fields for the product's application entrypoint. The host MUST NOT resolve an executable from PATH, current directory, shell lookup, file association, user-controlled environment, or an arbitrary descriptor-supplied path. All paths are resolved beneath the exact verified, versioned product artifact root; traversal, symlink/reparse-point substitution and path escape are rejected.
+In both modes, `executable` contains a safe package-relative path, exact byte size and SHA-256. For `managed_host`, `application_entrypoint` contains the same fields for the product's application entrypoint. At admission, the host MUST verify that this exact entrypoint path appears in the OS-inspected live process launch arguments (not a product-supplied `argv` field), resolve it beneath the locked package root, and hash the exact file bytes. The process executable must separately match the locked managed-host image. If a target OS cannot supply sufficiently reliable process launch-argument evidence for a managed runtime, that runtime is not attachable there and must be shipped as a native executable or another verifiable package form. The host MUST NOT resolve an executable from PATH, current directory, shell lookup, file association, user-controlled environment, or an arbitrary descriptor-supplied path. All paths are resolved beneath the exact verified, versioned product artifact root; traversal, symlink/reparse-point substitution and path escape are rejected.
 
-The full product archive digest binds the package as downloaded. The executable and application-entrypoint digests bind the launch surface extracted from that archive. The installer verifies the complete package digest before extraction/promotion; runtime admission re-verifies the actual process image and the managed application entrypoint against the lock. The package root remains side-by-side and immutable for the life of that product generation.
+The full product archive digest binds the package as downloaded. The executable and application-entrypoint digests bind the launch surface extracted from that archive. The installer verifies the complete package digest before extraction/promotion; runtime admission re-verifies the actual process image and the managed application entrypoint against the lock, and checks the OS-observed launch arguments for the locked entrypoint. The package root remains side-by-side and immutable for the life of that product generation.
 
 A lock may additionally pin a platform signer identity. When present, the platform verifier MUST validate that exact signer identity as well as the SHA-256 digest. If absent, the signed release-lock digest and exact executable digest remain mandatory; absence of an OS-native signature does not permit a different executable digest.
 
@@ -78,9 +79,9 @@ The endpoint:
 - echoes that challenge in the response;
 - validates against [runtime-identity.schema.json](../../schemas/runtime-identity.schema.json).
 
-The response contains the exact product ID/version/build ID, product-integration protocol family/version, exact UUIDv7 profile ID, active `runtime_generation`, a new UUIDv7 `runtime_instance_id` for this process lifetime, platform, architecture and execution model. The runtime generation is encoded as an unsigned decimal string to preserve all 64 bits across JSON/JavaScript implementations.
+The response contains the exact product ID/version/build ID, product-integration protocol family/version, exact UUIDv7 profile ID, active `runtime_generation`, a new UUIDv7 `runtime_instance_id` for this process lifetime, platform, architecture and execution model. The runtime generation is encoded as an unsigned decimal string to preserve all 64 bits across JSON/JavaScript implementations. Semantic validation rejects zero, leading zeroes, non-decimal forms and values greater than 18446744073709551615.
 
-The challenge echo proves freshness of the response only. It is not a signature or evidence of executable identity. IDIOS obtains process identity independently from the OS and compares all returned claims to the signed lock and the existing `/.well-known/product.json` descriptor.
+The challenge echo proves freshness of the response only. The host must decode it to exactly 32 bytes and compare the exact canonical base64url string; malformed, non-canonical or mismatched challenges are rejected. It is not a signature or evidence of executable identity. IDIOS obtains process identity independently from the OS and compares all returned claims to the signed lock and the existing `/.well-known/product.json` descriptor.
 
 The existing product descriptor schema and `GET /.well-known/product.json` shape remain unchanged. The product's `supported_contracts` MUST include `idios.product-runtime-identity` 1.0.0, and the same exact pair MUST be pinned in the IDIOS signed lock entry's `additional_contracts`. The IDIOS host itself pins/provides the contract in `host.supported_contracts`.
 
