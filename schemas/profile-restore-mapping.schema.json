@@ -61,7 +61,32 @@
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           }
         }
-      }
+      },
+      "uniqueItems": true,
+      "description": "Complete source-to-target mapping for each restored product profile. Exactly one IDIOS mapping is required; each (product_id, source_profile_id) key must be unique. Composite-key uniqueness is also enforced semantically by the restore validator."
     }
-  }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "profile_mappings": {
+          "contains": {
+            "properties": {
+              "product_id": {
+                "const": "idios"
+              }
+            },
+            "required": [
+              "product_id"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      },
+      "required": [
+        "profile_mappings"
+      ]
+    }
+  ]
 }
