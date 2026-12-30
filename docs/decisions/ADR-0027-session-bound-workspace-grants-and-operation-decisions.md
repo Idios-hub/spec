@@ -67,3 +67,18 @@ The v1 IPC trust model accepts the interactive OS user as the local trust princi
 - CPD-004 remains open for the full IDIOS operation registry and operation-specific schemas. The schemas here define the common envelope only.
 - CPD-005 remains open for durable operation/task outcomes and reconciliation.
 - This decision is specification-only; implementation and security conformance remain pending.
+
+
+## Accepted addendum — exact named collection scopes (2026-12-30)
+
+The owner delegated this contract refinement as part of ADR-0028. The phrase “exact resource references” includes either (a) exact object UUIDs or (b) an explicitly selected, named collection scope. This does not introduce wildcard access.
+
+- A collection scope names one IDIOS domain collection selected in the IDIOS-owned UI. Initial supported scope names are projects, notes, issues, and plans.
+- An issues collection scope MUST be bounded to one exact parent project UUID. It cannot enumerate issues across all projects.
+- A projects, notes, or plans collection scope is limited to that named collection in the current workspace profile and remains subject to classification and policy filters.
+- A grant may contain object references, collection scopes, or both; it MUST contain at least one. Empty scope sets are invalid.
+- Operation ID scope remains exact. A collection grant does not grant every operation; both collection scope and exact operation ID must match.
+- Search filters, sort keys, pagination, query syntax, and model-generated identifiers cannot broaden the named collection scope. The host enforces the registered query/filter schema and bounded result limits.
+- A collection scope is not a permission to export the entire collection, access attachments, or retrieve SECRET values.
+
+The machine-readable grant contract is updated in [workspace-capability-grant.schema.json](../../schemas/workspace-capability-grant.schema.json). This addendum is part of ADR-0027 and is required to support the bounded v1 list/search operations in ADR-0028.
