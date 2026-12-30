@@ -86,3 +86,13 @@ All notable changes to this specification are recorded here.
 - Defined operation/task states, partial effect certainty, cancellation semantics, safe retry/idempotency behavior, owner-controlled reconciliation, and restart rules.
 - Added the operation/task state schema and aligned Operation and Event Semantics and Product Integration Contract.
 - CPD-005 is resolved as specification only; implementation and recovery conformance remain pending.
+
+
+## 2026-12-30 — CPD-006 / ADR-0030
+
+- Accepted per-profile durable event logs with monotonic sequence and explicit stream epoch.
+- Defined opaque scope-bound cursors, at-least-once delivery, deduplication, gap detection, and durable versus ephemeral messages.
+- Defined race-free snapshot/watermark staging, atomic projection installation, replay-after-watermark and continuous live handoff.
+- Added durable event envelope and snapshot response schemas.
+- Defined cursor invalidation on restore/epoch change, seven-day baseline retention and independent per-product snapshot consistency.
+- CPD-006 is resolved as specification only; product implementation and conformance remain pending.
