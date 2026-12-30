@@ -34,7 +34,7 @@ The IDIOS workspace is the IDIOS product profile itself: its `workspace_id` is e
 - Each IDIOS workspace has at most one active Shelf binding and at most one active Viraz binding. A binding is optional: an IDIOS workspace may exist without Shelf, without Viraz, or without either.
 - In v1, a Shelf or Viraz product profile may be actively bound to at most one IDIOS workspace. Reusing the same product profile across multiple IDIOS workspaces is not supported because it would defeat workspace isolation. An explicit detach releases the binding; the product profile itself remains intact and can then be attached elsewhere.
 - Standalone product clients are not additional IDIOS workspace bindings. They may attach to a profile already bound to IDIOS, but all clients attach to the same owner runtime and per-profile single-writer boundary.
-- The binding record is IDIOS-owned and contains only `binding_id`, IDIOS `workspace_id`, external `product_id`, owner `product_profile_id`, binding state and timestamps. It contains no credentials, access grants, filesystem paths or authority to mutate the target profile.
+- The binding record is IDIOS-owned and contains only `binding_id`, IDIOS `workspace_id`, external `product_id`, owner `product_profile_id`, binding state and timestamps. It contains no credentials, access grants, filesystem paths or authority to mutate the target profile. The IDIOS user-level profile catalog and binding registry are persisted in a control store separate from every workspace's user-data store so uniqueness and profile discovery work even when no workspace runtime is open. Each IDIOS workspace retains its own canonical structured-data authority per ADR-0011; the existing SQLite database becomes the initial/default workspace store, and each additional workspace receives an independent owner-controlled SQLite workspace store. Shelf/Viraz similarly keep their profile catalogs separate from each profile's owned data.
 - Binding state is `bound`, `detached`, or `unavailable`. An unconfigured workspace has no binding record. A missing/archived/deleted owner profile marks an existing binding unavailable; IDIOS does not silently replace it with a default or last-used profile.
 
 ## 3. Initial provisioning and workspace creation
@@ -87,7 +87,7 @@ Each product owns the following lifecycle operations for its profiles:
 
 ## 7. Owner API and persistence contract
 
-Each product exposes the following owner-side profile catalog operations over its authenticated private IPC API:
+Each product exposes the following owner-side profile catalog operations through its local launcher/supervisor control plane over authenticated private IPC. The catalog control surface is independent of any currently attached profile runtime, holds no user-content authority for another profile, and does not expose database paths or credentials. Profile-specific data mutations remain in the selected owner's Application services:
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -101,7 +101,7 @@ Each product exposes the following owner-side profile catalog operations over it
 | DELETE | /v1/profiles/{profile_id} | Move the profile to Trash |
 | DELETE | /v1/profiles/{profile_id}/permanent | Permanently purge after explicit confirmation |
 
-Mutating requests use durable owner-scoped Operations and idempotency keys under ADR-0029. A profile response exposes only safe metadata; it never exposes storage paths, credential handles or private record contents. Product catalogs are local to the authenticated OS principal and are not shared across OS user accounts.
+Mutating requests use durable owner-scoped Operations and idempotency keys under ADR-0029. A profile response exposes only safe metadata; it never exposes storage paths, credential handles or private record contents. Product catalogs are local to the authenticated OS principal and are not shared across OS user accounts. Listing/creating/selecting profiles is available before a data profile runtime is attached; once a profile is selected, all profile data access goes through that exact profile's owner runtime and lock.
 
 IDIOS additionally owns the workspace-binding operations:
 
