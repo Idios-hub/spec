@@ -29,7 +29,7 @@ The manifest records:
 - minimum OS versions and runtime prerequisites;
 - schema/data migration ranges and required backup version.
 
-The manifest is generated during release, signed with the product release, and validated before runtime launch and after update. An unknown or mismatched required artifact disables only the affected integration.
+The manifest is generated during release, signed with the product release, and validated before runtime launch and after update. The IDIOS host verifies the bound UI manifest and complete asset inventory before exposing any integrated browser UI; its routes, cache, CSP, and runtime/UI atomic rollback follow [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md). A product without a UI manifest is API-only in the integrated browser. An unknown or mismatched required artifact disables only the affected integration.
 
 ## 3. Compatibility rules
 
@@ -45,13 +45,13 @@ The manifest is generated during release, signed with the product release, and v
 ## 4. Installation and update
 
 1. Download into a staging directory; never overwrite the running binary in place.
-2. Verify release signature/provenance where provided, SHA-256, manifest, product ID and target platform.
+2. Verify release signature/provenance where provided, SHA-256, product lock, UI manifest and every declared UI asset digest, product ID and target platform.
 3. Verify the product/contract compatibility set before activation.
 4. Acquire the product profile lock and stop only the product being updated after it has flushed writes and completed its own snapshot check.
 5. Run the owner product's migrations. IDIOS never executes Shelf or Viraz private migrations.
-6. Start the staged runtime, perform health/readiness and data-integrity checks, and promote the new version only after success.
+6. Start the staged runtime, perform health/readiness, UI route/entrypoint and data-integrity checks, and atomically promote the runtime plus its UI manifest/assets only after success.
 7. Keep the previous binary and manifest until the updated runtime has completed a successful launch and integrity check.
-8. If launch/health validation fails, restore the previous binary and manifest. Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
+8. If launch/health, UI integrity or route validation fails, restore the previous complete product generation (runtime, descriptor, UI manifest and assets). Do not automatically reverse a destructive data migration; restore the pre-update snapshot or run a forward-fix migration owned by that product.
 9. Report update progress, failure, and rollback accurately. Never claim success on download completion alone.
 
 ## 5. Data and rollback
