@@ -313,7 +313,7 @@ The common v1 ceilings are:
 - Two active import sessions, eight concurrent upload chunk request bodies per profile, and four in-flight chunks per import.
 - Two active snapshot sessions, two concurrent page reads, and a 1 MiB maximum snapshot page.
 - A 256 KiB egress buffer per stream and a 2 MiB aggregate application/proxy stream-buffer budget per process/profile.
-- Durable event queues are bounded to 128 events and 256 KiB per SSE stream; one event envelope is at most 64 KiB. Ephemeral output has a separate 64 KiB queue.
+- Durable event queues are bounded to 128 events and 192 KiB per SSE stream; one event envelope is at most 64 KiB. Ephemeral output has a separate 64 KiB queue within the 256 KiB per-stream egress budget.
 - SSE heartbeat is at most 15 seconds, a connection lasts at most 30 minutes, blocked downstream progress is limited to 30 seconds, binary streams have a 60-second idle and two-hour absolute limit, and upload chunk bodies have 60-second idle and ten-minute absolute limits.
 
 Limits are enforced per authenticated OS principal, exact product/profile and runtime generation. There is no shared cross-product quota or per-PID identity claim. Runtime-effective limits may be lower than the hard ceilings and are reported by the authenticated read-only GET /.well-known/stream-limits.json response.
