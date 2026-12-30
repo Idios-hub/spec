@@ -21,7 +21,7 @@ Each product provider accounts for streams under:
 - A per-PID/per-process-client quota is not a security or capacity boundary in v1. ADR-0025 does not authenticate a product binary or distinguish mutually untrusted processes running as the same OS user.
 - Runtime replacement or generation change closes streams bound to the old generation. Durable Operations, Tasks, snapshots and accepted upload chunks retain their owner-defined durable state.
 
-The effective profile limits are discoverable from GET /.well-known/stream-limits.json. A streaming provider advertises the stream-limits-v1 capability in its existing product descriptor. The response is profile/build-bound, read-only and no-store. Values may be lower than the ceilings below, never higher. Clients must treat 429 and stream termination as authoritative even after reading the advertised limits.
+The effective profile limits are discoverable from GET /.well-known/stream-limits.json. A streaming provider advertises the stream-limits-v1 capability in its existing product descriptor. The response is bound to the exact product, build, UUIDv7 profile and active monotonic runtime_generation, is read-only and no-store. Values may be lower than the ceilings below, never higher. Clients must treat 429 and stream termination as authoritative even after reading the advertised limits.
 
 ## 2. Hard ceilings and initial v1 limits
 
@@ -136,7 +136,7 @@ The IDIOS backup coordinator still uses ADR-0034's 30-second bounded capture win
 
 A streaming product descriptor advertises the stream-limits-v1 capability. The authenticated read-only endpoint GET /.well-known/stream-limits.json returns the stream-resource-limits.schema.json representation for the exact product_id, build_id and profile_id. It must not include raw paths, credentials, per-user content or private process information.
 
-The response reports effective limits for the active runtime generation. The provider may reduce a limit before publishing a new generation; it may not raise any v1 ceiling. Consumers refresh it after discovery, runtime replacement or an explicit limit-change notification. A quota error remains authoritative if current load prevents admission.
+The response reports effective limits and the monotonic runtime_generation for the active writable profile runtime. The provider may reduce a limit before publishing a new generation; it may not raise any v1 ceiling. Consumers refresh it after discovery, runtime replacement or an explicit limit-change notification. A quota error remains authoritative if current load prevents admission.
 
 The IDIOS browser proxy and every other intermediary enforce bounded buffers independently and propagate downstream backpressure end-to-end. Browser consumers maintain bounded processing queues and checkpoint durable cursors after processing. None of the proxy, browser, or product layers may read an unbounded stream into a complete in-memory object.
 
