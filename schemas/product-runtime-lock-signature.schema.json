@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/product-runtime-lock-signature.schema.json",
+  "title": "Detached signature for the IDIOS product runtime lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "signature_version",
+    "algorithm",
+    "key_id",
+    "manifest_sha256",
+    "signature"
+  ],
+  "properties": {
+    "signature_version": {
+      "const": "1.0.0"
+    },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of RFC 8785 canonical UTF-8 manifest bytes, not the incidental file whitespace/serialization."
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$",
+      "description": "Unpadded base64url encoding of the 64-byte Ed25519 signature over the domain-separated canonical manifest bytes."
+    }
+  }
+}
