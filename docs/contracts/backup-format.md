@@ -62,7 +62,7 @@ The integrated archive does not represent one global atomic instant. IDIOS, Shel
 4. The capture window starts at the coordinator's monotonic instant before the first prepare dispatch and closes when all required products are ready or at the 30-second deadline. All requests are dispatched concurrently. Its duration MUST be at most 30,000 ms; that measured duration is the conservative upper bound on skew between included product capture points. A PARTIAL candidate includes only snapshots ready before closure.
 5. Normal writes continue after each product has established and pinned its own snapshot. No global write lock or multi-product write pause is held while the coordinator streams large artifacts. Snapshot data and pinned bytes remain immutable while later writes/deletes proceed.
 6. IDIOS verifies the product artifact and reference-index checksums, then reconciles references using only indexes from the same barrier. The coordinator records the capture window, each product's snapshot metadata, and the reconciliation report in `manifest.json`.
-7. If a required product is not ready within 30 seconds or a snapshot is invalid, the attempt cannot be COMPLETE. IDIOS may retry once using a new barrier ID. Before retry starts, all snapshots from the previous attempt are released; late responses are rejected and released.
+7. If a required product is not ready within 30 seconds, or any required snapshot, export artifact, reference index or checksum is missing/invalid, the attempt cannot be COMPLETE. IDIOS may retry once using a new barrier ID. Before retry starts, all snapshots from the previous attempt are released; late responses are rejected and released.
 8. If retry also fails, IDIOS may retain only snapshots that became ready within that retry's 30-second window and create a PARTIAL archive only after explicit user choice. It records every missing product, content item, unresolved reference and unavailable/invalid reference index. If the user declines, retained snapshots are released and no integrated archive is published. Snapshots from separate attempts are never mixed. The coordinator must produce and checksum a valid PARTIAL reconciliation report; if it cannot, no 1.1.0 archive is published.
 9. After archive verification, IDIOS releases each owner snapshot. If the coordinator crashes, owner snapshots expire under their declared TTL and a recovery janitor releases orphaned snapshots.
 
@@ -108,6 +108,7 @@ Each product MUST implement the common snapshot and restore endpoints in the [Pr
 ## 11. Reference schemas
 
 - Backup manifest schema: ../../schemas/workspace-backup-manifest.schema.json
+- Product snapshot request: ../../schemas/product-backup-snapshot-request.schema.json
 - Product snapshot reference index: ../../schemas/product-backup-reference-index.schema.json
 - Cross-product reconciliation report: ../../schemas/backup-reference-reconciliation.schema.json
 - Cross-product reference schema: ../../schemas/cross-product-reference.schema.json
