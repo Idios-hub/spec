@@ -24,10 +24,10 @@
 | System principles and global rules | PARTIALLY ESTABLISHED | Local-first, privacy, ownership, risk-based autonomy, and integrated-by-default/separable-by-design accepted |
 | Logical architecture and domain boundaries | ESTABLISHED | IDIOS modular monolith plus supervised local Viraz/Shelf runtimes over OS IPC; Product Integration Contract v1 and logical domain map accepted. Platform implementation/tests pending |
 | Repository responsibilities and ownership | ESTABLISHED | IDIOS, Viraz, Shelf, spec, and Nodecode ownership defined; Engine retired (GitHub archive toggle still administrative); Nodecode upstream/fork policy accepted |
-| Cross-repository contracts and communication | BASELINE ACCEPTED; DETAIL AUDIT OPEN | Ownership and transport direction are established. The host-capability API direction, durable Operation/Task lifecycle, event replay/resynchronization, and Shelf PDF transfer are accepted in ADR-0028 through ADR-0031. Remaining P1 wire details and implementation conformance are tracked in [contract-detail-register.md](docs/contracts/contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5); CPD-001 through CPD-007 are resolved by accepted ADR-0025 through ADR-0031; implementation and per-platform/browser conformance remain pending |
+| Cross-repository contracts and communication | BASELINE ACCEPTED; DETAIL AUDIT OPEN | Ownership and transport direction are established. The host-capability API direction, durable Operation/Task lifecycle, event replay/resynchronization, and Shelf PDF transfer are accepted in ADR-0028 through ADR-0031. Remaining P1 wire details and implementation conformance are tracked in [contract-detail-register.md](docs/contracts/contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5); CPD-001 through CPD-008 are resolved by accepted ADR-0025 through ADR-0032; implementation and per-platform/browser/OS-handler conformance remain pending |
 | Data ownership and persistence boundaries | ESTABLISHED | Product-owned stores/migrations, shared Shelf profile, UUIDv7 references, classification, encryption, retention, tombstones, staged ZIP64 backup and age v1 encryption specified; implementation/restore drills pending |
 | Quality attributes and conformance | TARGETS ESTABLISHED | 8 GB/four-core/SSD reference profile and startup/RAM/CPU/latency targets specified; measured benchmarks and release conformance remain pending |
-| Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0031 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
+| Architecture decision records | ESTABLISHED | ADR-0001 through ADR-0032 record the accepted project and system decisions, including three-product runtime, integration contract, privacy, Nodecode pin, backup, LAN, resource and release policies |
 
 ## Explicitly open project-management details
 
@@ -53,7 +53,7 @@ All remaining project-management decisions, suggested defaults, and implementati
 
 ## System architecture and repository review
 
-The top-level architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Fine-grained product-integration protocol details are tracked separately in [Issue #5](https://github.com/Idios-hub/spec/issues/5). The execution sequence is the [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md), tracked by [Issue #4](https://github.com/Idios-hub/spec/issues/4). Canonical decisions are ADR-0009 through ADR-0031; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
+The top-level architecture decision queue is complete and closed in [Issue #2](https://github.com/Idios-hub/spec/issues/2). Fine-grained product-integration protocol details are tracked separately in [Issue #5](https://github.com/Idios-hub/spec/issues/5). The execution sequence is the [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md), tracked by [Issue #4](https://github.com/Idios-hub/spec/issues/4). Canonical decisions are ADR-0009 through ADR-0032; the main integration contracts and schemas are indexed in [docs/contracts](docs/contracts/README.md). Project/Issue-specific product-management semantics remain separately tracked in [Issue #1](https://github.com/Idios-hub/spec/issues/1).
 
 
 ## Current authorized work stage
@@ -91,3 +91,6 @@ The top-level delegated system-architecture choices are recorded in ADR-0014 thr
 
 
 - **ADR-0031 — Accepted:** Shelf-managed PDF content is immutable and served with strong SHA-256 ETags and single byte ranges; resumable imports use durable sessions, 4 MiB verified chunks, whole-object checksum/PDF validation, one durable import Operation, atomic/recoverable publication, cancellation and bounded expiry cleanup. CPD-007 is resolved as specification; Shelf implementation and browser/crash-recovery conformance remain pending.
+
+
+- **ADR-0032 — Accepted:** Shelf owns the `shelf://` URI scheme and its strict profile-bound resolver. IDIOS uses a same-origin `/shelf/open/...` route; standalone Shelf web/PWA uses its own `/open/...` route. Legacy profile-less links require exactly one accessible profile; deleted, missing-source, unauthorized, malformed, and unavailable states have deterministic outcomes. CPD-008 is resolved as specification; implementation and OS/browser conformance remain pending.
