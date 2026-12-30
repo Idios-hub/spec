@@ -23,14 +23,14 @@ The desktop launcher starts only the IDIOS host. Shelf and Viraz start lazily. T
 The manifest records:
 - IDIOS product version, build ID, and supported platform;
 - exact Shelf and Viraz product versions and build IDs; exact profile-management contract compatibility is checked independently from the base runtime/IPC contract;
-- exact integration contract IDs/versions and tested compatibility ranges; the primary `contract_id`/`contract_version` pair pins `idios.product-integration`, while `additional_contracts` pins any additional advertised APIs such as `idios.product-profiles` 1.0.0;
+- exact integration contract IDs/versions and tested compatibility ranges; `host.supported_contracts` pins the public contracts provided by the IDIOS host, the primary product `contract_id`/`contract_version` pair pins `idios.product-integration`, and product `additional_contracts` pins any additional advertised APIs such as `idios.product-profiles` 1.0.0;
 - runtime artifact path, size, SHA-256, signer/provenance where available;
 - for each product exposing an integrated UI, UI manifest path, size, SHA-256, `idios.integrated-ui` contract ID/version and exact asset inventory digest binding;
 - Nodecode upstream tag, commit, asset identity/digest and Cell compatibility version (owned by Viraz);
 - minimum OS versions and runtime prerequisites;
 - schema/data migration ranges and required backup version.
 
-The manifest is generated during release (manifest schema 1.1.0 when it carries UI pins or additional contract pins), signed with the product release, and validated before runtime launch and after update. If Shelf/Viraz advertises `idios.product-profiles` in its runtime descriptor, the signed lock MUST pin that exact contract ID/version in `additional_contracts`; the versions must match before IDIOS enables profile-management operations. The IDIOS host verifies the bound UI manifest and complete asset inventory before exposing any integrated browser UI; its routes, cache, CSP, and runtime/UI atomic rollback follow [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md). A product without a UI manifest is API-only in the integrated browser. An unknown or mismatched required artifact disables only the affected integration.
+The manifest is generated during release (manifest schema 1.1.0 when it carries UI pins or additional contract pins), signed with the product release, and validated before runtime launch and after update. If IDIOS advertises `idios.product-profiles` in its host descriptor, the signed lock MUST pin that exact contract ID/version in `host.supported_contracts`. If Shelf/Viraz advertises it in a product descriptor, that product's signed lock entry MUST pin the same exact pair in `additional_contracts`. The descriptor and lock versions must match before IDIOS enables profile-management operations. The IDIOS host verifies the bound UI manifest and complete asset inventory before exposing any integrated browser UI; its routes, cache, CSP, and runtime/UI atomic rollback follow [ADR-0033](../decisions/ADR-0033-integrated-ui-asset-contract.md). A product without a UI manifest is API-only in the integrated browser. An unknown or mismatched required artifact disables only the affected integration.
 
 ## 3. Compatibility rules
 
