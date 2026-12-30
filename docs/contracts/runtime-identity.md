@@ -87,7 +87,7 @@ The existing product descriptor schema and `GET /.well-known/product.json` shape
 
 ## 5. Live IPC peer verification
 
-The process identifier MUST come from the connected OS IPC endpoint itself, never from the runtime descriptor, registration file, PID file, command line, or a caller-supplied JSON field. The OS principal and profile ACL checks in ADR-0025 remain mandatory. The host then binds a stable process reference and verifies the actual process image:
+The process identifier MUST come from the connected OS IPC endpoint itself, never from the runtime descriptor, registration file, PID file, command line, or a caller-supplied JSON field. The OS principal and profile ACL checks in ADR-0025 remain mandatory. The host then binds a stable process reference and verifies the actual process image. For `managed_host`, the host additionally inspects the live process launch arguments through an OS process-inspection facility, requires the locked `application_entrypoint` path to be present, resolves that path beneath the verified package root and hashes the exact entrypoint bytes. This argv inspection is not accepted as process identity by itself; it is an additional binding between an already-verified host process image and the product entrypoint. A platform that cannot reliably inspect this launch state MUST reject managed-host attachment and require a native executable/package form.
 
 | Platform | Peer/process evidence | Required image verification |
 |---|---|---|
@@ -97,7 +97,7 @@ The process identifier MUST come from the connected OS IPC endpoint itself, neve
 
 All OS process references are connection-scoped and held through verification. If the process exits, its identity cannot be read, or the host cannot establish a stable reference, the connection is rejected. A PID by itself is never persisted as a durable identity and never reused as a substitute for an OS process handle/start identity.
 
-For `managed_host`, the peer executable must match the locked host image and the extracted application entrypoint must match its locked size/SHA-256. The full artifact digest was verified before install/promotion. An arbitrary system interpreter, shell, or unpinned runtime host is not an allowed substitute for the locked executable.
+For `managed_host`, the peer executable must match the locked host image, the OS-inspected launch arguments must identify the locked application entrypoint, and the extracted entrypoint must match its locked size/SHA-256. The full artifact digest was verified before install/promotion. An arbitrary system interpreter, shell, or unpinned runtime host is not an allowed substitute for the locked executable.
 
 The host MUST verify the process identity and the two discovery responses over the same authenticated IPC connection. Any reconnect requires a new peer check. It may cache the result only while it can prove the same live process identity, runtime instance ID and generation; it must not cache solely by endpoint path or PID.
 
