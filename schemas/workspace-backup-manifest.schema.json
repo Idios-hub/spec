@@ -307,7 +307,10 @@
       ],
       "properties": {
         "model": {
-          "const": "bounded-per-product-point-in-time"
+          "const": "bounded-per-product-point-in-time",
+          "enum": [
+            "bounded-per-product-point-in-time"
+          ]
         },
         "barrier_id": {
           "type": "string",
