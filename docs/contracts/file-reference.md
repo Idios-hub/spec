@@ -41,6 +41,10 @@ A remote URL or provider object ID is a locator only. Access requires an explici
 - Cross-product consumers receive a short-lived access grant or streamed response, never a private storage path.
 - Content access is independently granted from record metadata access.
 
+### 3.1 Managed PDF transfer
+
+For Shelf-managed PDF content, byte reads use the strong-ETag and single-range protocol in [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md). Imports use Shelf-owned resumable sessions and verified chunks; the receiving product alone computes the authoritative whole-object SHA-256 and publishes a document only after a recoverable content/metadata commit. A reference never exposes upload staging, a local content path, or a bearer URL. Content bytes are immutable after commit; replacing them creates a new object identity. See the [Shelf import request](../../schemas/shelf-document-import-request.schema.json) and [session](../../schemas/shelf-document-import-session.schema.json) schemas.
+
 ## 4. Backup and deletion
 
 - Managed bytes are included once in the owning product's export and verified by SHA-256.
