@@ -1,6 +1,6 @@
 # Operation and Event Semantics
 
-**Status:** ACCEPTED common request, operation, task, cancellation, and idempotency semantics under ADR-0029; event replay/resynchronization and stream limits remain open under CPD-006/013  
+**Status:** ACCEPTED common request, operation, task, cancellation, and idempotency semantics under ADR-0029; event replay/resynchronization is accepted under ADR-0030; stream limits remain open under CPD-013  
 **Applies to:** IDIOS Application API and the IDIOS ↔ Shelf ↔ Viraz product-integration contract  
 **Parent contract:** idios.product-integration 1.0.0  
 **Purpose:** Define common request, mutation, task, operation, cancellation, concurrency, error, and event behavior. This document does not define product-specific business operations.
@@ -303,7 +303,7 @@ The provider must not buffer an entire PDF, long transcript, or unbounded model 
 ## 11. Remaining open items
 
 The common Operation/Task state model, cancellation semantics, durable receipts, idempotency and reconciliation rules are accepted by ADR-0029. The following remain open under separate contract items:
-- Snapshot-consistent event replay/resynchronization after an expired cursor (CPD-006).
+- Product-specific stream concurrency/queue limits and slow-consumer policy (CPD-013).
 - Per-endpoint retryability details beyond the common idempotency baseline (CPD-012).
 - Stream concurrency/queue limits by product and platform (CPD-013).
 - Product-specific operation schemas and conformance fixtures beyond the initial host-operation v1 catalogue.
