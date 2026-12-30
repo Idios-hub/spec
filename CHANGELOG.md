@@ -2,6 +2,13 @@
 
 All notable changes to this specification are recorded here.
 
+## 2026-12-30 — CPD-007 / ADR-0031
+
+- Accepted Shelf's immutable PDF content-read contract: strong SHA-256 ETags, single byte ranges, 206/416 semantics, conditional requests, HEAD, bounded streaming, and IDIOS same-origin proxy behavior.
+- Defined durable resumable imports with 4 MiB chunks, per-chunk SHA-256, server-computed whole-file checksum, PDF validation, one durable import Operation, idempotent retry, crash recovery, cancellation, 24-hour idle/72-hour absolute expiry, and bounded cleanup.
+- Added request/session JSON Schemas and aligned Shelf integration, file-reference, catalog, status, and contract-detail documents.
+- CPD-007 is resolved as specification only; product implementation, PDF.js browser validation, crash-recovery and cross-platform conformance remain pending.
+
 ## 2026-12-29
 
 - Accepted [ADR-0025](docs/decisions/ADR-0025-local-ipc-os-user-trust-boundary.md): local IPC trusts the interactive OS-user principal; malicious processes with full privileges in that same account are outside the IPC guarantee, while other OS users, network peers, and Nodecode/Cells remain independently constrained.
