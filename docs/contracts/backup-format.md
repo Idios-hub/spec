@@ -109,6 +109,7 @@ Each product MUST implement the common snapshot and restore endpoints in the [Pr
 
 - Backup manifest schema: ../../schemas/workspace-backup-manifest.schema.json
 - Product snapshot request: ../../schemas/product-backup-snapshot-request.schema.json
+- Profile restore mapping: ../../schemas/profile-restore-mapping.schema.json
 - Product snapshot reference index: ../../schemas/product-backup-reference-index.schema.json
 - Cross-product reconciliation report: ../../schemas/backup-reference-reconciliation.schema.json
 - Cross-product reference schema: ../../schemas/cross-product-reference.schema.json
