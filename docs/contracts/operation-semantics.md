@@ -1,6 +1,6 @@
 # Operation and Event Semantics
 
-**Status:** PROPOSED contract-detail specification; requires owner review before being treated as a fully frozen wire contract  
+**Status:** ACCEPTED common request, operation, task, cancellation, and idempotency semantics under ADR-0029; event replay/resynchronization and stream limits remain open under CPD-006/013  
 **Applies to:** IDIOS Application API and the IDIOS ↔ Shelf ↔ Viraz product-integration contract  
 **Parent contract:** idios.product-integration 1.0.0  
 **Purpose:** Define common request, mutation, task, operation, cancellation, concurrency, error, and event behavior. This document does not define product-specific business operations.
@@ -71,48 +71,97 @@ For a mutation requiring concurrency protection:
 
 A provider must not silently convert an unconditional update into a last-write-wins operation where that could overwrite user-authored data.
 
-## 5. Operation and task lifecycle
+## 5. Operation and task lifecycle — accepted by ADR-0029
 
-### 5.1 Operation states
+### 5.1 Operation versus Task
 
-The following state model is proposed for durable side effects:
+- A Request is one transport exchange; a Command is the requested business intent.
+- An Operation is a durable record of one side-effecting intent, owned by the product/domain that owns the target resource.
+- Every mutation returns a durable Operation ID, including synchronous mutations. A synchronous success response is permitted only after commit.
+- A Task is a separate durable record for longer-running orchestration or multi-step work. It may have zero or more child Operations.
+- Each child Operation has its own identity, idempotency key, state, effect certainty, and audit history. A Task never replaces or rewrites a child Operation's outcome.
+- Viraz owns assistant Tasks; IDIOS owns IDIOS workspace Operations; Shelf owns Reader Operations. A Viraz Task may reference an IDIOS Operation but cannot become its owner.
+
+### 5.2 Operation states
 
 | State | Meaning | Terminal |
 |---|---|---|
-| queued | Accepted and durably recorded; not yet executing | No |
-| running | Side-effect execution has started | No |
-| cancel_requested | Cancellation was requested but execution has not yet reached a safe terminal point | No |
-| succeeded | Owner confirms the intended effect committed and records its result | Yes |
-| failed | Owner confirms failure; result explains whether any partial effect occurred | Yes, unless reconciliation is required |
-| cancelled | Owner confirms execution stopped before the effect committed, or safely compensated it | Yes |
-| outcome_unknown | The owner cannot yet prove whether the external side effect occurred | No; requires reconciliation |
+| queued | Durably admitted; execution has not started | No |
+| running | Execution has started | No |
+| cancel_requested | Cancellation accepted; provider is stopping at a safe boundary or determining the outcome | No |
+| succeeded | Complete intended effect is authoritatively committed | Yes |
+| failed | Execution ended with a known outcome; zero or partial effects are reported | Yes |
+| cancelled | Provider proves no intended effect committed, or a documented compensation completed and is separately recorded | Yes |
+| outcome_unknown | Provider cannot establish whether an effect committed; no automatic retry is safe | No; reconciliation required |
 
-A provider may add product-specific states only through a versioned contract change. It must not overload these common meanings.
+Every Operation also reports `effect_status` independently of its state:
 
-### 5.2 Task states
+- `none`: no side effect committed, with evidence.
+- `partial`: a subset of intended effects committed and is enumerated.
+- `committed`: complete intended effect committed.
+- `unknown`: provider cannot yet establish the effect.
 
-A task is a longer-running unit of work. Its state SHOULD distinguish queued, running, cancel_requested, succeeded, failed, cancelled, and outcome_unknown. A task's completion does not retroactively change the outcome of an individual operation; each side effect keeps its own durable operation record.
+Valid combinations: succeeded/committed; failed/none or partial; cancelled/none or a separately documented compensated outcome; outcome_unknown/unknown. queued normally begins at none. running and cancel_requested may report none, partial, or unknown as evidence evolves.
 
-A task may complete successfully while containing a clearly reported partial result or failed optional step. Such partial completion must not be represented as full success without an explicit result summary.
+Allowed transitions:
+- queued → running | cancelled | failed
+- running → cancel_requested | succeeded | failed | cancelled | outcome_unknown
+- cancel_requested → cancelled | succeeded | failed | outcome_unknown
+- outcome_unknown → succeeded | failed | cancelled | outcome_unknown, only through owner-controlled reconciliation with evidence.
 
-### 5.3 Admission versus completion
+Terminal states never transition to another terminal state. Corrections are appended as new events or compensating Operations; history is not rewritten.
 
-- HTTP 202 means the request was durably accepted for later work; it does not mean the requested action succeeded.
-- A synchronous 2xx mutation response may be returned only after the owner has committed the mutation and can report the resulting resource/version.
-- Every asynchronous or externally side-effecting operation returns a durable operation ID and a query route.
-- The provider records terminal state before publishing the corresponding durable completion event.
+### 5.3 Task states and aggregation
 
-## 6. Cancellation and uncertain outcomes
+Task states are queued, running, cancel_requested, succeeded, partially_succeeded, failed, cancelled, and outcome_unknown.
 
-Cancellation is a request to stop work, not a promise that an already committed side effect was undone.
+- succeeded: all required steps completed and all required child Operations succeeded.
+- partially_succeeded: the workflow is terminal, at least one intended effect committed, and one or more steps failed or were cancelled. The result lists completed, failed, skipped, and compensated steps.
+- failed: terminal, no intended effect committed, and no unresolved child Operation remains.
+- cancelled: stopped with no intended effect committed. If an effect committed before cancellation, the Task is partially_succeeded.
+- outcome_unknown: at least one required child Operation is unresolved, or the Task owner cannot establish whether its own external effect occurred. This is nonterminal.
+- Task aggregation never overwrites child Operation state. A Task cannot be terminal while a required child effect remains unknown.
 
-- A cancellation endpoint returns whether cancellation was accepted for processing.
-- The resource becomes cancel_requested while the provider determines whether safe cancellation is still possible.
-- cancelled is allowed only when the owner can establish that the effect did not commit, or that a documented compensating action fully restored the prior state.
-- If the effect already committed, the owner returns succeeded and reports that cancellation arrived too late.
-- If the provider cannot establish whether a side effect committed, it returns outcome_unknown and exposes a reconciliation path.
-- A disconnected client may trigger cancellation only for operations explicitly defined as connection-scoped. Durable user-requested tasks must not be cancelled merely because the UI tab or client disconnected.
-- Cancellation and compensation are separate operations. A compensating action is not presumed to erase the audit/history of the original action.
+A Task result includes a bounded step summary and references to child Operations. A model response, stream ending, or Nodecode command-admission frame is never proof of task completion.
+
+### 5.4 Admission and cancellation
+
+- HTTP 202 means durably accepted, not succeeded.
+- Cancellation is an idempotent request, not proof of rollback. A pending cancellation is represented by cancel_requested.
+- A queued Operation may become cancelled only if the provider proves it never began.
+- If the effect already committed, the Operation is succeeded and cancellation is too late.
+- If the outcome cannot be proven, the Operation is outcome_unknown.
+- Compensation is a separate Operation with its own authorization, idempotency, audit, and result. It never erases original history.
+- Client disconnect does not cancel durable user-requested work. Only an endpoint explicitly declared connection-scoped may cancel on disconnect.
+
+### 5.5 Idempotency and retry safety
+
+- Every side-effecting command requires Idempotency-Key. The provider binds it to peer, product profile, operation ID, and canonical request fingerprint.
+- Same key + same fingerprint returns the existing Operation/Task identity and current state; it never starts a duplicate effect.
+- Same key + different fingerprint returns 409 idempotency_key_reused.
+- An outcome_unknown key remains reserved until reconciliation resolves the outcome. Expiry never permits a duplicate.
+- An active operation's key remains reserved until terminal state plus at least 24 hours.
+- A terminal failed Operation with effect_status=none remains the result for its original key. A deliberate new attempt requires a new key and new Operation, and is allowed only after the provider proves no effect committed.
+- A new attempt is forbidden while effect_status is partial or unknown; the caller must reconcile or explicitly handle the partial result first.
+- Where local side effect and idempotency record share a transaction, they commit atomically. External effects use provider idempotency, outbox, or reconciliation as appropriate. Exactly-once execution is never claimed when the external system cannot provide it.
+
+### 5.6 Reconciliation and restart
+
+- The owning product is the sole authority that resolves its Operation outcome.
+- Each operation registry entry declares whether it is local-transactional, externally idempotent, query-reconcilable, compensatable, or manual-reconciliation-only.
+- On restart, the owner scans nonterminal Operations and Tasks. It resumes only work whose contract makes resume safe; otherwise it queries the external provider or enters outcome_unknown.
+- Operation intent and idempotency identity are persisted before dispatching an external side effect.
+- Reconciliation records evidence source, time, actor (system or owner), and resulting decision. Insufficient evidence leaves the operation outcome_unknown; there is no timeout-based guess.
+- A product may become generally ready while an isolated operation remains outcome_unknown, but that operation cannot be retried and dependent workflows remain blocked until reconciled.
+- Runtime generation changes do not erase operation IDs or outcomes. New runtime instances resume/reconcile using the owning store and reject stale mutating requests from old generations.
+
+### 5.7 HTTP and durable receipts
+
+Every side-effecting command returns a durable Operation ID, state, and effect_status. Use HTTP 202 while work remains asynchronous and 200/201 only after the represented commit is confirmed. GET of an Operation/Task is authoritative and safe to repeat. Cancellation returns 202 while pending; a terminal result may be returned directly when already known.
+
+A timeout/504 after dispatch does not mean failure. If an Operation ID is known, query it. Otherwise retry the same intent with the same Idempotency-Key. Durable state and result persistence precede publication of the corresponding completion event.
+
+The common machine-readable representation is [operation-task-state.schema.json](../../schemas/operation-task-state.schema.json). The normative decision is [ADR-0029](../decisions/ADR-0029-durable-operation-and-task-outcome-semantics.md).
 
 ## 7. Event stream semantics
 
@@ -188,13 +237,12 @@ The provider must not buffer an entire PDF, long transcript, or unbounded model 
 - **Viraz:** owns assistant tasks/sessions and Nodecode mapping. A Nodecode command-admission frame is not task completion; durable Viraz task state is authoritative to the UI/IDIOS consumer.
 - **Nodecode:** is upstream runtime behavior behind Viraz's adapter. Nodecode protocol events do not become cross-product events until Viraz validates and maps them.
 
-## 11. Unresolved items
+## 11. Remaining open items
 
-The following are deliberately not frozen here:
-- Exact atomic snapshot/resynchronization protocol after an expired event cursor.
-- Exact operation-specific request/result JSON schemas and operation registry manifest.
-- Whether every product mutation needs a durable operation resource or only asynchronous/uncertain operations.
-- Per-endpoint retryability and which disconnects are connection-scoped.
-- Stream concurrency/queue limits by product and platform.
+The common Operation/Task state model, cancellation semantics, durable receipts, idempotency and reconciliation rules are accepted by ADR-0029. The following remain open under separate contract items:
+- Snapshot-consistent event replay/resynchronization after an expired cursor (CPD-006).
+- Per-endpoint retryability details beyond the common idempotency baseline (CPD-012).
+- Stream concurrency/queue limits by product and platform (CPD-013).
+- Product-specific operation schemas and conformance fixtures beyond the initial host-operation v1 catalogue.
 
 Track these in [Contract Detail Register](contract-detail-register.md).
