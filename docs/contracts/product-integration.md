@@ -152,7 +152,7 @@ IDIOS dispatches the three product prepare requests concurrently. The capture wi
 
 There is no distributed database transaction and no global write lock. Each product resumes normal writes immediately after its own immutable local snapshot and managed-content inventory are pinned. Later writes do not mutate that snapshot. Long-running Operations/Tasks are exported exactly as they stood at the captured event watermark; subsequent transitions belong to later state.
 
-All snapshots in one candidate use the same `backup_id` and `barrier_id`; a coordinator retry MUST use a new barrier ID and MUST NOT combine products from different attempts. If not all products are ready within 30 seconds, IDIOS releases the prepared snapshots and may retry once. If capture still fails, only a PARTIAL archive may be assembled from successful snapshots, and only after explicit user confirmation.
+All snapshots in one candidate use the same `backup_id` and `barrier_id`; a coordinator retry MUST use a new barrier ID and MUST NOT combine products from different attempts. If not all products are ready within 30 seconds, IDIOS closes the window and may retry once with a new barrier ID; it releases prior-attempt snapshots before retry and rejects/releases late responses. If retry also fails, only snapshots that became ready within that retry's 30-second window may be retained for a PARTIAL archive after explicit user confirmation. Snapshots from separate attempts are never mixed.
 
 ### 6.3 Reference reconciliation and backup status
 
@@ -175,7 +175,7 @@ Restore validates all product exports, reference indexes, the capture metadata a
 
 The source `stream_epoch` and `watermark_sequence` describe the backup cut. An owner may preserve an active event cursor lineage only if it restores the matching event log and proves sequence continuity. Otherwise it rotates its event epoch on restore under ADR-0030 and consumers resynchronize. The backup coordinator does not assume that copying a watermark alone makes an event cursor valid.
 
-Restore is staged into new product profiles. IDIOS activates the integrated workspace only after every required product restore and final cross-product reference checks pass. The APIs never expose private database files.
+Restore is staged into new product profiles. IDIOS activates the integrated workspace only after every required product restore and final cross-product reference checks pass. A PARTIAL archive may be staged for inspection/extraction after explicit user action but cannot activate as a complete integrated workspace in v1. The APIs never expose private database files.
 
 
 ## 7. Shelf v1 integration API
