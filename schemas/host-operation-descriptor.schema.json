@@ -16,7 +16,9 @@
     "confirmation_policy",
     "idempotency",
     "cancellation",
-    "audit_category"
+    "audit_category",
+    "creates_operation",
+    "effect_strategy"
   ],
   "properties": {
     "operation_id": {
@@ -27,29 +29,66 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$"
     },
-    "enabled": { "type": "boolean" },
+    "enabled": {
+      "type": "boolean"
+    },
     "target_kinds": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "enum": ["workspace", "collection", "resource"] }
+      "items": {
+        "enum": [
+          "workspace",
+          "collection",
+          "resource"
+        ]
+      }
     },
-    "request_schema": { "type": "string", "format": "uri-reference" },
-    "result_schema": { "type": "string", "format": "uri-reference" },
+    "request_schema": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "result_schema": {
+      "type": "string",
+      "format": "uri-reference"
+    },
     "classification_policy": {
-      "enum": ["resource_derived", "private_default", "sensitive_review_required"]
+      "enum": [
+        "resource_derived",
+        "private_default",
+        "sensitive_review_required"
+      ]
     },
     "risk_policy": {
-      "enum": ["low", "medium", "high", "resource_derived"]
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "resource_derived"
+      ]
     },
     "confirmation_policy": {
-      "enum": ["never_for_private", "always", "when_sensitive", "policy_derived"]
+      "enum": [
+        "never_for_private",
+        "always",
+        "when_sensitive",
+        "policy_derived"
+      ]
     },
     "idempotency": {
-      "enum": ["read_only", "required_key", "provider_defined"]
+      "enum": [
+        "read_only",
+        "required_key",
+        "provider_defined"
+      ]
     },
     "cancellation": {
-      "enum": ["not_applicable", "before_commit_only", "cooperative", "not_cancellable"]
+      "enum": [
+        "not_applicable",
+        "before_commit_only",
+        "cooperative",
+        "not_cancellable"
+      ]
     },
     "audit_category": {
       "type": "string",
@@ -70,10 +109,31 @@
       "minimum": 1,
       "maximum": 300000
     },
-    "deprecated": { "type": "boolean", "default": false },
+    "deprecated": {
+      "type": "boolean",
+      "default": false
+    },
     "replacement_operation_id": {
       "type": "string",
       "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$"
+    },
+    "creates_operation": {
+      "type": "boolean",
+      "description": "True for every side-effecting operation that creates a durable Operation receipt; false for read-only operations."
+    },
+    "effect_strategy": {
+      "enum": [
+        "local_transactional",
+        "externally_idempotent",
+        "query_reconcilable",
+        "compensatable",
+        "manual_reconciliation_only"
+      ]
+    },
+    "compensation_operation_id": {
+      "type": "string",
+      "pattern": "^idios[.][a-z][a-z0-9_-]*[.][a-z][a-z0-9_-]*$",
+      "description": "Optional registered operation ID used as a compensating action; compensation is always a separate Operation."
     }
   }
 }
