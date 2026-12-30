@@ -379,13 +379,53 @@
           "products": {
             "items": {
               "not": {
-                "required": [
-                  "ui_manifest"
+                "anyOf": [
+                  {
+                    "required": [
+                      "ui_manifest"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "additional_contracts"
+                    ]
+                  }
                 ]
               }
             }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "products": {
+            "contains": {
+              "properties": {
+                "additional_contracts": {
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "additional_contracts"
+              ]
+            }
+          }
+        },
+        "required": [
+          "products"
+        ]
+      },
+      "then": {
+        "properties": {
+          "manifest_version": {
+            "const": "1.1.0"
+          }
+        },
+        "required": [
+          "manifest_version"
+        ]
       }
     }
   ]
