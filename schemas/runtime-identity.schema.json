@@ -59,7 +59,8 @@
     "runtime_generation": {
       "type": "string",
       "pattern": "^[1-9][0-9]{0,19}$",
-      "description": "Unsigned 64-bit runtime generation encoded as a decimal string, avoiding JSON/JavaScript integer precision loss."
+      "description": "Unsigned 64-bit profile runtime generation encoded as a decimal string to preserve precision. Semantic validation MUST reject values greater than 18446744073709551615.",
+      "maxLength": 20
     },
     "runtime_instance_id": {
       "type": "string",
@@ -89,38 +90,5 @@
       ]
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "platform": {
-            "enum": [
-              "windows-x86_64",
-              "windows-aarch64"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "architecture": {
-            "enum": [
-              "x86_64",
-              "aarch64"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "execution_model": {
-            "const": "native_executable"
-          }
-        }
-      },
-      "then": {}
-    }
-  ]
+  "allOf": []
 }
