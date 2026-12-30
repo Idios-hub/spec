@@ -38,8 +38,8 @@ Both uniqueness constraints are transactionally enforced by IDIOS. A profile cat
 |---|---|---|---|
 | POST /v1/exports/snapshots | Prepare immutable snapshot | K | Same key returns same snapshot/Operation; never combine barrier IDs. |
 | GET /v1/exports/snapshots/{snapshot_id} | Read-only status, returns strong ETag | X-Request-ID (SHOULD) | Safe repeat; authoritative owner state. |
-| GET /v1/exports/snapshots/{snapshot_id}/artifact | Read-only binary stream | Range/If-Range as supported | Safe repeat; resume against immutable snapshot/ETag; expiry → 410. |
-| GET /v1/exports/snapshots/{snapshot_id}/reference-index | Read-only binary/JSON stream | Range only if declared | Safe repeat; exact immutable index digest. |
+| GET/HEAD /v1/exports/snapshots/{snapshot_id}/artifact | Read-only immutable binary stream (HEAD is metadata-only) | GET: Range/If-Range; HEAD: X-Request-ID | GET safe repeat; resume with exact snapshot/strong SHA-256 ETag; HEAD consumes no egress-stream slot; expiry → 410. |
+| GET/HEAD /v1/exports/snapshots/{snapshot_id}/reference-index | Read-only immutable content-free stream (HEAD is metadata-only) | GET: Range/If-Range; HEAD: X-Request-ID | GET safe repeat; resume with exact snapshot/strong SHA-256 ETag; HEAD consumes no egress-stream slot. |
 | DELETE /v1/exports/snapshots/{snapshot_id} | Release snapshot | K + M | Same key; release idempotent; expired/deleted is terminal. |
 | POST /v1/imports/validate | Read-only validation | Content-Type/Accept | Safe repeat; MUST NOT allocate a profile or alter data. |
 | POST /v1/imports/restore | Restore into a new staging profile | K | Same key returns same restore Task/target staging IDs; never restore over active profile. |
@@ -71,7 +71,7 @@ A restore command binds its fingerprint to the exact archive digest, source prof
 | POST /v1/search | Read-only search | Content-Type/Accept | Safe repeat; no Operation. |
 | GET /v1/events | Read-only durable/ephemeral stream | Last-Event-ID when resuming | Reconnect with exact opaque cursor; 410 → snapshot resync, never fabricate cursor. |
 
-For document imports, the upload Operation exists from session creation through commit/cancel/failure. Chunk acceptance, completion and cancellation refer to that one Operation; they do not create independent document Operations. Binary body/stream timeout and slow-consumer limits remain bounded by the product stream contract/CPD-013.
+For document imports, the upload Operation exists from session creation through commit/cancel/failure. Chunk acceptance, completion and cancellation refer to that one Operation; they do not create independent document Operations. Binary body/stream timeout and slow-consumer limits follow the accepted [ADR-0037](ADR-0037-stream-backpressure-and-resource-quotas.md) and [Stream Resource Limits Policy](stream-resource-limits.md).
 
 ## 5. Viraz assistant API
 
