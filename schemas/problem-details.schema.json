@@ -4,16 +4,37 @@
   "title": "IDIOS RFC 9457 Problem Details",
   "description": "Common cross-product HTTP error response. Product-specific extension members may be added, but common member meanings and status/retry semantics are fixed by ADR-0036.",
   "type": "object",
-  "required": ["type", "title", "status", "code", "request_id", "retry"],
+  "required": [
+    "type",
+    "title",
+    "status",
+    "code",
+    "request_id",
+    "retry"
+  ],
   "properties": {
     "type": {
       "type": "string",
       "pattern": "^urn:idios:problem:[a-z][a-z0-9_]{1,63}$"
     },
-    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
-    "status": { "type": "integer", "minimum": 400, "maximum": 599 },
-    "detail": { "type": "string", "maxLength": 2048 },
-    "instance": { "type": "string", "format": "uri-reference" },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 599
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "instance": {
+      "type": "string",
+      "format": "uri-reference"
+    },
     "code": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9_]{1,63}$",
@@ -24,7 +45,14 @@
       "format": "uuid",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
-    "effect_status": { "enum": ["none", "partial", "committed", "unknown"] },
+    "effect_status": {
+      "enum": [
+        "none",
+        "partial",
+        "committed",
+        "unknown"
+      ]
+    },
     "operation_id": {
       "type": "string",
       "format": "uuid",
@@ -41,18 +69,37 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "reason"],
+        "required": [
+          "name",
+          "reason",
+          "code"
+        ],
         "properties": {
-          "name": { "type": "string", "minLength": 1, "maxLength": 256 },
-          "reason": { "type": "string", "minLength": 1, "maxLength": 256 },
-          "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" }
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Safe, concise human-readable validation explanation; never echo the rejected raw value."
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$",
+            "description": "Stable machine-readable validation reason code."
+          }
         }
       }
     },
     "retry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["action"],
+      "required": [
+        "action"
+      ],
       "properties": {
         "action": {
           "enum": [
@@ -66,7 +113,10 @@
             "restart_snapshot"
           ]
         },
-        "retry_after_ms": { "type": "integer", "minimum": 0 },
+        "retry_after_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
         "operation_id": {
           "type": "string",
           "format": "uuid",
@@ -80,8 +130,21 @@
       },
       "allOf": [
         {
-          "if": { "properties": { "action": { "const": "wait_then_retry_same_key" } }, "required": ["action"] },
-          "then": { "required": ["retry_after_ms"] }
+          "if": {
+            "properties": {
+              "action": {
+                "const": "wait_then_retry_same_key"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "retry_after_ms"
+            ]
+          }
         }
       ]
     }
