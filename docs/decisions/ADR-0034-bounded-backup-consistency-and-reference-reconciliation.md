@@ -27,7 +27,7 @@ There is **no claim of a globally atomic cross-product instant** and no distribu
 - Each product captures its own state at a local point in time using one consistent database/read transaction. At that exact consistency boundary it captures its durable event `stream_epoch` and `watermark_sequence`, the product-owned reference index, the retained tombstones relevant to that profile, and the managed-content inventory.
 - The product pins the exact immutable content-object generations represented by that snapshot. If its storage model cannot pin an immutable generation, it must create a stable snapshot copy before reporting ready. A later write, rename, Trash operation, or garbage-collection pass cannot change bytes inside an already prepared snapshot.
 - A product returns ready only after the database view, reference/tombstone index and managed-content inventory are immutable and recoverable. Its `snapshot_at` is the UTC capture time for diagnostics; the snapshot ID and event watermark are the authoritative owner-side cut identity.
-- The capture window ends when the final required product's ready response is received. The coordinator measures `capture_window_duration_ms` using its monotonic clock, not by subtracting wall-clock timestamps. It MUST be no greater than **30,000 ms** for a bounded complete candidate.
+- The capture window closes when all required products are ready or when the 30-second deadline expires. The coordinator measures `capture_window_duration_ms` using its monotonic clock, not by subtracting wall-clock timestamps. It MUST be no greater than **30,000 ms**. For a PARTIAL candidate, the recorded window ends at closure/deadline and includes only snapshots that became ready before that closure.
 - Since each capture occurs after its prepare request is dispatched and before its ready response is received, the capture-window duration is a conservative upper bound on cross-product snapshot skew. The UTC timestamps are descriptive; they are not used to calculate the bound.
 
 ### 1.2 Writes and user-visible availability
@@ -43,7 +43,7 @@ There is **no claim of a globally atomic cross-product instant** and no distribu
 - The capture deadline is 30 seconds from the first prepare dispatch.
 - If all required products do not return ready by the deadline, the attempt cannot be COMPLETE. The coordinator closes the window at 30 seconds and may retry once with a new `barrier_id`. Before that retry starts, it releases all snapshots from the previous attempt. It MUST NOT combine snapshots from separate attempts into one candidate. Any product response received after the deadline is rejected and its snapshot is released.
 - A late response from an expired/aborted attempt is released and cannot be attached to a later backup attempt.
-- If retry also fails, only snapshots successfully prepared within that attempt may be used for a PARTIAL archive, and only after explicit user choice. Otherwise no integrated archive is published.
+- If retry also fails, the coordinator may retain only snapshots that became ready within the retry's 30-second window for an explicitly requested PARTIAL archive. Missing products and unavailable/invalid reference indexes are included in the omissions and reconciliation report. If the user declines, all retained snapshots are released. Otherwise no integrated archive is published.
 - Product snapshot preparation and release are idempotent for a given backup/barrier/snapshot identity and follow ADR-0029 durable Operation semantics. A timeout does not imply the snapshot was not created; the coordinator queries owner status or safely releases the known snapshot before retrying.
 
 ## 2. Product snapshot metadata
@@ -96,7 +96,7 @@ After all available product indexes have been verified, IDIOS reconciles every o
 
 IDIOS writes `coordinator/reference-reconciliation.json` and includes it as a coordinator-owned artifact with exact size/SHA-256. It lists the source and target identity, target state, expected/observed target version, and tombstone time where applicable, plus totals for present, version-changed, known-deleted, unresolved and out-of-scope references.
 
-The top-level manifest records the report path/digest and counts. A report that is missing, malformed, truncated or checksum-invalid means reconciliation did not succeed and the archive cannot be COMPLETE.
+The top-level manifest records the report path/digest and counts, including `unavailable_index_count`. Missing or invalid source indexes are explicit report entries, not silently omitted. If the report itself is missing, malformed, truncated or checksum-invalid, the coordinator cannot publish a format 1.1.0 archive.
 
 ## 4. COMPLETE, PARTIAL and portability
 
