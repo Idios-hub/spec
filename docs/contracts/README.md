@@ -16,7 +16,9 @@ A contract defines its parties and ownership, purpose, operations/messages, data
 - [Operation and Event Semantics](operation-semantics.md) — proposed common rules for idempotency, task/operation lifecycle, cancellation, optimistic concurrency, Problem Details, event replay, and backpressure.
 - [Cross-Product Contract Detail Register](contract-detail-register.md) — open P0/P1/P2 specification gaps across IPC identity, leases, grants, operation schemas, event recovery, Shelf transfer, UI delivery, and backups.
 - [Contract Catalog](catalog.md) — provider/consumer inventory and current contract maturity.
-- [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md) — byte-range reads, resumable import, integrity, cancellation and staging cleanup.
+- [Shelf document transfer decision](../decisions/ADR-0031-shelf-document-transfer.md)
+- [Shelf deep-link resolution decision](../decisions/ADR-0032-shelf-deep-link-resolution.md) — canonical profile-bound URIs, OS scheme registration, same-origin integration route, browser/PWA fallback, and stale target handling.
+- [Shelf deep-link resolver schemas](../../schemas/shelf-deep-link-resolve-request.schema.json) and [resolved navigation target schema](../../schemas/shelf-deep-link-resolution.schema.json). — byte-range reads, resumable import, integrity, cancellation and staging cleanup.
 - [Shelf import request schema](../../schemas/shelf-document-import-request.schema.json) and [session schema](../../schemas/shelf-document-import-session.schema.json).
 - [File reference schema](../../schemas/file-reference.schema.json) — product-owned file/document object and source-kind metadata.
 - [Machine-readable schemas](../../schemas/README.md) — Draft 2020-12 schemas for product discovery, compatibility manifests, cross-product references, host capability requests, and backups.
