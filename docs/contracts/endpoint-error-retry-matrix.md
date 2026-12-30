@@ -105,7 +105,34 @@ Provider calls/Nodecode handoff may have external uncertainty. A timed-out turn 
 |---|---|---|---|
 | GET /.well-known/product.json; GET /.well-known/integrated-ui.json; GET /healthz; GET /readyz | Read-only | X-Request-ID | Safe repeat with bounded backoff. Runtime readiness is not profile binding authority. |
 
-## 8. Common failure interpretation
+## 8. Endpoint-specific Problem Details codes
+
+These are the expected owner-visible error codes in addition to the generic transport/authentication errors in ADR-0036. A provider may add a more specific code, but MUST preserve the listed HTTP status class and retry/effect semantics. A code is emitted only when its condition applies; it is not an exhaustive list of every generic 401/403/429/500 response.
+
+| Endpoint group | HTTP status → stable code(s) |
+|---|---|
+| Profile catalog read | 401 `authentication_required`; 403 `access_denied`; 429 `rate_limited`; 503 `temporarily_unavailable` |
+| Profile create | 409 `profile_name_conflict`; 422 `validation_failed`; 413 `content_too_large` (when metadata/request limit exceeded) |
+| Profile rename/default/archive/restore/Trash/purge | 404 `profile_not_found`; 409 `profile_busy`, `profile_state_conflict`; 410 `profile_trash_expired`; 412 `precondition_failed`; 422 `invalid_state_transition`; 428 `precondition_required` |
+| Workspace binding GET/PUT/DELETE | 404 `workspace_not_found`, `profile_binding_not_found`, `profile_not_found`; 409 `profile_binding_conflict`, `profile_already_bound`; 412 `precondition_failed`; 422 `invalid_binding_target`; 428 `precondition_required` |
+| Snapshot prepare/status/release | 404 `snapshot_not_found`; 409 `snapshot_barrier_conflict`, `snapshot_state_conflict`; 410 `snapshot_expired`; 412 `precondition_failed`; 422 `invalid_snapshot_request`; 503 `product_unavailable`; 504 `request_deadline_exceeded` |
+| Snapshot artifact/reference-index stream | 404 `snapshot_not_found`; 410 `snapshot_expired`; 416 `range_not_satisfiable`; 503 `temporarily_unavailable` |
+| Import validation | 400 `malformed_archive`; 413 `content_too_large`; 415 `unsupported_media_type`; 422 `backup_validation_failed`, `backup_incompatible`; it is read-only and creates no Operation |
+| Import restore/activate/discard | 404 `restore_not_found`; 409 `restore_state_conflict`, `restore_busy`; 410 `restore_expired`; 412 `precondition_failed`; 422 `reference_reconciliation_failed`, `backup_incompatible`; 428 `precondition_required`; 504 `request_deadline_exceeded` |
+| Shelf import create/status/chunk/complete/cancel | 404 `import_not_found`; 409 `chunk_conflict`, `import_state_conflict`, `import_already_committed`; 410 `import_expired`; 412 `precondition_failed`; 413 `content_too_large`; 415 `unsupported_media_type`; 416 `range_not_satisfiable` (only where byte-range semantics apply); 422 `chunk_checksum_mismatch`, `invalid_pdf`, `invalid_content_range`; 428 `precondition_required`; 429 `quota_exceeded` |
+| Shelf document metadata/content | 404 `document_not_found`; 410 `document_deleted` where deletion is an HTTP error rather than typed stale result; 412 `precondition_failed`; 416 `range_not_satisfiable`; 422 `invalid_range` only if the range syntax is invalid under the endpoint's declared rules |
+| Shelf progress/annotation/bookmark/quote mutations | 404 `resource_not_found`; 409 `resource_conflict`; 412 `precondition_failed`; 422 `validation_failed`; 428 `precondition_required` |
+| Shelf document open/deep-link resolve/search | 400 `malformed_request`, `invalid_query`; 403 `access_denied`; 404 `resource_not_found`; 409 `open_state_conflict` only for an idempotent open command conflict. Deep-link resolve/search are read-only and create no Operation. Deleted deep-link targets may be returned as a typed stale result rather than an HTTP error. |
+| Shelf events/snapshot resync | 400 `invalid_cursor`; 403 `access_denied`; 410 `event_cursor_expired`, `event_epoch_changed`, `event_scope_changed`, `event_cursor_unsupported`, `snapshot_expired` |
+| Viraz assistant profile/session/turn/task/cancel | 404 `session_not_found`, `task_not_found`; 409 `session_state_conflict`, `turn_conflict`, `cancellation_too_late`; 422 `invalid_turn`, `invalid_state_transition`; 429 `rate_limited`; 502 `dependency_failure`; 503 `provider_unavailable`; 504 `request_deadline_exceeded` |
+| Viraz events | 400 `invalid_cursor`; 403 `access_denied`; 410 `event_cursor_expired`, `event_epoch_changed`, `event_scope_changed`, `event_cursor_unsupported` |
+| IDIOS host scope create/read/revoke | 401 `authentication_required`; 403 `access_denied`, `policy_denied`, `grant_expired`, `grant_revoked`; 404 `scope_not_found`; 409 `scope_state_conflict`; 422 `invalid_scope_request` |
+| IDIOS host operation registry/execute/read/cancel | 400 `malformed_request`; 401 `authentication_required`; 403 `access_denied`, `grant_expired`, `grant_revoked`, `policy_denied`; 404 `operation_not_found`, `resource_not_found`; 409 `idempotency_key_reused`, `operation_state_conflict`, `decision_replay`, `challenge_mismatch`; 412 `precondition_failed`; 422 `unsupported_operation`, `validation_failed`; 428 `precondition_required`; 504 `request_deadline_exceeded` |
+| Product discovery/health/readiness | 404 `resource_not_found`; 429 `rate_limited`; 503 `product_unavailable`, `temporarily_unavailable`; incompatible descriptor/build/UI state is typed by the affected integration and never silently downgraded. |
+
+For a status code with multiple codes, the owner MUST choose the most specific stable code. Do not overload `resource_not_found` if a more precise code is safe to disclose; cross-profile/unauthorized existence remains concealed where the security policy requires it.
+
+## 9. Common failure interpretation
 
 - Missing/stale If-Match, invalid profile/binding, invalid request schema, denied authorization, unknown operation ID and expired grant are pre-admission failures: no new Operation/effect.
 - `outcome_unknown` is never inferred from an HTTP status alone; it is the owning Operation/Task state and must be reconciled by the owner.
