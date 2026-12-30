@@ -45,6 +45,10 @@ A remote URL or provider object ID is a locator only. Access requires an explici
 
 For Shelf-managed PDF content, byte reads use the strong-ETag and single-range protocol in [ADR-0031](../decisions/ADR-0031-shelf-document-transfer.md). Imports use Shelf-owned resumable sessions and verified chunks; the receiving product alone computes the authoritative whole-object SHA-256 and publishes a document only after a recoverable content/metadata commit. A reference never exposes upload staging, a local content path, or a bearer URL. Content bytes are immutable after commit; replacing them creates a new object identity. See the [Shelf import request](../../schemas/shelf-document-import-request.schema.json) and [session](../../schemas/shelf-document-import-session.schema.json) schemas.
 
+### 3.2 Shelf deep links
+
+A Shelf `deep_link` is a canonical `shelf://` reference and MUST include the owning `profile_id`. V1 supports document, annotation, and quote resources. It is navigation metadata only and never an access grant. The link grammar, profile-selection rules, IDIOS same-origin route, standalone browser route, OS handler ownership, and deleted/unavailable behavior are normative in [ADR-0032](../decisions/ADR-0032-shelf-deep-link-resolution.md). The owner resolves the URI on every open; consumers must not infer a storage path or redirect directly from its text.
+
 ## 4. Backup and deletion
 
 - Managed bytes are included once in the owning product's export and verified by SHA-256.
