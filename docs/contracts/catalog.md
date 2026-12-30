@@ -34,6 +34,7 @@ This catalog identifies the accepted internal and cross-product contract boundar
 | C-011 | Product Runtime Lifecycle and IPC | IDIOS runtime supervisor; each product owns its runtime API | IDIOS host, Shelf, Viraz | Lazy launch/discovery, per-profile process lease, health, shutdown, restart, private OS IPC, event streaming | High-level baseline accepted; CPD-001/002/003/004 resolved by ADR-0025 through ADR-0028; implementation/conformance pending |
 | C-012 | Operation and Event Semantics | Each product that owns an API/resource | All integrated API consumers | Shared idempotency, task/operation lifecycle, cancellation, concurrency, error, event replay and backpressure semantics | Common Operation/Task lifecycle accepted by ADR-0029; durable event replay and snapshot-consistent resynchronization accepted by ADR-0030; exact stream quotas/backpressure remain open under CPD-013 |
 | C-014 | Integrated UI Asset Delivery | Each UI-enabled product supplies a signed-release-bound UI manifest; IDIOS is the integrated asset host | IDIOS browser host and product feature routes | Verified mountable UI entrypoints, content-addressed asset serving, same-origin route/API proxying, CSP, cache and runtime/UI rollback | Accepted by ADR-0033; packaging and browser/update conformance pending |
+| C-015 | Product Profile Catalog and Workspace Binding | Each product owns its profile catalog/lifecycle; IDIOS owns workspace-to-Shelf/Viraz bindings | Product launchers, IDIOS workspace selector, restore coordinator | Multi-profile identity, create/rename/default/archive/Trash/restore/purge, explicit exclusive bindings, selection and restore remapping | Accepted by ADR-0035; owner APIs, UI, lifecycle recovery and multi-profile conformance pending |
 
 ## Ownership and boundary notes
 
@@ -101,9 +102,14 @@ The v1 architecture and contract baseline is accepted. All catalog entries have 
 
 ## Contract detail tracking
 
-The accepted product/repository boundaries and transport direction are distinct from implementation/conformance work and remaining wire details. CPD-001 through CPD-010 are resolved by ADR-0025 through ADR-0034. See the [Cross-Product Contract Detail Register](contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5) for remaining P0/P1 gaps. Operation, cancellation, durable event and snapshot resynchronization semantics are accepted in [Operation and Event Semantics](operation-semantics.md); implementation/conformance remains pending.
+The accepted product/repository boundaries and transport direction are distinct from implementation/conformance work and remaining wire details. CPD-001 through CPD-011 are resolved by ADR-0025 through ADR-0035. See the [Cross-Product Contract Detail Register](contract-detail-register.md) and [spec Issue #5](https://github.com/Idios-hub/spec/issues/5) for remaining P0/P1 gaps. Operation, cancellation, durable event and snapshot resynchronization semantics are accepted in [Operation and Event Semantics](operation-semantics.md); implementation/conformance remains pending.
 
 
 ### C-013 Host Operation Registry
 
 The IDIOS host owns a closed, versioned registry of operations callable by Viraz. Each operation is a typed contract routed through the owning IDIOS Application service and governed by ADR-0027's independent authorization gates. IDIOS derives risk, classification and confirmation policy; callers cannot declare these values authoritatively. The v1 allowlist and exclusions are in [host-operation-registry.md](host-operation-registry.md), with descriptor and request schemas under `schemas/`. CPD-004 is resolved by ADR-0028; implementation/conformance remain pending.
+
+
+### C-015 Product Profile Catalog and Workspace Binding
+
+Each product owns its local profile catalog, immutable UUIDv7 profile identities, lifecycle and per-profile runtime lock. An IDIOS workspace is its IDIOS product profile; IDIOS alone stores explicit bindings to at most one Shelf profile and one Viraz profile. A profile identity is always namespaced by its owner product. Defaults never silently select an integrated profile, and deleting an IDIOS workspace never cascades into Shelf/Viraz data. See [ADR-0035](../decisions/ADR-0035-product-profile-lifecycle-and-workspace-bindings.md), [Product Integration Contract §§2.1–2.3](product-integration.md), and the profile catalog/binding/restore mapping schemas.
