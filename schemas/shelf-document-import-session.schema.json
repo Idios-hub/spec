@@ -40,9 +40,11 @@
       "enum": [
         "receiving",
         "verifying",
+        "cancel_requested",
         "committed",
         "cancelled",
         "failed",
+        "outcome_unknown",
         "expired"
       ]
     },
