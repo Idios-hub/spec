@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Idios-hub/spec/blob/main/schemas/integrated-ui-asset-manifest.schema.json",
+  "title": "Product integrated UI asset manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "product_id",
+    "product_version",
+    "build_id",
+    "integration_contract",
+    "ui_contract",
+    "route_prefix",
+    "api_prefix",
+    "entrypoints",
+    "assets",
+    "security_profile"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": "1.0.0"
+    },
+    "product_id": {
+      "enum": ["shelf", "viraz"]
+    },
+    "product_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 128
+    },
+    "integration_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract_id", "version"],
+      "properties": {
+        "contract_id": {
+          "const": "idios.product-integration"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "ui_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract_id", "version"],
+      "properties": {
+        "contract_id": {
+          "const": "idios.integrated-ui"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "route_prefix": {
+      "enum": ["/shelf", "/viraz"]
+    },
+    "api_prefix": {
+      "enum": ["/api/integrations/shelf", "/api/integrations/viraz"]
+    },
+    "entrypoints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "asset_path"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "kind": {
+            "enum": ["module", "stylesheet"]
+          },
+          "asset_path": {
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "size_bytes", "sha256", "content_type", "role"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^([A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "content_type": {
+            "enum": [
+              "application/javascript",
+              "text/javascript",
+              "text/css",
+              "application/wasm",
+              "application/json",
+              "image/svg+xml",
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "font/woff2",
+              "font/woff",
+              "application/octet-stream"
+            ]
+          },
+          "role": {
+            "enum": [
+              "module",
+              "stylesheet",
+              "worker",
+              "font",
+              "image",
+              "wasm",
+              "data"
+            ]
+          }
+        }
+      }
+    },
+    "security_profile": {
+      "const": "idios.integrated-ui.strict-local-v1"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "product_id": { "const": "shelf" }
+        },
+        "required": ["product_id"]
+      },
+      "then": {
+        "properties": {
+          "route_prefix": { "const": "/shelf" },
+          "api_prefix": { "const": "/api/integrations/shelf" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_id": { "const": "viraz" }
+        },
+        "required": ["product_id"]
+      },
+      "then": {
+        "properties": {
+          "route_prefix": { "const": "/viraz" },
+          "api_prefix": { "const": "/api/integrations/viraz" }
+        }
+      }
+    }
+  ]
+}
