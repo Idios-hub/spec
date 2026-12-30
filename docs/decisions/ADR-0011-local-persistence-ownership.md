@@ -21,6 +21,14 @@ The modular-monolith decision requires domain ownership to remain clear even whe
 7. Large binary files, external documents, credentials, indexes, caches, and derived data have explicit lifecycle/ownership separate from ordinary structured records. This ADR does not prescribe one universal storage format for all such data.
 8. User backup/export must not be described as complete unless it accounts for both structured records and the associated user-owned content. Externally referenced files must be identified as external references when they are not included. Secret values require a separate explicit protection/transfer policy.
 
+## Clarification — multiple IDIOS workspace profiles (ADR-0035)
+
+ADR-0035 resolves CPD-011 by making multiple isolated IDIOS workspaces/profiles supported in v1. The "one canonical local structured-data authority per workspace" in Decision 1 means **one owner-controlled SQLite workspace store for each IDIOS profile**. The existing single SQLite database becomes the store for the initial/default workspace profile. Each additional IDIOS workspace receives its own independent SQLite store with the same domain-owned schema/migration rules. CLI, Web, desktop and same-owner LAN clients attach to the explicitly selected workspace and never share data across profile stores.
+
+The IDIOS local profile catalog and the workspace-to-Shelf/Viraz binding registry are user-level control metadata, stored separately from every workspace's user-data store. This catalog is available before a workspace DB is opened and enforces default/binding uniqueness across all IDIOS workspaces. It contains no user-authored workspace records, private product data, credentials or profile-store paths exposed to clients. A workspace's bindings are resolved by IDIOS using exact owner profile IDs.
+
+This clarification does not change domain ownership, the single-writer/runtime lock per profile, the requirement that all writes go through the owning Application services, or the rule that each workspace has one canonical local authority. It supersedes any reading of the original singular-context wording as a permanent one-workspace-per-OS-user limit. Existing data remains in its original default workspace store during migration; profile creation does not silently copy or split existing records.
+
 ## Rationale
 
 - One local authority matches the single-owner product and avoids synchronization conflicts between separate core databases.
