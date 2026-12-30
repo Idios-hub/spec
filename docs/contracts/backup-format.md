@@ -19,9 +19,17 @@ Every product supports standalone export/import. The integrated archive is an ad
 workspace.idiosbackup
 ├── manifest.json
 ├── products/
-│   ├── idios/export.zip
-│   ├── shelf/export.zip
-│   └── viraz/export.zip
+│   ├── idios/
+│   │   ├── export.zip
+│   │   └── reference-index.json
+│   ├── shelf/
+│   │   ├── export.zip
+│   │   └── reference-index.json
+│   └── viraz/
+│       ├── export.zip
+│       └── reference-index.json
+├── coordinator/
+│   └── reference-reconciliation.json
 └── blobs/
     └── optional coordinator-owned shared artifacts only
 ~~~
