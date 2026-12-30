@@ -35,3 +35,5 @@ ADR-0012 through ADR-0033 establish the accepted product, runtime, privacy, comp
 Implementation status is tracked in IDIOS #170, Shelf #76, Viraz #37, and the Viraz Nodecode issues #21/#22. A contract being specified does not mean its runtime implementation is already complete.
 
 - [Product Profile Catalog and Workspace Binding](product-integration.md) — owner-managed profile catalogs, lifecycle APIs, explicit IDIOS workspace bindings, and restore identity remapping (ADR-0035).
+
+- [Product Profile Management Contract](profile-management.md) — `idios.product-profiles` 1.0.0, owner-managed multi-profile catalogs, explicit IDIOS workspace bindings and restore identity remapping (ADR-0035).
