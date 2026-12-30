@@ -58,7 +58,7 @@ The top-level architecture decision queue is complete and closed in [Issue #2](h
 
 ## Current authorized work stage
 
-**Specification and architecture only — detailed cross-product contract audit.** Current work is limited to clarifying ownership, API direction, IPC trust, grants, operation semantics, event recovery/resynchronization, Shelf document transfer, data lifecycle, and repository guidance in this specification repository. Do not start product implementation, runtime development, implementation tests, or coding PRs until the owner explicitly changes this authorization.
+**Specification and architecture only — detailed cross-product contract audit.** Current work is limited to clarifying ownership, API direction, IPC trust, grants, operation semantics, event recovery/resynchronization, Shelf document transfer/deep links, integrated UI asset delivery, data lifecycle, and repository guidance in this specification repository. Do not start product implementation, runtime development, implementation tests, or coding PRs until the owner explicitly changes this authorization.
 
 The [Integrated Product Delivery Roadmap](docs/implementation/roadmap.md) and [spec Issue #4](https://github.com/Idios-hub/spec/issues/4) remain the future delivery sequence and dependency map. Their Phase 1 implementation wave is planned work, not the currently authorized work mode. The Nodecode isolation gate remains mandatory before real model-driven sessions or host automation.
 
@@ -79,7 +79,7 @@ The top-level delegated system-architecture choices are recorded in ADR-0014 thr
 - **ADR-0027 — Accepted:** exact session-bound IDIOS grants, one-time operation-bound Viraz decision assertions, and independent IDIOS authorization/owner confirmation.
 - **ADR-0028 — Accepted:** IDIOS v1 uses a closed, typed, versioned host-operation allowlist; IDIOS derives effective risk/classification/confirmation and invokes only owning domain Application services.
 - CPD-001 through CPD-004 are resolved as specification decisions. Platform proofs, implementation, and runtime conformance are not implied.
-- CPD-005 through CPD-007 were subsequently resolved by ADR-0029 through ADR-0031; P1 details CPD-009 through CPD-015 remain open; CPD-008 was later resolved by ADR-0032.
+- CPD-005 through CPD-007 were subsequently resolved by ADR-0029 through ADR-0031; P1 details CPD-009 through CPD-015 remained open at that point; CPD-008 was later resolved by ADR-0032 and CPD-009 by ADR-0033.
 
 
 - **ADR-0029 — Accepted:** every side-effecting command returns a durable owner-scoped Operation; long-running orchestration uses a separate Task. Cancellation, partial effects, outcome_unknown, idempotency and owner-controlled reconciliation have normative semantics. CPD-005 is resolved as specification; implementation/conformance pending.
@@ -87,7 +87,7 @@ The top-level delegated system-architecture choices are recorded in ADR-0014 thr
 
 
 - **ADR-0030 — Accepted:** durable per-profile event sequence and epoch, opaque scope-bound cursors, at-least-once delivery, durable/ephemeral separation, consistent snapshot watermark, staged atomic projection replacement, replay/live handoff, retention and restore semantics. CPD-006 is resolved as specification; product implementation and recovery conformance pending.
-- CPD-001 through CPD-007 are resolved as specification decisions. Product implementation and conformance remain pending; CPD-013 stream quotas/backpressure and CPD-015 UI freshness remain separately open.
+- CPD-001 through CPD-009 are resolved as specification decisions. Product implementation and conformance remain pending; CPD-010 through CPD-015 remain open for backup consistency, profile lifecycle, endpoint retry/error semantics, stream limits, discovery integrity and UI freshness.
 
 
 - **ADR-0031 — Accepted:** Shelf-managed PDF content is immutable and served with strong SHA-256 ETags and single byte ranges; resumable imports use durable sessions, 4 MiB verified chunks, whole-object checksum/PDF validation, one durable import Operation, atomic/recoverable publication, cancellation and bounded expiry cleanup. CPD-007 is resolved as specification; Shelf implementation and browser/crash-recovery conformance remain pending.
